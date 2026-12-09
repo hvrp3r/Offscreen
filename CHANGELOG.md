@@ -13,3 +13,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Repository essentials: license, contribution guide, code of conduct.
 - Issue forms for bugs, features and tasks, and a pull request template.
 - Documentation published to GitHub Pages in English and French.
+- Core service skeleton with a health endpoint, layered configuration and structured logging.
