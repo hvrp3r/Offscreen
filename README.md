@@ -48,6 +48,8 @@ dotnet test core
 
 ## Documentation
 
+The documentation is published at https://hvrp3r.github.io/Offscreen/, in English and French.
+
 Build every language and serve the documentation on http://localhost:3000:
 
 ```bash
