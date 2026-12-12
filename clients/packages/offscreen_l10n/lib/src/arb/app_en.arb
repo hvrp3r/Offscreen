@@ -7,5 +7,17 @@
   "welcome": "Your media center is ready.",
   "@welcome": {
     "description": "Placeholder home message until the home screen exists."
+  },
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Label for the home section in the navigation rail."
+  },
+  "navLibrary": "Library",
+  "@navLibrary": {
+    "description": "Label for the library section in the navigation rail."
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Label for the settings section in the navigation rail."
   }
 }
