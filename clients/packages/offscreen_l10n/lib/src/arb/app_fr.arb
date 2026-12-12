@@ -4,5 +4,6 @@
   "welcome": "Votre media center est prêt.",
   "navHome": "Accueil",
   "navLibrary": "Bibliothèque",
-  "navSettings": "Paramètres"
+  "navSettings": "Paramètres",
+  "playbackError": "Ce média ne peut pas être lu."
 }
