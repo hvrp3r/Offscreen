@@ -7,5 +7,9 @@
   "welcome": "Your media center is ready.",
   "@welcome": {
     "description": "Placeholder home message until the home screen exists."
+  },
+  "playbackError": "This media cannot be played.",
+  "@playbackError": {
+    "description": "Shown on the player screen when the media fails to load or decode."
   }
 }

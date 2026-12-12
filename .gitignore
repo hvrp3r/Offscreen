@@ -54,3 +54,6 @@ Thumbs.db
 
 # Generated localizations
 clients/packages/offscreen_l10n/lib/src/generated/
+
+# Test clips generated with ffmpeg test sources
+!clients/apps/tv/integration_test/media/*
