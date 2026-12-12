@@ -1,0 +1,25 @@
+using Offscreen.Domain;
+
+namespace Offscreen.Application.Scanning;
+
+public interface ILibraryStore
+{
+    IReadOnlyList<Source> GetSources();
+    Source? GetSource(long id);
+    Source AddSource(string name, string kind, string uri);
+    void RemoveSource(long id);
+
+    IReadOnlyList<StoredFile> GetFiles(long sourceId);
+    long InsertFile(long sourceId, FileSnapshot snapshot);
+    void UpdateFile(long fileId, FileSnapshot snapshot);
+    void MoveFile(long fileId, string newPath);
+    void RemoveFile(long fileId);
+    void SetFileHash(long fileId, byte[] hash);
+    byte[]? GetFileHash(long fileId);
+
+    void InsertMovie(long fileId, string title, int? year);
+    void InsertEpisode(long fileId, string seriesTitle, int season, int episode, string? episodeTitle);
+    void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber);
+}
+
+public sealed record StoredFile(long Id, string Path, long Size, DateTime ModifiedAt);
