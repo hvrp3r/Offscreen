@@ -27,6 +27,16 @@ public sealed class OffscreenDbTests : IDisposable
     }
 
     [Fact]
+    public void OpenConnection_EnablesForeignKeys()
+    {
+        using var db = new OffscreenDb(_path);
+        using var connection = db.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = "PRAGMA foreign_keys;";
+        Assert.Equal(1L, (long)command.ExecuteScalar()!);
+    }
+
+    [Fact]
     public void OpenConnection_ThrowsAfterDispose()
     {
         var db = new OffscreenDb(_path);

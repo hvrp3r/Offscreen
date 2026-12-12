@@ -29,6 +29,11 @@ public sealed class OffscreenDb : IDisposable
 
         var connection = new SqliteConnection(_connectionString);
         connection.Open();
+
+        using var fk = connection.CreateCommand();
+        fk.CommandText = "PRAGMA foreign_keys=ON;";
+        fk.ExecuteNonQuery();
+
         return connection;
     }
 
