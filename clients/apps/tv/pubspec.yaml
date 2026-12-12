@@ -10,11 +10,15 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  media_kit_libs_video: ^1.0.7
   offscreen_l10n: any
+  offscreen_player: any
   offscreen_ui: any
 
 dev_dependencies:
   flutter_test:
+    sdk: flutter
+  integration_test:
     sdk: flutter
 
 flutter:

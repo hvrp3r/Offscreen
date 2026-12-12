@@ -1,26 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:offscreen_l10n/offscreen_l10n.dart';
-import 'package:offscreen_ui/offscreen_ui.dart';
+import 'package:offscreen_player/offscreen_player.dart';
 
-void main() {
-  runApp(const OffscreenTvApp());
-}
+import 'src/app.dart';
+import 'src/media_argument.dart';
 
-class OffscreenTvApp extends StatelessWidget {
-  const OffscreenTvApp({super.key});
+export 'src/app.dart';
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
-      theme: offscreenDarkTheme(),
-      localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
-      supportedLocales: OffscreenLocalizations.supportedLocales,
-      home: Builder(
-        builder: (context) => Scaffold(
-          body: Center(child: Text(OffscreenLocalizations.of(context).welcome)),
-        ),
-      ),
-    );
-  }
+void main(List<String> arguments) {
+  WidgetsFlutterBinding.ensureInitialized();
+  MediaKitPlayer.ensureInitialized();
+  runApp(
+    OffscreenTvApp(
+      initialMedia: mediaFromArguments(arguments),
+      playerFactory: MediaKitPlayer.new,
+    ),
+  );
 }

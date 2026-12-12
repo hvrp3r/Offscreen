@@ -1,5 +1,6 @@
 {
   "@@locale": "fr",
   "appTitle": "Offscreen",
-  "welcome": "Votre media center est prêt."
+  "welcome": "Votre media center est prêt.",
+  "playbackError": "Ce média ne peut pas être lu."
 }
