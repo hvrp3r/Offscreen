@@ -1,6 +1,7 @@
 using Offscreen.Api;
 using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
+using Offscreen.Infrastructure.Persistence;
 
 if (DotEnv.Find(Directory.GetCurrentDirectory()) is { } dotEnv)
 {
@@ -31,6 +32,17 @@ if (server.Port is < 1 or > 65535)
 }
 
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenAnyIP(server.Port));
+var dataDir = builder.Configuration["DataDir"]
+    ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "offscreen");
+Directory.CreateDirectory(dataDir);
+
+var db = new OffscreenDb(Path.Combine(dataDir, "offscreen.db"));
+using (var migration = db.OpenConnection())
+{
+    Migrator.Apply(migration);
+}
+
+builder.Services.AddSingleton(db);
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();
