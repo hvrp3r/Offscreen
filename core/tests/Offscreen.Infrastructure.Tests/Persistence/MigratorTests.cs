@@ -67,7 +67,7 @@ public sealed class MigratorTests : IDisposable
 
         using var command = _connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM __migrations;";
-        Assert.Equal(2L, (long)command.ExecuteScalar()!);
+        Assert.Equal(3L, (long)command.ExecuteScalar()!);
     }
 
     [Fact]
@@ -78,7 +78,7 @@ public sealed class MigratorTests : IDisposable
 
         using var command = _connection.CreateCommand();
         command.CommandText = "SELECT COUNT(*) FROM __migrations;";
-        Assert.Equal(2L, (long)command.ExecuteScalar()!);
+        Assert.Equal(3L, (long)command.ExecuteScalar()!);
     }
 
     public void Dispose() => _connection.Dispose();
