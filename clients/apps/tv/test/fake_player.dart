@@ -1,0 +1,54 @@
+import 'dart:async';
+
+import 'package:flutter/widgets.dart';
+import 'package:offscreen_player/offscreen_player.dart';
+
+class FakePlayer implements OffscreenPlayer {
+  final calls = <String>[];
+  final _states = StreamController<PlaybackState>.broadcast(sync: true);
+  PlaybackState _state = const PlaybackState();
+  bool disposed = false;
+
+  void emit(PlaybackState next) {
+    _state = next;
+    _states.add(next);
+  }
+
+  @override
+  PlaybackState get state => _state;
+
+  @override
+  Stream<PlaybackState> get stateChanges => _states.stream;
+
+  @override
+  Future<void> open(Uri media, {Duration start = Duration.zero}) async =>
+      calls.add('open $media');
+
+  @override
+  Future<void> play() async => calls.add('play');
+
+  @override
+  Future<void> pause() async => calls.add('pause');
+
+  @override
+  Future<void> playOrPause() async => calls.add('playOrPause');
+
+  @override
+  Future<void> seek(Duration position) async =>
+      calls.add('seek ${position.inSeconds}');
+
+  @override
+  Future<void> setVolume(double volume) async => calls.add('volume $volume');
+
+  @override
+  Future<void> stop() async => calls.add('stop');
+
+  @override
+  Widget buildView(BuildContext context) => const SizedBox.expand();
+
+  @override
+  Future<void> dispose() async {
+    disposed = true;
+    await _states.close();
+  }
+}

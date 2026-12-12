@@ -19,5 +19,9 @@
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Label for the settings section in the navigation rail."
+  },
+  "playbackError": "This media cannot be played.",
+  "@playbackError": {
+    "description": "Shown on the player screen when the media fails to load or decode."
   }
 }
