@@ -1,7 +1,9 @@
 using Offscreen.Api;
+using Offscreen.Application.Scanning;
 using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
 using Offscreen.Infrastructure.Persistence;
+using Offscreen.Infrastructure.Scanning;
 
 if (DotEnv.Find(Directory.GetCurrentDirectory()) is { } dotEnv)
 {
@@ -43,6 +45,9 @@ using (var migration = db.OpenConnection())
 }
 
 builder.Services.AddSingleton(db);
+builder.Services.AddSingleton<ILibraryStore>(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
+builder.Services.AddSingleton<IFileEnumerator, FileEnumerator>();
+builder.Services.AddSingleton<Scanner>();
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();
