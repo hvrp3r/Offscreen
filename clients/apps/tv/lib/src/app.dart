@@ -8,10 +8,12 @@ import 'player_screen.dart';
 import 'playback_scope.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/sources/sources_screen.dart';
 
 export 'screens/home_screen.dart';
 export 'screens/library_screen.dart';
 export 'screens/movie_detail_screen.dart';
+export 'screens/sources/sources_screen.dart';
 export 'widgets/media_card.dart';
 
 class OffscreenTvApp extends StatelessWidget {
@@ -54,15 +56,23 @@ class OffscreenTvApp extends StatelessWidget {
   }
 }
 
-class _Home extends StatelessWidget {
+class _Home extends StatefulWidget {
   const _Home({this.apiClient});
 
   final OffscreenApiClient? apiClient;
 
   @override
+  State<_Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<_Home> {
+  // The home and library screens load once, so they are rebuilt on changes.
+  int _libraryRevision = 0;
+
+  @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
-    final client = apiClient;
+    final client = widget.apiClient;
 
     if (client == null) {
       return Scaffold(
@@ -83,14 +93,29 @@ class _Home extends StatelessWidget {
           label: l10n.navLibrary,
         ),
         TvDestination(
+          icon: Icons.dns_outlined,
+          selectedIcon: Icons.dns,
+          label: l10n.navSources,
+        ),
+        TvDestination(
           icon: Icons.settings_outlined,
           selectedIcon: Icons.settings,
           label: l10n.navSettings,
         ),
       ],
       screens: [
-        HomeScreen(apiClient: client),
-        LibraryScreen(apiClient: client),
+        HomeScreen(
+          key: ValueKey('home-$_libraryRevision'),
+          apiClient: client,
+        ),
+        LibraryScreen(
+          key: ValueKey('library-$_libraryRevision'),
+          apiClient: client,
+        ),
+        SourcesScreen(
+          apiClient: client,
+          onLibraryChanged: () => setState(() => _libraryRevision++),
+        ),
         const Center(child: Icon(Icons.settings, size: 64)),
       ],
     );

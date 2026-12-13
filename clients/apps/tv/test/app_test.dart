@@ -6,12 +6,13 @@ import 'package:offscreen_tv/main.dart';
 import 'fake_api_client.dart';
 
 void main() {
-  testWidgets('navigation rail shows three destinations', (tester) async {
+  testWidgets('navigation rail shows every destination', (tester) async {
     await tester.pumpWidget(OffscreenTvApp(apiClient: fakeApiClient()));
     await tester.pumpAndSettle();
 
     expect(find.text('Home'), findsOneWidget);
     expect(find.text('Library'), findsOneWidget);
+    expect(find.text('Sources'), findsWidgets);
     expect(find.text('Settings'), findsOneWidget);
   });
 

@@ -114,3 +114,94 @@ class RecentItem {
   final int? year;
   final DateTime addedAt;
 }
+
+class MediaSource {
+  const MediaSource({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.uri,
+  });
+
+  factory MediaSource.fromJson(Map<String, dynamic> json) => MediaSource(
+        id: json['id'] as int,
+        name: json['name'] as String,
+        kind: json['kind'] as String,
+        uri: json['uri'] as String,
+      );
+
+  final int id;
+  final String name;
+  final String kind;
+  final String uri;
+}
+
+class SourceCredentials {
+  const SourceCredentials({
+    required this.username,
+    required this.password,
+    this.domain = '',
+  });
+
+  final String username;
+  final String password;
+  final String domain;
+
+  Map<String, dynamic> toJson() => {
+        'username': username,
+        'password': password,
+        'domain': domain,
+      };
+}
+
+class ShareList {
+  const ShareList({required this.address, required this.shares});
+
+  factory ShareList.fromJson(Map<String, dynamic> json) => ShareList(
+        address: json['address'] as String,
+        shares: (json['shares'] as List<dynamic>).cast<String>(),
+      );
+
+  final String address;
+  final List<String> shares;
+}
+
+class ScanSummary {
+  const ScanSummary({
+    required this.added,
+    required this.removed,
+    required this.moved,
+    required this.modified,
+  });
+
+  factory ScanSummary.fromJson(Map<String, dynamic> json) => ScanSummary(
+        added: json['added'] as int,
+        removed: json['removed'] as int,
+        moved: json['moved'] as int,
+        modified: json['modified'] as int,
+      );
+
+  final int added;
+  final int removed;
+  final int moved;
+  final int modified;
+}
+
+enum SourceFailure {
+  invalidAddress,
+  unreachable,
+  accessDenied,
+  notFound,
+  duplicate,
+  coreUnreachable,
+  unknown,
+}
+
+class SourceException implements Exception {
+  const SourceException(this.failure);
+
+  final SourceFailure failure;
+
+  @override
+  String toString() => 'SourceException(${failure.name})';
+}
