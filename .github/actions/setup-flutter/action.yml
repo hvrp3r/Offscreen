@@ -4,6 +4,19 @@ description: Installs the Flutter version the repository is formatted and built 
 runs:
   using: composite
   steps:
+    # The Windows runner images no longer have unzip: actions/runner-images#15504.
+    - name: Provide unzip
+      if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        if ! command -v unzip; then
+          mkdir -p "$RUNNER_TEMP/unzip"
+          # flutter-action only calls "unzip -q -o <archive> -d <folder>".
+          printf '#!/bin/sh\nexec 7z x -y -bd -o"$5" "$3" >/dev/null\n' > "$RUNNER_TEMP/unzip/unzip"
+          chmod +x "$RUNNER_TEMP/unzip/unzip"
+          cygpath -w "$RUNNER_TEMP/unzip" >> "$GITHUB_PATH"
+        fi
+
     - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:
         flutter-version: 3.47.7
