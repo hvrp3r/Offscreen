@@ -10,6 +10,7 @@ namespace Offscreen.Api;
 [JsonSerializable(typeof(IEnumerable<SourceResponse>))]
 [JsonSerializable(typeof(Offscreen.Application.Scanning.ScanResult))]
 [JsonSerializable(typeof(IEnumerable<MovieResponse>))]
+[JsonSerializable(typeof(MovieDetailResponse))]
 [JsonSerializable(typeof(IEnumerable<SeriesResponse>))]
 [JsonSerializable(typeof(IEnumerable<AlbumResponse>))]
 [JsonSerializable(typeof(IReadOnlyList<Offscreen.Application.Scanning.RecentItem>))]
