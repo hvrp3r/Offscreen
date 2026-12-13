@@ -6,6 +6,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 import 'package:offscreen_api/offscreen_api.dart';
 
 import '../widgets/media_card.dart';
+import 'movie_detail_screen.dart';
 
 enum LibraryCategory { movies, series, music }
 
@@ -66,6 +67,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           key: const ValueKey('movies'),
           future: _moviesFuture,
           kind: _kindForCategory(),
+          apiClient: widget.apiClient,
         ),
       LibraryCategory.series => _SeriesGrid(
           key: const ValueKey('series'),
@@ -194,11 +196,13 @@ class _MovieGrid extends StatelessWidget {
   const _MovieGrid({
     required this.future,
     required this.kind,
+    required this.apiClient,
     super.key,
   });
 
   final Future<List<MovieSummary>> future;
   final String kind;
+  final OffscreenApiClient apiClient;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +225,11 @@ class _MovieGrid extends StatelessWidget {
             title: items[index].title,
             subtitle: items[index].year?.toString(),
             kind: kind,
+            onSelect: () => MovieDetailScreen.open(
+              context,
+              apiClient,
+              items[index].id,
+            ),
           ),
         );
       },

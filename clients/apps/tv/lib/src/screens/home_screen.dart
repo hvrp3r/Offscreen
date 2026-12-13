@@ -4,6 +4,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'package:offscreen_api/offscreen_api.dart';
 import '../widgets/media_card.dart';
+import 'movie_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.apiClient, super.key});
@@ -47,10 +48,11 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             _HeroBanner(item: items.first),
             const SizedBox(height: 32),
-            _SectionRow(
-              title: l10n.recentlyAdded,
-              items: items,
-            ),
+              _SectionRow(
+                title: l10n.recentlyAdded,
+                items: items,
+                apiClient: widget.apiClient,
+              ),
           ],
         );
       },
@@ -190,10 +192,15 @@ class _HeroBanner extends StatelessWidget {
 }
 
 class _SectionRow extends StatelessWidget {
-  const _SectionRow({required this.title, required this.items});
+  const _SectionRow({
+    required this.title,
+    required this.items,
+    required this.apiClient,
+  });
 
   final String title;
   final List<RecentItem> items;
+  final OffscreenApiClient apiClient;
 
   @override
   Widget build(BuildContext context) {
@@ -223,6 +230,9 @@ class _SectionRow extends StatelessWidget {
                 subtitle: item.year?.toString(),
                 kind: item.kind,
                 autofocus: index == 0,
+                onSelect: item.kind == 'movie'
+                    ? () => MovieDetailScreen.open(context, apiClient, item.id)
+                    : null,
               );
             },
           ),

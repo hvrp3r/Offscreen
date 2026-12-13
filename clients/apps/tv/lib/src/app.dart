@@ -5,11 +5,13 @@ import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'player_screen.dart';
+import 'playback_scope.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 
 export 'screens/home_screen.dart';
 export 'screens/library_screen.dart';
+export 'screens/movie_detail_screen.dart';
 export 'widgets/media_card.dart';
 
 class OffscreenTvApp extends StatelessWidget {
@@ -31,6 +33,10 @@ class OffscreenTvApp extends StatelessWidget {
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
+      builder: (context, child) => PlaybackScope(
+        playerFactory: playerFactory,
+        child: child!,
+      ),
       onGenerateRoute: (_) => MaterialPageRoute<void>(
         builder: (_) => _Home(apiClient: apiClient),
       ),

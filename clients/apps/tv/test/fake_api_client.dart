@@ -9,11 +9,16 @@ OffscreenApiClient fakeApiClient({
   List<Map<String, dynamic>> series = const [],
   List<Map<String, dynamic>> albums = const [],
   List<Map<String, dynamic>> recent = const [],
+  Map<String, dynamic>? movieDetail,
 }) {
   final client = http_testing.MockClient((request) async {
     final path = request.url.path;
     if (path.endsWith('/library/movies')) {
       return http.Response(jsonEncode(movies), 200);
+    }
+    if (RegExp(r'/library/movies/\d+$').hasMatch(path)) {
+      if (movieDetail == null) return http.Response('Not found', 404);
+      return http.Response(jsonEncode(movieDetail), 200);
     }
     if (path.endsWith('/library/series')) {
       return http.Response(jsonEncode(series), 200);
@@ -33,6 +38,15 @@ const sampleMovies = [
   {'id': 1, 'title': 'Big Buck Bunny', 'year': 2008, 'posterPath': null, 'runtimeMinutes': 10},
   {'id': 2, 'title': 'Sintel', 'year': 2010, 'posterPath': null, 'runtimeMinutes': 15},
 ];
+
+const sampleMovieDetail = {
+  'id': 1,
+  'title': 'Big Buck Bunny',
+  'year': 2008,
+  'runtimeMinutes': 10,
+  'posterPath': null,
+  'filePath': '/media/movies/Big Buck Bunny (2008).mkv',
+};
 
 const sampleSeries = [
   {'id': 1, 'title': 'Cosmos Laundromat', 'year': 2015, 'posterPath': null},
