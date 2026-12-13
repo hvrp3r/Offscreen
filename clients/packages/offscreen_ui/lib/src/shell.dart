@@ -76,7 +76,6 @@ class TvShellState extends State<TvShell> {
               selectedIndex: _selectedIndex,
               onSelected: _selectIndex,
             ),
-            const VerticalDivider(width: 1),
             Expanded(
               child: IndexedStack(
                 index: _selectedIndex,
@@ -105,15 +104,20 @@ class _TvRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return FocusTraversalGroup(
       child: Container(
-        width: 100,
-        color: colorScheme.surface,
+        width: 72,
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface.withAlpha(200),
+          border: Border(
+            right: BorderSide(
+              color: Colors.white.withAlpha(8),
+            ),
+          ),
+        ),
         child: Column(
           children: [
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
             for (var i = 0; i < destinations.length; i++)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
@@ -160,6 +164,7 @@ class _RailItemState extends State<_RailItem> {
     final icon = widget.selected
         ? widget.destination.selectedIcon
         : widget.destination.icon;
+    final isActive = widget.selected || _focused;
 
     return Focus(
       focusNode: widget.focusNode,
@@ -177,41 +182,42 @@ class _RailItemState extends State<_RailItem> {
       },
       child: GestureDetector(
         onTap: widget.onSelect,
-        child: FocusRing(
-          focused: _focused,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          child: Container(
-            width: 80,
-            height: 64,
-            decoration: BoxDecoration(
-              color: widget.selected
-                  ? offscreenPurple.withAlpha(40)
-                  : Colors.transparent,
-              borderRadius: const BorderRadius.all(Radius.circular(16)),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  color: widget.selected
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          width: 56,
+          height: 56,
+          decoration: BoxDecoration(
+            color: widget.selected
+                ? offscreenPurple.withAlpha(30)
+                : _focused
+                    ? colorScheme.onSurface.withAlpha(12)
+                    : Colors.transparent,
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: isActive
+                    ? offscreenPurple
+                    : colorScheme.onSurface.withAlpha(140),
+                size: 24,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.destination.label,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 9,
+                  fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
+                  color: isActive
                       ? offscreenPurple
-                      : colorScheme.onSurface.withAlpha(180),
-                  size: 28,
+                      : colorScheme.onSurface.withAlpha(140),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  widget.destination.label,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: widget.selected
-                        ? offscreenPurple
-                        : colorScheme.onSurface.withAlpha(180),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

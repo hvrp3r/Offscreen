@@ -5,5 +5,13 @@
   "navHome": "Accueil",
   "navLibrary": "Bibliothèque",
   "navSettings": "Paramètres",
-  "playbackError": "Ce média ne peut pas être lu."
+  "playbackError": "Ce média ne peut pas être lu.",
+  "homeEmpty": "Ajoutez une source pour commencer.",
+  "recentlyAdded": "Ajoutés récemment",
+  "categoryMovies": "Films",
+  "categorySeries": "Séries",
+  "categoryMusic": "Musique",
+  "navRemote": "Télécommande",
+  "remoteNotConnected": "Aucun lecteur connecté.",
+  "libraryEmpty": "Aucun élément dans {category} pour le moment."
 }

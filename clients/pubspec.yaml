@@ -7,6 +7,7 @@ environment:
 workspace:
   - apps/tv
   - apps/mobile
+  - packages/offscreen_api
   - packages/offscreen_l10n
   - packages/offscreen_player
   - packages/offscreen_ui

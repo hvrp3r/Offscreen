@@ -23,5 +23,43 @@
   "playbackError": "This media cannot be played.",
   "@playbackError": {
     "description": "Shown on the player screen when the media fails to load or decode."
+  },
+  "homeEmpty": "Add a source to get started.",
+  "@homeEmpty": {
+    "description": "Shown on the home screen when the library is empty."
+  },
+  "recentlyAdded": "Recently Added",
+  "@recentlyAdded": {
+    "description": "Section title on the home screen for newly added media."
+  },
+  "categoryMovies": "Movies",
+  "@categoryMovies": {
+    "description": "Label for the movies category in the library."
+  },
+  "categorySeries": "Series",
+  "@categorySeries": {
+    "description": "Label for the series category in the library."
+  },
+  "categoryMusic": "Music",
+  "@categoryMusic": {
+    "description": "Label for the music category in the library."
+  },
+  "navRemote": "Remote",
+  "@navRemote": {
+    "description": "Label for the remote control section in the bottom navigation."
+  },
+  "remoteNotConnected": "Not connected to a player.",
+  "@remoteNotConnected": {
+    "description": "Shown on the remote screen when no player is paired."
+  },
+  "libraryEmpty": "No {category} in your library yet.",
+  "@libraryEmpty": {
+    "description": "Shown when a library category has no items.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Movies"
+      }
+    }
   }
 }

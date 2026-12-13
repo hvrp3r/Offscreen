@@ -206,6 +206,111 @@ public sealed class LibraryStore : ILibraryStore
         cmd.ExecuteNonQuery();
     }
 
+    public IReadOnlyList<Movie> GetMovies()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT id, file_id, title, sort_title, year, overview, poster_path, backdrop_path, runtime_minutes, added_at FROM movies ORDER BY COALESCE(sort_title, title);";
+
+        var items = new List<Movie>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Movie(
+                reader.GetInt64(0),
+                reader.IsDBNull(1) ? null : reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.IsDBNull(8) ? null : reader.GetInt32(8),
+                DateTime.Parse(reader.GetString(9), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public IReadOnlyList<Series> GetAllSeries()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT id, title, sort_title, year, overview, poster_path, backdrop_path, added_at FROM series ORDER BY COALESCE(sort_title, title);";
+
+        var items = new List<Series>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Series(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.IsDBNull(2) ? null : reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                DateTime.Parse(reader.GetString(7), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public IReadOnlyList<Album> GetAlbums()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT a.id, a.artist_id, a.title, a.sort_title, a.year, a.cover_path, a.added_at
+            FROM albums a
+            ORDER BY COALESCE(a.sort_title, a.title);
+            """;
+
+        var items = new List<Album>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Album(
+                reader.GetInt64(0),
+                reader.IsDBNull(1) ? null : reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                DateTime.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT kind, id, title, year, added_at FROM (
+                SELECT 'movie' AS kind, id, title, year, added_at FROM movies
+                UNION ALL
+                SELECT 'series' AS kind, id, title, year, added_at FROM series
+                UNION ALL
+                SELECT 'album' AS kind, id, title, year, added_at FROM albums
+            )
+            ORDER BY added_at DESC
+            LIMIT $limit;
+            """;
+        cmd.Parameters.AddWithValue("$limit", limit);
+
+        var items = new List<RecentItem>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new RecentItem(
+                reader.GetString(0),
+                reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                DateTime.Parse(reader.GetString(4), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
     private static List<Source> ReadSources(SqliteCommand cmd)
     {
         var sources = new List<Source>();

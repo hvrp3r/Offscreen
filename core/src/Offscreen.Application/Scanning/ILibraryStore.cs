@@ -20,6 +20,13 @@ public interface ILibraryStore
     void InsertMovie(long fileId, string title, int? year);
     void InsertEpisode(long fileId, string seriesTitle, int season, int episode, string? episodeTitle);
     void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber);
+
+    IReadOnlyList<Movie> GetMovies();
+    IReadOnlyList<Series> GetAllSeries();
+    IReadOnlyList<Album> GetAlbums();
+    IReadOnlyList<RecentItem> GetRecentlyAdded(int limit);
 }
 
 public sealed record StoredFile(long Id, string Path, long Size, DateTime ModifiedAt);
+
+public sealed record RecentItem(string Kind, long Id, string Title, int? Year, DateTime AddedAt);
