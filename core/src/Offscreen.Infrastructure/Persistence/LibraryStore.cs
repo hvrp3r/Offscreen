@@ -7,6 +7,14 @@ namespace Offscreen.Infrastructure.Persistence;
 
 public sealed class LibraryStore : ILibraryStore
 {
+    // Items outlive their files to keep their history, but are not listed without one.
+    private const string SeriesHasFile = """
+        EXISTS (SELECT 1 FROM seasons JOIN episodes ON episodes.season_id = seasons.id
+                WHERE seasons.series_id = series.id AND episodes.file_id IS NOT NULL)
+        """;
+    private const string AlbumHasFile =
+        "EXISTS (SELECT 1 FROM tracks WHERE tracks.album_id = albums.id AND tracks.file_id IS NOT NULL)";
+
     private readonly OffscreenDb _db;
 
     public LibraryStore(OffscreenDb db) => _db = db;
@@ -172,7 +180,11 @@ public sealed class LibraryStore : ILibraryStore
         var seasonId = (long)findSeason.ExecuteScalar()!;
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "INSERT INTO episodes (season_id, file_id, episode_number, title) VALUES ($sid, $fid, $ep, $title);";
+        cmd.CommandText = """
+            INSERT INTO episodes (season_id, file_id, episode_number, title) VALUES ($sid, $fid, $ep, $title)
+            ON CONFLICT (season_id, episode_number)
+            DO UPDATE SET file_id = excluded.file_id, title = excluded.title WHERE file_id IS NULL;
+            """;
         cmd.Parameters.AddWithValue("$sid", seasonId);
         cmd.Parameters.AddWithValue("$fid", fileId);
         cmd.Parameters.AddWithValue("$ep", episode);
@@ -217,7 +229,7 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT id, file_id, title, sort_title, year, overview, poster_path, backdrop_path, runtime_minutes, added_at FROM movies ORDER BY COALESCE(sort_title, title);";
+        cmd.CommandText = "SELECT id, file_id, title, sort_title, year, overview, poster_path, backdrop_path, runtime_minutes, added_at FROM movies WHERE file_id IS NOT NULL ORDER BY COALESCE(sort_title, title);";
 
         var items = new List<Movie>();
         using var reader = cmd.ExecuteReader();
@@ -245,7 +257,7 @@ public sealed class LibraryStore : ILibraryStore
         cmd.CommandText = """
             SELECT id, title, year, runtime_minutes, poster_path, file_id
             FROM movies
-            WHERE id = $id;
+            WHERE id = $id AND file_id IS NOT NULL;
             """;
         cmd.Parameters.AddWithValue("$id", id);
 
@@ -268,7 +280,7 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT id, title, sort_title, year, overview, poster_path, backdrop_path, added_at FROM series ORDER BY COALESCE(sort_title, title);";
+        cmd.CommandText = $"SELECT id, title, sort_title, year, overview, poster_path, backdrop_path, added_at FROM series WHERE {SeriesHasFile} ORDER BY COALESCE(sort_title, title);";
 
         var items = new List<Series>();
         using var reader = cmd.ExecuteReader();
@@ -291,10 +303,11 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = """
-            SELECT a.id, a.artist_id, a.title, a.sort_title, a.year, a.cover_path, a.added_at
-            FROM albums a
-            ORDER BY COALESCE(a.sort_title, a.title);
+        cmd.CommandText = $"""
+            SELECT id, artist_id, title, sort_title, year, cover_path, added_at
+            FROM albums
+            WHERE {AlbumHasFile}
+            ORDER BY COALESCE(sort_title, title);
             """;
 
         var items = new List<Album>();
@@ -317,13 +330,13 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = """
+        cmd.CommandText = $"""
             SELECT kind, id, title, year, added_at FROM (
-                SELECT 'movie' AS kind, id, title, year, added_at FROM movies
+                SELECT 'movie' AS kind, id, title, year, added_at FROM movies WHERE file_id IS NOT NULL
                 UNION ALL
-                SELECT 'series' AS kind, id, title, year, added_at FROM series
+                SELECT 'series' AS kind, id, title, year, added_at FROM series WHERE {SeriesHasFile}
                 UNION ALL
-                SELECT 'album' AS kind, id, title, year, added_at FROM albums
+                SELECT 'album' AS kind, id, title, year, added_at FROM albums WHERE {AlbumHasFile}
             )
             ORDER BY added_at DESC
             LIMIT $limit;
