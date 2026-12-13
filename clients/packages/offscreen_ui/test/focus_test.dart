@@ -11,7 +11,7 @@ void main() {
           body: Center(
             child: FocusRing(
               focused: true,
-              child: Container(width: 100, height: 100),
+              child: const SizedBox(width: 100, height: 100),
             ),
           ),
         ),
@@ -35,7 +35,7 @@ void main() {
           body: Center(
             child: FocusRing(
               focused: false,
-              child: Container(width: 100, height: 100),
+              child: const SizedBox(width: 100, height: 100),
             ),
           ),
         ),
@@ -57,7 +57,7 @@ void main() {
           body: Center(
             child: FocusRing(
               focused: true,
-              child: Container(width: 100, height: 100),
+              child: const SizedBox(width: 100, height: 100),
             ),
           ),
         ),

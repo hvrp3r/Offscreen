@@ -68,7 +68,7 @@ class _FocusableItemState extends State<FocusableItem> {
       onFocusChange: (hasFocus) => setState(() => _focused = hasFocus),
       onKeyEvent: (node, event) {
         if (event is KeyDownEvent &&
-            event.logicalKey == LogicalKeyboardKey.select ||
+                event.logicalKey == LogicalKeyboardKey.select ||
             event.logicalKey == LogicalKeyboardKey.enter ||
             event.logicalKey == LogicalKeyboardKey.gameButtonA) {
           widget.onSelect();

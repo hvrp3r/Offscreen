@@ -61,7 +61,9 @@ void main() {
     expect(stack.index, 1);
   });
 
-  testWidgets('arrow down twice then enter switches to settings', (tester) async {
+  testWidgets('arrow down twice then enter switches to settings', (
+    tester,
+  ) async {
     await tester.pumpWidget(_buildShell());
     await tester.pumpAndSettle();
 

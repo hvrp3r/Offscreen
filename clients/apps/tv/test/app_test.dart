@@ -67,7 +67,9 @@ void main() {
     expect(focusNodes.any((n) => n.hasFocus || n.hasPrimaryFocus), isTrue);
   });
 
-  testWidgets('enter key selects rail item and switches screen', (tester) async {
+  testWidgets('enter key selects rail item and switches screen', (
+    tester,
+  ) async {
     await tester.pumpWidget(const OffscreenTvApp());
     await tester.pumpAndSettle();
 

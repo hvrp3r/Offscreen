@@ -17,11 +17,7 @@ class TvDestination {
 }
 
 class TvShell extends StatefulWidget {
-  const TvShell({
-    required this.destinations,
-    required this.screens,
-    super.key,
-  });
+  const TvShell({required this.destinations, required this.screens, super.key});
 
   final List<TvDestination> destinations;
   final List<Widget> screens;
