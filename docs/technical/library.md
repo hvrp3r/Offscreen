@@ -51,7 +51,7 @@ The scanner compares the listing with the stored snapshot, using the key `(sourc
 | Moved | a missing file and a new file share size and quick hash | update the path, keep history |
 | Removed | path missing from the listing | mark the file missing, then delete it after a grace period |
 
-The quick hash covers the first and last 64 KiB plus the size. It is cheap over the network and good enough to pair moves.
+The quick hash covers the first and last 64 KiB plus the size. It is cheap over the network and good enough to pair moves. A missing file can no longer be read, so the hash is stored beforehand: when the file is added or modified, and on the next scan for a file that has none. Unchanged files with a stored hash are not opened.
 
 Scans run in a background queue with one worker per source, so a slow share never blocks the others.
 

@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
 using Offscreen.Application.Sources;
@@ -7,7 +8,7 @@ namespace Offscreen.Application.Scanning;
 
 public sealed partial class Scanner
 {
-    private const int QuickHashSize = 64 * 1024;
+    private const int QuickHashBlockSize = 64 * 1024;
 
     private readonly SourceProviders _providers;
     private readonly ILibraryStore _store;
@@ -36,6 +37,7 @@ public sealed partial class Scanner
         var added = new List<FileSnapshot>();
         var modified = new List<(StoredFile Stored, FileSnapshot Disk)>();
         var removed = new List<StoredFile>();
+        var unhashed = new List<StoredFile>();
 
         foreach (var (path, snapshot) in onDisk)
         {
@@ -44,6 +46,10 @@ public sealed partial class Scanner
                 if (existing.Size != snapshot.Size || existing.ModifiedAt != snapshot.ModifiedAt)
                 {
                     modified.Add((existing, snapshot));
+                }
+                else if (existing.QuickHash is null)
+                {
+                    unhashed.Add(existing);
                 }
             }
             else
@@ -60,7 +66,8 @@ public sealed partial class Scanner
             }
         }
 
-        var moves = DetectMoves(provider, source, removed, added);
+        var addedHashes = added.ToDictionary(f => f.Path, f => QuickHash(provider, source, f.Path));
+        var moves = DetectMoves(removed, added, addedHashes);
 
         foreach (var (from, to) in moves)
         {
@@ -74,6 +81,7 @@ public sealed partial class Scanner
         foreach (var snapshot in added)
         {
             var fileId = _store.InsertFile(sourceId, snapshot);
+            _store.SetFileHash(fileId, addedHashes[snapshot.Path]);
             Recognize(fileId, snapshot.Path);
             LogAdded(_logger, snapshot.Path);
         }
@@ -81,7 +89,13 @@ public sealed partial class Scanner
         foreach (var (existing, snapshot) in modified)
         {
             _store.UpdateFile(existing.Id, snapshot);
+            _store.SetFileHash(existing.Id, QuickHash(provider, source, snapshot.Path));
             LogModified(_logger, snapshot.Path);
+        }
+
+        foreach (var file in unhashed)
+        {
+            _store.SetFileHash(file.Id, QuickHash(provider, source, file.Path));
         }
 
         foreach (var file in removed)
@@ -95,64 +109,51 @@ public sealed partial class Scanner
         return new ScanResult(added.Count, removed.Count, moves.Count, modified.Count);
     }
 
-    private List<(StoredFile From, FileSnapshot To)> DetectMoves(
-        ISourceProvider provider, Source source, List<StoredFile> removed, List<FileSnapshot> added)
+    // Removed files can no longer be read, so they are matched on the hash stored while they could.
+    private static List<(StoredFile From, FileSnapshot To)> DetectMoves(
+        List<StoredFile> removed, List<FileSnapshot> added, Dictionary<string, byte[]?> addedHashes)
     {
-        if (removed.Count == 0 || added.Count == 0)
-        {
-            return [];
-        }
-
-        var moves = new List<(StoredFile, FileSnapshot)>();
         var hashToRemoved = new Dictionary<string, StoredFile>();
-
         foreach (var file in removed)
         {
-            var hash = _store.GetFileHash(file.Id);
-            if (hash is null)
-            {
-                var computed = QuickHash(provider, source, file.Path);
-                if (computed.Length > 0)
-                {
-                    _store.SetFileHash(file.Id, computed);
-                    hash = computed;
-                }
-            }
-
-            if (hash is { Length: > 0 })
+            if (file.QuickHash is { } hash)
             {
                 hashToRemoved[Convert.ToHexString(hash)] = file;
             }
         }
 
-        foreach (var snapshot in added.ToList())
+        var moves = new List<(StoredFile, FileSnapshot)>();
+        foreach (var snapshot in added)
         {
-            var hash = QuickHash(provider, source, snapshot.Path);
-            if (hash.Length == 0) continue;
-
-            var hex = Convert.ToHexString(hash);
-            if (hashToRemoved.TryGetValue(hex, out var match))
+            if (addedHashes[snapshot.Path] is { } hash
+                && hashToRemoved.Remove(Convert.ToHexString(hash), out var match))
             {
                 moves.Add((match, snapshot));
-                hashToRemoved.Remove(hex);
             }
         }
 
         return moves;
     }
 
-    private static byte[] QuickHash(ISourceProvider provider, Source source, string path)
+    private static byte[]? QuickHash(ISourceProvider provider, Source source, string path)
     {
         try
         {
             using var stream = provider.Open(source, path);
-            var buffer = new byte[Math.Min(QuickHashSize, stream.Length)];
-            stream.ReadExactly(buffer);
-            return SHA256.HashData(buffer);
+            var length = stream.Length;
+            var head = (int)Math.Min(QuickHashBlockSize, length);
+            var tail = (int)Math.Min(QuickHashBlockSize, length - head);
+
+            var data = new byte[sizeof(long) + head + tail];
+            BinaryPrimitives.WriteInt64LittleEndian(data, length);
+            stream.ReadExactly(data.AsSpan(sizeof(long), head));
+            stream.Seek(-tail, SeekOrigin.End);
+            stream.ReadExactly(data.AsSpan(sizeof(long) + head, tail));
+            return SHA256.HashData(data);
         }
         catch (Exception exception) when (exception is SourceException or IOException)
         {
-            return [];
+            return null;
         }
     }
 

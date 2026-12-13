@@ -14,8 +14,7 @@ public interface ILibraryStore
     void UpdateFile(long fileId, FileSnapshot snapshot);
     void MoveFile(long fileId, string newPath);
     void RemoveFile(long fileId);
-    void SetFileHash(long fileId, byte[] hash);
-    byte[]? GetFileHash(long fileId);
+    void SetFileHash(long fileId, byte[]? hash);
 
     void InsertMovie(long fileId, string title, int? year);
     void InsertEpisode(long fileId, string seriesTitle, int season, int episode, string? episodeTitle);
@@ -27,6 +26,6 @@ public interface ILibraryStore
     IReadOnlyList<RecentItem> GetRecentlyAdded(int limit);
 }
 
-public sealed record StoredFile(long Id, string Path, long Size, DateTime ModifiedAt);
+public sealed record StoredFile(long Id, string Path, long Size, DateTime ModifiedAt, byte[]? QuickHash);
 
 public sealed record RecentItem(string Kind, long Id, string Title, int? Year, DateTime AddedAt);

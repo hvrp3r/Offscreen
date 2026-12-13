@@ -22,3 +22,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Rescans no longer report every file as modified on machines outside UTC.
 - Scanning a missing local folder now fails instead of emptying its library.
+- Moved and renamed files are now detected as moves, so their history is kept.

@@ -56,7 +56,7 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT id, path, size, modified_at FROM media_files WHERE source_id = $sid;";
+        cmd.CommandText = "SELECT id, path, size, modified_at, quick_hash FROM media_files WHERE source_id = $sid;";
         cmd.Parameters.AddWithValue("$sid", sourceId);
 
         var files = new List<StoredFile>();
@@ -67,7 +67,8 @@ public sealed class LibraryStore : ILibraryStore
                 reader.GetInt64(0),
                 reader.GetString(1),
                 reader.GetInt64(2),
-                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)));
+                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                reader.IsDBNull(4) ? null : reader.GetFieldValue<byte[]>(4)));
         }
         return files;
     }
@@ -118,24 +119,14 @@ public sealed class LibraryStore : ILibraryStore
         cmd.ExecuteNonQuery();
     }
 
-    public void SetFileHash(long fileId, byte[] hash)
+    public void SetFileHash(long fileId, byte[]? hash)
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
         cmd.CommandText = "UPDATE media_files SET quick_hash = $hash WHERE id = $id;";
         cmd.Parameters.AddWithValue("$id", fileId);
-        cmd.Parameters.AddWithValue("$hash", hash);
+        cmd.Parameters.AddWithValue("$hash", (object?)hash ?? DBNull.Value);
         cmd.ExecuteNonQuery();
-    }
-
-    public byte[]? GetFileHash(long fileId)
-    {
-        using var connection = _db.OpenConnection();
-        using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT quick_hash FROM media_files WHERE id = $id;";
-        cmd.Parameters.AddWithValue("$id", fileId);
-        var result = cmd.ExecuteScalar();
-        return result is byte[] bytes ? bytes : null;
     }
 
     public void InsertMovie(long fileId, string title, int? year)
