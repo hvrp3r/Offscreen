@@ -182,7 +182,7 @@ class _CategoryPillState extends State<_CategoryPill> {
                   : _focused
                       ? Colors.white.withAlpha(220)
                       : Colors.white.withAlpha(160),
-              fontSize: 13,
+              fontSize: 16,
               fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
             ),
           ),

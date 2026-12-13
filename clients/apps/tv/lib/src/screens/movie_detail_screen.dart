@@ -112,7 +112,11 @@ class _MovieDetailBody extends StatelessWidget {
     final player = PlaybackScope.playerFactoryOf(context)();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => PlayerScreen(media: Uri.file(filePath), player: player),
+        builder: (_) => PlayerScreen(
+          media: Uri.file(filePath),
+          player: player,
+          title: movie.title,
+        ),
       ),
     );
   }
@@ -216,28 +220,22 @@ class _PlayButton extends StatelessWidget {
       autofocus: true,
       onSelect: onSelect,
       borderRadius: const BorderRadius.all(Radius.circular(8)),
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
-          color: offscreenPurple,
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.play_arrow_rounded, color: Colors.white),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
-                ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 32),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
