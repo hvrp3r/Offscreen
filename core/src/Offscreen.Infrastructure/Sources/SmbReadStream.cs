@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using Offscreen.Application.Sources;
 using SMBLibrary;
 
@@ -7,14 +8,16 @@ internal sealed class SmbReadStream : Stream
 {
     private readonly SmbSession _session;
     private readonly object _handle;
+    private readonly bool _ownsSession;
     private long _position;
     private bool _disposed;
 
-    public SmbReadStream(SmbSession session, object handle, long length)
+    public SmbReadStream(SmbSession session, object handle, long length, bool ownsSession)
     {
         _session = session;
         _handle = handle;
         Length = length;
+        _ownsSession = ownsSession;
     }
 
     public override long Length { get; }
@@ -36,7 +39,16 @@ internal sealed class SmbReadStream : Stream
         if (buffer.IsEmpty || _position >= Length) return 0;
 
         var count = Math.Min(buffer.Length, _session.MaxReadSize);
-        var status = _session.Store.ReadFile(out var data, _handle, _position, count);
+        byte[] data;
+        NTStatus status;
+        try
+        {
+            status = _session.Store.ReadFile(out data, _handle, _position, count);
+        }
+        catch (Exception exception) when (exception is SocketException or InvalidOperationException)
+        {
+            throw new IOException("Read failed.", exception);
+        }
         if (status == NTStatus.STATUS_END_OF_FILE) return 0;
         if (status != NTStatus.STATUS_SUCCESS)
         {
@@ -79,11 +91,11 @@ internal sealed class SmbReadStream : Stream
             {
                 _session.Store.CloseFile(_handle);
             }
-            catch (InvalidOperationException)
+            catch (Exception exception) when (exception is SocketException or IOException or InvalidOperationException)
             {
                 // Connection already lost.
             }
-            _session.Dispose();
+            if (_ownsSession) _session.Dispose();
         }
         base.Dispose(disposing);
     }

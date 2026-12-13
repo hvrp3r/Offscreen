@@ -11,6 +11,7 @@ A source provider implements `ISourceProvider`:
 | `Probe` | Check reachability and latency, used to compute availability. |
 | `Enumerate` | Stream entries (path, size, modification time) under a root. |
 | `Open` | Return a seekable stream for a file, used by the streaming endpoint. |
+| `OpenReader` | Open many files in a row, used by the scanner. SMB shares one connection between them. |
 | `Watch` (optional) | Push change notifications when the protocol supports them. |
 | `Discover` (optional) | Find shares on the local network. |
 

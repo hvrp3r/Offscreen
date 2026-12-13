@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using Offscreen.Application.Scanning;
 using Offscreen.Application.Secrets;
 using Offscreen.Application.Sources;
@@ -65,19 +66,40 @@ public sealed class SmbSourceProvider : ISourceProvider
     public Stream Open(Source source, string path)
     {
         var location = SmbLocation.Parse(source.Uri);
+        var file = FilePath(location, path);
+        var session = SmbSession.Open(location, SourceCredentials.Load(_secrets, source.Id));
+        try
+        {
+            return OpenFile(session, file, ownsSession: true);
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    public ISourceReader OpenReader(Source source) =>
+        new Reader(SmbLocation.Parse(source.Uri), SourceCredentials.Load(_secrets, source.Id));
+
+    private static string FilePath(SmbLocation location, string path)
+    {
         var prefix = location + "/";
         if (!path.StartsWith(prefix, StringComparison.Ordinal) || path[prefix.Length..].Split('/').Contains(".."))
         {
             throw new SourceException(SourceError.NotFound, "The file does not belong to this source.");
         }
+        return ToSmbPath(Join(location.Root, path[prefix.Length..]));
+    }
 
-        var session = SmbSession.Open(location, SourceCredentials.Load(_secrets, source.Id));
+    private static SmbReadStream OpenFile(SmbSession session, string file, bool ownsSession)
+    {
         try
         {
             var status = session.Store.CreateFile(
                 out var handle,
                 out _,
-                ToSmbPath(Join(location.Root, path[prefix.Length..])),
+                file,
                 AccessMask.GENERIC_READ | AccessMask.SYNCHRONIZE,
                 FileAttributes.Normal,
                 ShareAccess.Read,
@@ -87,14 +109,17 @@ public sealed class SmbSourceProvider : ISourceProvider
             if (status != NTStatus.STATUS_SUCCESS) throw SmbSession.Failure(status, "Cannot open the file");
 
             status = session.Store.GetFileInformation(out var information, handle, FileInformationClass.FileStandardInformation);
-            if (status != NTStatus.STATUS_SUCCESS) throw SmbSession.Failure(status, "Cannot read the file size");
+            if (status != NTStatus.STATUS_SUCCESS)
+            {
+                session.Store.CloseFile(handle);
+                throw SmbSession.Failure(status, "Cannot read the file size");
+            }
 
-            return new SmbReadStream(session, handle, ((FileStandardInformation)information).EndOfFile);
+            return new SmbReadStream(session, handle, ((FileStandardInformation)information).EndOfFile, ownsSession);
         }
-        catch
+        catch (Exception exception) when (exception is SocketException or IOException or InvalidOperationException)
         {
-            session.Dispose();
-            throw;
+            throw new SourceException(SourceError.Unreachable, "The connection to the share was lost.", exception);
         }
     }
 
@@ -131,4 +156,47 @@ public sealed class SmbSourceProvider : ISourceProvider
         parent.Length == 0 ? child : child.Length == 0 ? parent : $"{parent}/{child}";
 
     private static string ToSmbPath(string path) => path.Replace('/', '\\');
+
+    private sealed class Reader(SmbLocation location, SourceCredentials? credentials) : ISourceReader
+    {
+        private SmbSession? _session;
+        private SourceException? _refused;
+
+        public Stream Open(string path)
+        {
+            var file = FilePath(location, path);
+            var session = Connect();
+            try
+            {
+                return OpenFile(session, file, ownsSession: false);
+            }
+            catch (SourceException exception) when (exception.Error == SourceError.Unreachable)
+            {
+                // The connection may be lost: the next file gets a new one.
+                Dispose();
+                throw;
+            }
+        }
+
+        public void Dispose()
+        {
+            _session?.Dispose();
+            _session = null;
+        }
+
+        private SmbSession Connect()
+        {
+            // Retrying a failed sign-in for every file is slow and can lock the account.
+            if (_refused is not null) throw _refused;
+            try
+            {
+                return _session ??= SmbSession.Open(location, credentials);
+            }
+            catch (SourceException exception)
+            {
+                _refused = exception;
+                throw;
+            }
+        }
+    }
 }

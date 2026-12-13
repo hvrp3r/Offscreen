@@ -66,7 +66,8 @@ public sealed partial class Scanner
             }
         }
 
-        var addedHashes = added.ToDictionary(f => f.Path, f => QuickHash(provider, source, f.Path));
+        using var reader = provider.OpenReader(source);
+        var addedHashes = added.ToDictionary(f => f.Path, f => QuickHash(reader, f.Path));
         var moves = DetectMoves(removed, added, addedHashes);
 
         foreach (var (from, to) in moves)
@@ -89,13 +90,13 @@ public sealed partial class Scanner
         foreach (var (existing, snapshot) in modified)
         {
             _store.UpdateFile(existing.Id, snapshot);
-            _store.SetFileHash(existing.Id, QuickHash(provider, source, snapshot.Path));
+            _store.SetFileHash(existing.Id, QuickHash(reader, snapshot.Path));
             LogModified(_logger, snapshot.Path);
         }
 
         foreach (var file in unhashed)
         {
-            _store.SetFileHash(file.Id, QuickHash(provider, source, file.Path));
+            _store.SetFileHash(file.Id, QuickHash(reader, file.Path));
         }
 
         foreach (var file in removed)
@@ -135,11 +136,11 @@ public sealed partial class Scanner
         return moves;
     }
 
-    private static byte[]? QuickHash(ISourceProvider provider, Source source, string path)
+    private static byte[]? QuickHash(ISourceReader reader, string path)
     {
         try
         {
-            using var stream = provider.Open(source, path);
+            using var stream = reader.Open(path);
             var length = stream.Length;
             var head = (int)Math.Min(QuickHashBlockSize, length);
             var tail = (int)Math.Min(QuickHashBlockSize, length - head);

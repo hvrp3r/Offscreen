@@ -120,6 +120,49 @@ public sealed class SmbSourceProviderTests : IClassFixture<SambaFixture>, IDispo
         Assert.Equal("Sintel", command.ExecuteScalar());
     }
 
+    [Fact]
+    public void Scan_SharesOneConnectionBetweenFiles()
+    {
+        Assert.SkipWhen(_samba.Unavailable is not null, _samba.Unavailable ?? "");
+        using var proxy = new TcpProxy(new Uri(_samba.Uri).Port);
+        using var db = new OffscreenDb(Path.Combine(_directory, "offscreen.db"));
+        using (var connection = db.OpenConnection())
+        {
+            Migrator.Apply(connection);
+        }
+        var store = new LibraryStore(db);
+        var source = store.AddSource("nas", "smb", $"smb://127.0.0.1:{proxy.Port}/media");
+        Credentials.Save(_secrets, source.Id);
+        var scanner = new Scanner(new SourceProviders([_provider]), store, NullLogger<Scanner>.Instance);
+
+        scanner.Scan(source.Id);
+        var firstScan = proxy.Accepted;
+        scanner.Scan(source.Id);
+
+        Assert.All(store.GetFiles(source.Id), file => Assert.NotNull(file.QuickHash));
+        Assert.Equal(2, firstScan);
+        Assert.Equal(3, proxy.Accepted);
+    }
+
+    [Fact]
+    public void Reader_ReconnectsAfterALostConnection()
+    {
+        Assert.SkipWhen(_samba.Unavailable is not null, _samba.Unavailable ?? "");
+        using var proxy = new TcpProxy(new Uri(_samba.Uri).Port);
+        var source = Source($"smb://127.0.0.1:{proxy.Port}/media");
+        var path = $"{source.Uri}/Music/Artist/Album/01 - Track #1.mp3";
+        using var reader = _provider.OpenReader(source);
+        reader.Open(path).Dispose();
+
+        proxy.Cut();
+        var exception = Assert.Throws<SourceException>(() => reader.Open(path));
+        using var stream = reader.Open(path);
+
+        Assert.Equal(SourceError.Unreachable, exception.Error);
+        Assert.Equal(6, stream.Length);
+        Assert.Equal(2, proxy.Accepted);
+    }
+
     private Source Source(string uri)
     {
         var source = new Source(1, "nas", "smb", uri, DateTime.UtcNow);
