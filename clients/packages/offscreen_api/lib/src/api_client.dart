@@ -27,6 +27,8 @@ class OffscreenApiClient {
     }
   }
 
+  Uri streamUrl(int fileId) => Uri.parse('$baseUrl/api/v1/stream/$fileId');
+
   Future<List<SeriesSummary>> getSeries() async {
     return _fetchList(
         '$baseUrl/api/v1/library/series', SeriesSummary.fromJson);

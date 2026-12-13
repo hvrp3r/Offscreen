@@ -21,10 +21,10 @@ public sealed class LibraryMovieDetailTests : IDisposable
     }
 
     [Fact]
-    public async Task MovieDetail_ReturnsTitleYearAndFilePath()
+    public async Task MovieDetail_ReturnsTitleYearAndFileId()
     {
         var filePath = Path.Combine(_dataDir, "Big Buck Bunny (2008).mkv");
-        var id = SeedMovie(filePath, "Big Buck Bunny", 2008);
+        var (id, fileId) = SeedMovie(filePath, "Big Buck Bunny", 2008);
         using var client = _factory.CreateClient();
 
         var detail = await client.GetFromJsonAsync<MovieDetailResponse>(
@@ -34,7 +34,7 @@ public sealed class LibraryMovieDetailTests : IDisposable
         Assert.Equal(id, detail.Id);
         Assert.Equal("Big Buck Bunny", detail.Title);
         Assert.Equal(2008, detail.Year);
-        Assert.Equal(filePath, detail.FilePath);
+        Assert.Equal(fileId, detail.FileId);
     }
 
     [Fact]
@@ -48,13 +48,13 @@ public sealed class LibraryMovieDetailTests : IDisposable
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    private long SeedMovie(string filePath, string title, int year)
+    private (long Id, long FileId) SeedMovie(string filePath, string title, int year)
     {
         var store = _factory.Services.GetRequiredService<ILibraryStore>();
         var source = store.AddSource("Films", "local", _dataDir);
         var fileId = store.InsertFile(source.Id, new FileSnapshot(filePath, 1024, DateTime.UtcNow));
         store.InsertMovie(fileId, title, year);
-        return store.GetMovies().Single().Id;
+        return (store.GetMovies().Single().Id, fileId);
     }
 
     public void Dispose()

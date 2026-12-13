@@ -17,7 +17,7 @@ public static class LibraryEndpoints
         library.MapGet("/movies/{id}", (long id, ILibraryStore store) =>
             store.GetMovieDetail(id) is { } movie
                 ? Results.Ok(new MovieDetailResponse(
-                    movie.Id, movie.Title, movie.Year, movie.RuntimeMinutes, movie.PosterPath, movie.FilePath))
+                    movie.Id, movie.Title, movie.Year, movie.RuntimeMinutes, movie.PosterPath, movie.FileId))
                 : Results.NotFound());
 
         library.MapGet("/series", (ILibraryStore store) =>
@@ -35,6 +35,6 @@ public static class LibraryEndpoints
 
 public sealed record MovieResponse(long Id, string Title, int? Year, string? PosterPath, int? RuntimeMinutes);
 public sealed record MovieDetailResponse(
-    long Id, string Title, int? Year, int? RuntimeMinutes, string? PosterPath, string? FilePath);
+    long Id, string Title, int? Year, int? RuntimeMinutes, string? PosterPath, long? FileId);
 public sealed record SeriesResponse(long Id, string Title, int? Year, string? PosterPath);
 public sealed record AlbumResponse(long Id, string Title, int? Year, string? CoverPath);

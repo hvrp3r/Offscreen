@@ -18,4 +18,4 @@ public sealed record MovieDetail(
     int? Year,
     int? RuntimeMinutes,
     string? PosterPath,
-    string? FilePath);
+    long? FileId);

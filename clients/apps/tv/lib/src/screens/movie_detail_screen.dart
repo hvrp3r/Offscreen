@@ -92,10 +92,14 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
               ),
             );
           }
+          final fileId = movie.fileId;
           return _keyScope(
             key: const ValueKey('detail'),
             autofocus: false,
-            child: _MovieDetailBody(movie: movie),
+            child: _MovieDetailBody(
+              movie: movie,
+              media: fileId == null ? null : widget.apiClient.streamUrl(fileId),
+            ),
           );
         },
       ),
@@ -104,16 +108,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 }
 
 class _MovieDetailBody extends StatelessWidget {
-  const _MovieDetailBody({required this.movie});
+  const _MovieDetailBody({required this.movie, required this.media});
 
   final MovieDetail movie;
+  final Uri? media;
 
-  void _play(BuildContext context, String filePath) {
+  void _play(BuildContext context, Uri media) {
     final player = PlaybackScope.playerFactoryOf(context)();
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayerScreen(
-          media: Uri.file(filePath),
+          media: media,
           player: player,
           title: movie.title,
         ),
@@ -124,7 +129,7 @@ class _MovieDetailBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
-    final filePath = movie.filePath;
+    final media = this.media;
     final details = [
       if (movie.year != null) movie.year.toString(),
       if (movie.runtimeMinutes != null)
@@ -159,11 +164,11 @@ class _MovieDetailBody extends StatelessWidget {
                     ),
                   ),
                 ],
-                if (filePath != null) ...[
+                if (media != null) ...[
                   const SizedBox(height: 32),
                   _PlayButton(
                     label: l10n.detailPlay,
-                    onSelect: () => _play(context, filePath),
+                    onSelect: () => _play(context, media),
                   ),
                 ],
               ],
