@@ -46,7 +46,7 @@ depends="$(cd "$STAGE/shlibs" && dpkg-shlibdeps -O --ignore-missing-info \
   "$package/opt/offscreen/core/offscreen-core" \
   "$package/opt/offscreen/core/"*.so | sed -n 's/^shlibs:Depends=//p')"
 
-# ICU and OpenSSL are loaded at run time by .NET, so dpkg-shlibdeps cannot see them.
+# Flutter loads OpenGL, and .NET loads ICU and OpenSSL, at run time, so dpkg-shlibdeps cannot see them.
 cat >"$package/DEBIAN/control" <<CONTROL
 Package: offscreen
 Version: ${VERSION/-/\~}
@@ -55,7 +55,7 @@ Maintainer: Offscreen contributors
 Section: video
 Priority: optional
 Homepage: https://github.com/hvrp3r/Offscreen
-Depends: $depends, libicu74 | libicu76 | libicu78, libssl3t64 | libssl3
+Depends: $depends, libegl1, libgles2, libicu74 | libicu76 | libicu78, libssl3t64 | libssl3
 Description: Free and open source media center
  TV client and core service of Offscreen.
 CONTROL
