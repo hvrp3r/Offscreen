@@ -1,5 +1,7 @@
 # Offscreen
 
+[![CI](https://github.com/hvrp3r/Offscreen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hvrp3r/Offscreen/actions/workflows/ci.yml)
+
 Offscreen is a free and open source media center. It organizes your movies, series, music and podcasts from local folders and network shares, enriches them with posters, summaries and cast, plays them on a TV-friendly interface, and is controlled from your phone.
 
 > Offscreen is in early development. The sections below describe what is available today.
@@ -13,6 +15,19 @@ Offscreen is a free and open source media center. It organizes your movies, seri
 - Extensions running in a sandbox, with permissions approved by the user
 - Interchangeable themes
 - Android remote with automatic discovery and secure pairing
+
+## Installing
+
+Builds are attached to each [release](https://github.com/hvrp3r/Offscreen/releases).
+
+| Platform | File | Contains | Requires |
+|---|---|---|---|
+| Linux x64 | `offscreen_<version>_amd64.deb` | TV client and core | Ubuntu 24.04, Debian 13 or newer |
+| Windows x64 | `offscreen-<version>-windows-x64-setup.exe` | TV client and core | Windows 10 or newer |
+| Android | `offscreen-<version>-android.apk` | Mobile remote | Android 7 or newer |
+| Linux or Windows server | `offscreen-core-<version>-<platform>` archive | Core only | Same systems as above |
+
+Install the Linux package with `sudo apt install ./offscreen_<version>_amd64.deb`, then run `offscreen` for the TV client and `offscreen-core` for the core. The Windows installer is not code-signed, so Windows asks for confirmation before running it.
 
 ## Repository
 
@@ -31,7 +46,7 @@ The full layout planned for the project is described in [docs/technical/reposito
 |---|---|
 | [Git](https://git-scm.com/) | Source control |
 | [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) | Building and running the core |
-| [Flutter](https://docs.flutter.dev/get-started/install) (stable) | Building and running the clients |
+| [Flutter](https://docs.flutter.dev/get-started/install) 3.47.7 | Building and running the clients |
 | [Docker](https://www.docker.com/) | Building and previewing the documentation |
 
 ## Running the core

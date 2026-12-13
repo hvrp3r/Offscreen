@@ -15,3 +15,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Documentation published to GitHub Pages in English and French.
 - Core service skeleton with a health endpoint, layered configuration and structured logging.
 - Flutter workspace with the TV client, the mobile app and shared packages, translated to English and French.
+- Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.

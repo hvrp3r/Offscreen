@@ -52,7 +52,8 @@ Scopes match the repository areas: `core`, `tv`, `mobile`, `extensions`, `sdk`, 
 - Comment only what the code cannot say by itself, such as a non-obvious reason or constraint.
 - Tests never call external services. External APIs are mocked so the test suite runs offline.
 - Never commit secrets, media files, build outputs or dependencies.
-- Every dependency must have a license compatible with AGPL-3.0.
+- Every dependency must have a license compatible with AGPL-3.0. CI runs `scripts/check-licenses.py`, which fails on any other or unrecognized license.
+- CI formats and builds the clients with the Flutter version set in [`.github/actions/setup-flutter`](.github/actions/setup-flutter/action.yml). Use the same one, or the format check may fail.
 
 ## Documentation
 
@@ -63,6 +64,16 @@ When you change English text in the book, run `scripts/docs.sh update` and updat
 ## Versions
 
 Releases are tagged `vMAJOR.MINOR.PATCH` on `main` following [Semantic Versioning](https://semver.org/). Each release adds an entry to [CHANGELOG.md](CHANGELOG.md).
+
+Pushing the tag starts the release workflow: it runs CI, builds the packages and publishes them on a GitHub release. A tag with a suffix, such as `v0.2.0-rc.1`, is published as a pre-release. Every pull request and every merge to `main` builds the same packages and keeps them as workflow artifacts.
+
+The release APK is signed with the key held in these repository secrets. Without them it is signed with a temporary debug key, and Android refuses to install it over a previous release.
+
+| Secret | Content |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The keystore file, base64-encoded |
+| `ANDROID_KEYSTORE_PASSWORD` | Password of the keystore and of the key |
+| `ANDROID_KEY_ALIAS` | Name of the key in the keystore |
 
 ## Code of conduct
 
