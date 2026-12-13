@@ -1,0 +1,11 @@
+name: offscreen_api
+description: HTTP client and models for the Offscreen core API.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  http: ^1.4.0

@@ -24,7 +24,7 @@ void main() {
     final decoration = container.decoration! as BoxDecoration;
     expect(decoration.border, isNotNull);
     final border = decoration.border! as Border;
-    expect(border.top.width, 4.0);
+    expect(border.top.width, 2.5);
     expect(border.top.color, offscreenPurple);
   });
 
@@ -69,7 +69,7 @@ void main() {
     );
     final decoration = container.decoration! as BoxDecoration;
     expect(decoration.boxShadow, isNotEmpty);
-    expect(decoration.boxShadow!.first.blurRadius, 16.0);
+    expect(decoration.boxShadow!.first.blurRadius, 12.0);
   });
 
   testWidgets('FocusableItem calls onSelect on enter key', (tester) async {

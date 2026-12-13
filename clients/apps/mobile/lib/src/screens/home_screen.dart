@@ -1,0 +1,234 @@
+import 'package:flutter/material.dart';
+import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_l10n/offscreen_l10n.dart';
+import 'package:offscreen_ui/offscreen_ui.dart';
+
+import '../widgets/media_card.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({required this.apiClient, super.key});
+
+  final OffscreenApiClient apiClient;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  late Future<List<RecentItem>> _recentFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _recentFuture = widget.apiClient.getRecentlyAdded();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = OffscreenLocalizations.of(context);
+
+    return SafeArea(
+      child: FutureBuilder<List<RecentItem>>(
+        future: _recentFuture,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(strokeWidth: 2),
+            );
+          }
+
+          final items = snapshot.data ?? [];
+
+          if (items.isEmpty) {
+            return _EmptyHome(message: l10n.homeEmpty);
+          }
+
+          return ListView(
+            padding: const EdgeInsets.only(top: 16, bottom: 24),
+            children: [
+              _HeroBanner(item: items.first),
+              const SizedBox(height: 24),
+              _SectionRow(
+                title: l10n.recentlyAdded,
+                items: items,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _EmptyHome extends StatelessWidget {
+  const _EmptyHome({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.add_circle_outline_rounded,
+            size: 48,
+            color: Colors.white.withAlpha(40),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  color: Colors.white.withAlpha(100),
+                ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HeroBanner extends StatelessWidget {
+  const _HeroBanner({required this.item});
+
+  final RecentItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = gradientForKind(item.kind);
+    final icon = iconForKind(item.kind);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: SizedBox(
+          height: 180,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      colors[0],
+                      colors[1],
+                      colors[0].withAlpha(200),
+                    ],
+                  ),
+                ),
+                child: const SizedBox.expand(),
+              ),
+              Positioned(
+                right: 24,
+                top: 0,
+                bottom: 0,
+                child: Icon(
+                  icon,
+                  size: 80,
+                  color: Colors.white.withAlpha(20),
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 100,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withAlpha(180),
+                      ],
+                    ),
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
+              Positioned(
+                left: 20,
+                bottom: 16,
+                right: 80,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      item.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
+                    if (item.year != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        item.year.toString(),
+                        style: TextStyle(
+                          color: Colors.white.withAlpha(180),
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionRow extends StatelessWidget {
+  const _SectionRow({required this.title, required this.items});
+
+  final String title;
+  final List<RecentItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 16, bottom: 12),
+          child: Text(
+            title,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  color: Colors.white.withAlpha(220),
+                ),
+          ),
+        ),
+        SizedBox(
+          height: 200,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: items.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return MediaCard(
+                title: item.title,
+                subtitle: item.year?.toString(),
+                kind: item.kind,
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

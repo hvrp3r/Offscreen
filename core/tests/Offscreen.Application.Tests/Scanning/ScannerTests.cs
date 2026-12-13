@@ -242,5 +242,10 @@ public sealed class ScannerTests
 
         public void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber) =>
             Tracks.Add((fileId, title, artist, album, trackNumber));
+
+        public IReadOnlyList<Movie> GetMovies() => [];
+        public IReadOnlyList<Series> GetAllSeries() => [];
+        public IReadOnlyList<Album> GetAlbums() => [];
+        public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit) => [];
     }
 }

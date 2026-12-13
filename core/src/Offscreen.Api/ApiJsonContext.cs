@@ -9,4 +9,8 @@ namespace Offscreen.Api;
 [JsonSerializable(typeof(SourceResponse))]
 [JsonSerializable(typeof(IEnumerable<SourceResponse>))]
 [JsonSerializable(typeof(Offscreen.Application.Scanning.ScanResult))]
+[JsonSerializable(typeof(IEnumerable<MovieResponse>))]
+[JsonSerializable(typeof(IEnumerable<SeriesResponse>))]
+[JsonSerializable(typeof(IEnumerable<AlbumResponse>))]
+[JsonSerializable(typeof(IReadOnlyList<Offscreen.Application.Scanning.RecentItem>))]
 internal sealed partial class ApiJsonContext : JsonSerializerContext;
