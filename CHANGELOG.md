@@ -15,3 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Documentation published to GitHub Pages in English and French.
 - Core service skeleton with a health endpoint, layered configuration and structured logging.
 - Flutter workspace with the TV client, the mobile app and shared packages, translated to English and French.
+- SMB source provider: address validation, reachability and credential checks, recursive scan and seekable reads.
+- Share credentials kept in an encrypted secret store, protected by DPAPI on Windows and a user-only key file elsewhere.
+
+### Fixed
+
+- Rescans no longer report every file as modified on machines outside UTC.
+- Scanning a missing local folder now fails instead of emptying its library.

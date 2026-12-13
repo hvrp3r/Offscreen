@@ -1,16 +1,21 @@
+using System.Security.Cryptography;
 using Microsoft.Extensions.Logging;
+using Offscreen.Application.Sources;
+using Offscreen.Domain;
 
 namespace Offscreen.Application.Scanning;
 
 public sealed partial class Scanner
 {
-    private readonly IFileEnumerator _files;
+    private const int QuickHashSize = 64 * 1024;
+
+    private readonly SourceProviders _providers;
     private readonly ILibraryStore _store;
     private readonly ILogger<Scanner> _logger;
 
-    public Scanner(IFileEnumerator files, ILibraryStore store, ILogger<Scanner> logger)
+    public Scanner(SourceProviders providers, ILibraryStore store, ILogger<Scanner> logger)
     {
-        _files = files;
+        _providers = providers;
         _store = store;
         _logger = logger;
     }
@@ -20,7 +25,9 @@ public sealed partial class Scanner
         var source = _store.GetSource(sourceId)
             ?? throw new InvalidOperationException($"Source {sourceId} not found.");
 
-        var onDisk = _files.Enumerate(source.Uri)
+        var provider = _providers.Get(source.Kind);
+
+        var onDisk = provider.Enumerate(source)
             .ToDictionary(f => f.Path, StringComparer.OrdinalIgnoreCase);
 
         var stored = _store.GetFiles(sourceId)
@@ -53,7 +60,7 @@ public sealed partial class Scanner
             }
         }
 
-        var moves = DetectMoves(removed, added);
+        var moves = DetectMoves(provider, source, removed, added);
 
         foreach (var (from, to) in moves)
         {
@@ -89,7 +96,7 @@ public sealed partial class Scanner
     }
 
     private List<(StoredFile From, FileSnapshot To)> DetectMoves(
-        List<StoredFile> removed, List<FileSnapshot> added)
+        ISourceProvider provider, Source source, List<StoredFile> removed, List<FileSnapshot> added)
     {
         if (removed.Count == 0 || added.Count == 0)
         {
@@ -104,7 +111,7 @@ public sealed partial class Scanner
             var hash = _store.GetFileHash(file.Id);
             if (hash is null)
             {
-                var computed = _files.QuickHash(file.Path);
+                var computed = QuickHash(provider, source, file.Path);
                 if (computed.Length > 0)
                 {
                     _store.SetFileHash(file.Id, computed);
@@ -120,7 +127,7 @@ public sealed partial class Scanner
 
         foreach (var snapshot in added.ToList())
         {
-            var hash = _files.QuickHash(snapshot.Path);
+            var hash = QuickHash(provider, source, snapshot.Path);
             if (hash.Length == 0) continue;
 
             var hex = Convert.ToHexString(hash);
@@ -132,6 +139,21 @@ public sealed partial class Scanner
         }
 
         return moves;
+    }
+
+    private static byte[] QuickHash(ISourceProvider provider, Source source, string path)
+    {
+        try
+        {
+            using var stream = provider.Open(source, path);
+            var buffer = new byte[Math.Min(QuickHashSize, stream.Length)];
+            stream.ReadExactly(buffer);
+            return SHA256.HashData(buffer);
+        }
+        catch (Exception exception) when (exception is SourceException or IOException)
+        {
+            return [];
+        }
     }
 
     private void Recognize(long fileId, string path)

@@ -14,6 +14,8 @@ A source provider implements `ISourceProvider`:
 | `Watch` (optional) | Push change notifications when the protocol supports them. |
 | `Discover` (optional) | Find shares on the local network. |
 
+An SMB source is addressed as `smb://host[:port]/share[/folder]`. The address never contains credentials: they are sent separately when the source is added and kept in the secret store. Without a user name the core connects as `guest`.
+
 Providers are built in this order: local folders and SMB, then NFS, then WebDAV. DLNA/UPnP may follow. SMB and NFS need raw network connections, so they are core modules. HTTP-based protocols can also be provided by extensions.
 
 ### Protocol selection

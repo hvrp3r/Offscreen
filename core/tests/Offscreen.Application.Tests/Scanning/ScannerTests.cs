@@ -1,18 +1,30 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Offscreen.Application.Scanning;
+using Offscreen.Application.Sources;
 using Offscreen.Domain;
 
 namespace Offscreen.Application.Tests.Scanning;
 
 public sealed class ScannerTests
 {
-    private readonly FakeFileEnumerator _files = new();
+    private readonly FakeSourceProvider _files = new();
     private readonly FakeLibraryStore _store = new();
     private readonly Scanner _scanner;
 
     public ScannerTests()
     {
-        _scanner = new Scanner(_files, _store, NullLogger<Scanner>.Instance);
+        _scanner = new Scanner(new SourceProviders([_files]), _store, NullLogger<Scanner>.Instance);
+    }
+
+    [Fact]
+    public void Scan_UnreachableSource_KeepsLibrary()
+    {
+        var source = _store.AddSource("test", "local", "/offline");
+        _store.InsertFile(source.Id, new FileSnapshot("/offline/Movie.mkv", 500, DateTime.UnixEpoch));
+
+        Assert.Throws<SourceException>(() => _scanner.Scan(source.Id));
+
+        Assert.Single(_store.GetFiles(source.Id));
     }
 
     [Fact]
@@ -69,8 +81,8 @@ public sealed class ScannerTests
     {
         var source = _store.AddSource("test", "local", "/media");
         _store.InsertFile(source.Id, new FileSnapshot("/media/old/Movie.mkv", 500, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
-        _files.SetHash("/media/old/Movie.mkv", [1, 2, 3]);
-        _files.SetHash("/media/new/Movie.mkv", [1, 2, 3]);
+        _files.SetContent("/media/old/Movie.mkv", [1, 2, 3]);
+        _files.SetContent("/media/new/Movie.mkv", [1, 2, 3]);
         _files.SetFiles("/media", [
             new FileSnapshot("/media/new/Movie.mkv", 500, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
         ]);
@@ -132,19 +144,31 @@ public sealed class ScannerTests
         Assert.Equal(1, episode.Episode);
     }
 
-    private sealed class FakeFileEnumerator : IFileEnumerator
+    private sealed class FakeSourceProvider : ISourceProvider
     {
         private readonly Dictionary<string, List<FileSnapshot>> _directories = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, byte[]> _hashes = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, byte[]> _contents = new(StringComparer.OrdinalIgnoreCase);
+
+        public string Kind => "local";
 
         public void SetFiles(string directory, List<FileSnapshot> files) => _directories[directory] = files;
-        public void SetHash(string path, byte[] hash) => _hashes[path] = hash;
+        public void SetContent(string path, byte[] content) => _contents[path] = content;
 
-        public IEnumerable<FileSnapshot> Enumerate(string directoryPath) =>
-            _directories.TryGetValue(directoryPath, out var files) ? files : [];
+        public string Normalize(string uri) => uri;
 
-        public byte[] QuickHash(string filePath) =>
-            _hashes.TryGetValue(filePath, out var hash) ? hash : [];
+        public void Probe(string uri, SourceCredentials? credentials)
+        {
+        }
+
+        public IEnumerable<FileSnapshot> Enumerate(Source source) =>
+            _directories.TryGetValue(source.Uri, out var files)
+                ? files
+                : throw new SourceException(SourceError.Unreachable, "unreachable");
+
+        public Stream Open(Source source, string path) =>
+            _contents.TryGetValue(path, out var content)
+                ? new MemoryStream(content)
+                : throw new SourceException(SourceError.NotFound, "missing");
     }
 
     private sealed class FakeLibraryStore : ILibraryStore

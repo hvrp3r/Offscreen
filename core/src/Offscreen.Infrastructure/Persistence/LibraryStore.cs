@@ -67,7 +67,7 @@ public sealed class LibraryStore : ILibraryStore
                 reader.GetInt64(0),
                 reader.GetString(1),
                 reader.GetInt64(2),
-                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture)));
+                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)));
         }
         return files;
     }
