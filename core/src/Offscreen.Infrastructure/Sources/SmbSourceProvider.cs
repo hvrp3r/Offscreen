@@ -12,6 +12,7 @@ namespace Offscreen.Infrastructure.Sources;
 public sealed class SmbSourceProvider : ISourceProvider
 {
     private const int MaxDepth = 32;
+    private const int ReadAheadSize = 1024 * 1024;
 
     private readonly ISecretStore _secrets;
 
@@ -70,7 +71,8 @@ public sealed class SmbSourceProvider : ISourceProvider
         var session = SmbSession.Open(location, SourceCredentials.Load(_secrets, source.Id));
         try
         {
-            return OpenFile(session, file, ownsSession: true);
+            // Callers read in small blocks, and each SMB read is a network round trip.
+            return new BufferedStream(OpenFile(session, file, ownsSession: true), ReadAheadSize);
         }
         catch
         {

@@ -10,6 +10,8 @@ Playback runs inside a renderer client, never in the core and never in a browser
 
 The core serves every file through `GET /api/v1/stream/{fileId}` with HTTP range requests. The URL carries a short-lived signed token, so players that cannot add headers can still use it.
 
+Tokens come with device pairing. Until then the endpoint takes no token and only answers requests from the machine the core runs on.
+
 Streaming through the core in every mode means:
 
 - clients never receive share credentials;
