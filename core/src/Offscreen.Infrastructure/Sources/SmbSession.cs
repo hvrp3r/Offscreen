@@ -20,44 +20,28 @@ internal sealed class SmbSession : IDisposable
 
     public int MaxReadSize => (int)Math.Min(_client.MaxReadSize, int.MaxValue);
 
-    public static SmbSession Open(SmbLocation location, SourceCredentials? credentials)
-    {
-        var client = new PortSmbClient();
-        try
+    public static SmbSession Open(SmbLocation location, SourceCredentials? credentials) =>
+        Connect(location.Host, location.Port, credentials, client =>
         {
-            if (!client.Connect(Resolve(location.Host), location.Port))
-            {
-                throw new SourceException(SourceError.Unreachable, $"Cannot reach {location.Host}.");
-            }
-
-            var status = client.Login(
-                credentials?.Domain ?? "",
-                credentials?.Username ?? "guest",
-                credentials?.Password ?? "");
-            if (status != NTStatus.STATUS_SUCCESS)
-            {
-                throw new SourceException(SourceError.AccessDenied, $"{location.Host} refused the credentials ({status}).");
-            }
-
-            var store = client.TreeConnect(location.Share, out status);
+            var store = client.TreeConnect(location.Share, out var status);
             if (status != NTStatus.STATUS_SUCCESS)
             {
                 throw Failure(status, $"Cannot open share '{location.Share}'");
             }
 
             return new SmbSession(client, store);
-        }
-        catch (Exception exception) when (exception is SocketException or IOException or InvalidOperationException)
+        });
+
+    public static IReadOnlyList<string> ListShares(string host, int port, SourceCredentials? credentials) =>
+        Connect(host, port, credentials, client =>
         {
+            var shares = client.ListShares(out var status);
+            if (status != NTStatus.STATUS_SUCCESS) throw Failure(status, $"Cannot list the shares of {host}");
+
+            client.Logoff();
             client.Disconnect();
-            throw new SourceException(SourceError.Unreachable, $"Cannot reach {location.Host}.", exception);
-        }
-        catch
-        {
-            client.Disconnect();
-            throw;
-        }
-    }
+            return shares;
+        });
 
     public static SourceException Failure(NTStatus status, string message)
     {
@@ -87,6 +71,40 @@ internal sealed class SmbSession : IDisposable
             // The server is gone, there is nothing left to close.
         }
         _client.Disconnect();
+    }
+
+    // The client stays connected only if the continuation succeeds.
+    private static T Connect<T>(string host, int port, SourceCredentials? credentials, Func<PortSmbClient, T> next)
+    {
+        var client = new PortSmbClient();
+        try
+        {
+            if (!client.Connect(Resolve(host), port))
+            {
+                throw new SourceException(SourceError.Unreachable, $"Cannot reach {host}.");
+            }
+
+            var status = client.Login(
+                credentials?.Domain ?? "",
+                credentials?.Username ?? "guest",
+                credentials?.Password ?? "");
+            if (status != NTStatus.STATUS_SUCCESS)
+            {
+                throw new SourceException(SourceError.AccessDenied, $"{host} refused the credentials ({status}).");
+            }
+
+            return next(client);
+        }
+        catch (Exception exception) when (exception is SocketException or IOException or InvalidOperationException)
+        {
+            client.Disconnect();
+            throw new SourceException(SourceError.Unreachable, $"Cannot reach {host}.", exception);
+        }
+        catch
+        {
+            client.Disconnect();
+            throw;
+        }
     }
 
     private static IPAddress Resolve(string host)

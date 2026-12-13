@@ -9,7 +9,7 @@ using FileAttributes = SMBLibrary.FileAttributes;
 
 namespace Offscreen.Infrastructure.Sources;
 
-public sealed class SmbSourceProvider : ISourceProvider
+public sealed class SmbSourceProvider : ISourceProvider, IShareBrowser
 {
     private const int MaxDepth = 32;
     private const int ReadAheadSize = 1024 * 1024;
@@ -32,6 +32,17 @@ public sealed class SmbSourceProvider : ISourceProvider
             throw SmbSession.Failure(status, $"Cannot open folder '{location.Root}'");
         }
         session.Store.CloseFile(handle);
+    }
+
+    public ShareList ListShares(string host, SourceCredentials? credentials)
+    {
+        var (name, port) = SmbLocation.ParseHost(host);
+        // Shares ending in '$' are administrative and hidden by convention.
+        var shares = SmbSession.ListShares(name, port, credentials)
+            .Where(share => !share.EndsWith('$'))
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        return new ShareList(SmbLocation.HostAddress(name, port), shares);
     }
 
     public IEnumerable<FileSnapshot> Enumerate(Source source)

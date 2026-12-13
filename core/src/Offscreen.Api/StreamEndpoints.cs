@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -36,7 +35,7 @@ public static class StreamEndpoints
             (long fileId, HttpContext context, ILibraryStore store, SourceProviders providers) =>
             {
                 // File content stays on this machine until devices can be paired.
-                if (context.Connection.RemoteIpAddress is { } address && !IPAddress.IsLoopback(address))
+                if (context.IsRemote())
                 {
                     return Results.Problem("Streaming is only available on this machine.", statusCode: StatusCodes.Status403Forbidden);
                 }
