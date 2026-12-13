@@ -34,6 +34,25 @@ Widget _buildShell() {
 }
 
 void main() {
+  testWidgets('only the current section is highlighted in the rail', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_buildShell());
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+
+    final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home_outlined));
+    final libraryIcon = tester.widget<Icon>(
+      find.byIcon(Icons.video_library),
+    );
+    expect(homeIcon.color, isNot(offscreenPurple));
+    expect(libraryIcon.color, offscreenPurple);
+  });
+
   testWidgets('shell shows all rail destinations', (tester) async {
     await tester.pumpWidget(_buildShell());
 
