@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Offscreen
+Comment=Media center
+Exec=offscreen
+Terminal=false
+Categories=AudioVideo;Video;Player;
+StartupWMClass=org.offscreen.offscreen_tv
