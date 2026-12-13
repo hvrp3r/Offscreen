@@ -15,6 +15,12 @@ function Assert-Success {
 
 New-Item -ItemType Directory -Force $dist, "$stage\tv" | Out-Null
 try {
+    # Resolving the whole workspace also generates the translations.
+    Push-Location "$root\clients"
+    flutter pub get
+    Assert-Success
+    Pop-Location
+
     Push-Location "$root\clients\apps\tv"
     flutter build windows --release --build-name ($Version -split '-')[0]
     Assert-Success
