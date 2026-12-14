@@ -52,3 +52,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The right arrow no longer sends the focus from the TV navigation rail to an invisible target.
 - A library that cannot be fetched is no longer shown as empty.
 - A core that fails to start exits instead of opening a Windows error dialog.
+- Recognition handles more file names: years after underscores, at the end of a name or before 1900, titles given by the folder, `1x03` episodes, release tags, periods inside titles, disc folders and loose tracks.
+- `.ogv` videos are added to the library.
