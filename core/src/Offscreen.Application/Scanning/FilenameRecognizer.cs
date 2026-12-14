@@ -15,6 +15,12 @@ public sealed partial class FilenameRecognizer
         ".mp3", ".flac", ".ogg", ".opus", ".wav", ".aac", ".m4a", ".wma",
     };
 
+    public static bool IsMedia(string filePath)
+    {
+        var extension = Path.GetExtension(filePath);
+        return VideoExtensions.Contains(extension) || AudioExtensions.Contains(extension);
+    }
+
     public static FilenameMatch? Recognize(string filePath)
     {
         var extension = Path.GetExtension(filePath);
