@@ -416,5 +416,121 @@
   "serversSearchAgain": "Search again",
   "contentResolving": "Preparing playback…",
   "contentErrorUnavailable": "The film catalog cannot be reached. Check the Internet connection.",
-  "contentErrorStopped": "The film catalog stopped working. Restart Offscreen."
+  "contentErrorStopped": "The film catalog stopped working. Restart Offscreen.",
+  "categoryArtists": "Artists",
+  "@categoryArtists": {
+    "description": "Label for the artists category in the library."
+  },
+  "pageLoadError": "This page could not be loaded.",
+  "@pageLoadError": {
+    "description": "Shown when a series, album or artist cannot be fetched."
+  },
+  "seasonLabel": "Season {number}",
+  "@seasonLabel": {
+    "description": "Name of a season.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonSpecials": "Specials",
+  "@seasonSpecials": {
+    "description": "Name of the season that holds the special episodes."
+  },
+  "episodeLabel": "Episode {number}",
+  "@episodeLabel": {
+    "description": "Number of an episode in its season.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeCode": "S{season} E{episode}",
+  "@episodeCode": {
+    "description": "Short form of a season and episode number.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "episode": {
+        "type": "int"
+      }
+    }
+  },
+  "nextEpisode": "Next episode: {title}",
+  "@nextEpisode": {
+    "description": "Announces the episode that follows.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "nextEpisodeIn": "Starts in {seconds} s",
+  "@nextEpisodeIn": {
+    "description": "Countdown before the next episode starts.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "nextEpisodePlay": "Play now",
+  "@nextEpisodePlay": {
+    "description": "Button that starts the next episode without waiting."
+  },
+  "playAll": "Play all",
+  "@playAll": {
+    "description": "Button that plays every track of a list in order."
+  },
+  "shuffle": "Shuffle",
+  "@shuffle": {
+    "description": "Button that plays tracks in random order."
+  },
+  "looseTracks": "Other tracks",
+  "@looseTracks": {
+    "description": "Name of the list of tracks that belong to no album."
+  },
+  "tracksHeading": "Tracks",
+  "@tracksHeading": {
+    "description": "Heading of the list of tracks of an artist."
+  },
+  "queueHeading": "Queue",
+  "@queueHeading": {
+    "description": "Heading of the list of tracks to be played."
+  },
+  "musicPlay": "Play",
+  "@musicPlay": {
+    "description": "Button that resumes the music."
+  },
+  "musicPause": "Pause",
+  "@musicPause": {
+    "description": "Button that pauses the music."
+  },
+  "musicNext": "Next track",
+  "@musicNext": {
+    "description": "Button that skips to the next track."
+  },
+  "musicPrevious": "Previous track",
+  "@musicPrevious": {
+    "description": "Button that returns to the previous track."
+  },
+  "repeatOff": "Repeat off",
+  "@repeatOff": {
+    "description": "State of the repeat button."
+  },
+  "repeatAll": "Repeat all",
+  "@repeatAll": {
+    "description": "State of the repeat button."
+  },
+  "repeatOne": "Repeat one",
+  "@repeatOne": {
+    "description": "State of the repeat button."
+  },
+  "playbackPosition": "Position",
+  "@playbackPosition": {
+    "description": "Label of the bar that shows and changes the playback position."
+  }
 }

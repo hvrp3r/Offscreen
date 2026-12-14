@@ -10,16 +10,39 @@ OffscreenApiClient fakeApiClient({
   List<Map<String, dynamic>> albums = const [],
   List<Map<String, dynamic>> recent = const [],
   Map<String, dynamic>? movieDetail,
+  Map<String, dynamic>? seriesDetail,
+  Map<String, dynamic>? albumDetail,
+  List<Map<String, dynamic>> artists = const [],
+  Map<String, dynamic>? artistDetail,
+  List<Map<String, dynamic>> looseTracks = const [],
 }) {
+  http.Response found(Object? body) => body == null
+      ? http.Response('Not found', 404)
+      : http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+
   final client = http_testing.MockClient((request) async {
     final path = request.url.path;
     if (path.endsWith('/library/movies')) {
       return http.Response(jsonEncode(movies), 200);
     }
     if (RegExp(r'/library/movies/\d+$').hasMatch(path)) {
-      if (movieDetail == null) return http.Response('Not found', 404);
-      return http.Response(jsonEncode(movieDetail), 200);
+      return found(movieDetail);
     }
+    if (RegExp(r'/library/series/\d+$').hasMatch(path)) {
+      return found(seriesDetail);
+    }
+    if (RegExp(r'/library/albums/\d+$').hasMatch(path)) {
+      return found(albumDetail);
+    }
+    if (RegExp(r'/library/artists/\d+$').hasMatch(path)) {
+      return found(artistDetail);
+    }
+    if (path.endsWith('/library/artists')) return found(artists);
+    if (path.endsWith('/library/loose-tracks')) return found(looseTracks);
     if (path.endsWith('/library/series')) {
       return http.Response(jsonEncode(series), 200);
     }
@@ -102,3 +125,68 @@ const sampleRecent = [
     'addedAt': '2026-12-08T12:00:00',
   },
 ];
+
+const sampleSeriesDetail = {
+  'id': 1,
+  'title': 'Caminandes',
+  'year': null,
+  'seasons': [
+    {
+      'number': 1,
+      'episodes': [
+        {'id': 11, 'number': 1, 'title': 'Llama Drama', 'fileId': 101},
+        {'id': 12, 'number': 2, 'title': 'Gran Dillama', 'fileId': 102},
+      ],
+    },
+    {
+      'number': 2,
+      'episodes': [
+        {'id': 21, 'number': 1, 'title': null, 'fileId': 201},
+      ],
+    },
+    {
+      'number': 0,
+      'episodes': [
+        {'id': 31, 'number': 1, 'title': 'Making of', 'fileId': 301},
+      ],
+    },
+  ],
+};
+
+const sampleTracks = [
+  {
+    'id': 1,
+    'title': 'Aria',
+    'fileId': 501,
+    'discNumber': 1,
+    'trackNumber': 1,
+    'artist': 'Kimiko Ishizaka',
+    'album': 'Goldberg',
+  },
+  {
+    'id': 2,
+    'title': 'Variatio 1',
+    'fileId': 502,
+    'discNumber': 1,
+    'trackNumber': 2,
+    'artist': 'Kimiko Ishizaka',
+    'album': 'Goldberg',
+  },
+  {
+    'id': 3,
+    'title': 'Variatio 2',
+    'fileId': 503,
+    'discNumber': 1,
+    'trackNumber': 3,
+    'artist': 'Kimiko Ishizaka',
+    'album': 'Goldberg',
+  },
+];
+
+const sampleAlbumDetail = {
+  'id': 1,
+  'title': 'Goldberg',
+  'year': null,
+  'artist': 'Kimiko Ishizaka',
+  'tracks': sampleTracks,
+};

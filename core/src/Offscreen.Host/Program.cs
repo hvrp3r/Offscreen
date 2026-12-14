@@ -1,5 +1,6 @@
 using System.Net.Sockets;
 using Offscreen.Api;
+using Offscreen.Application.Catalog;
 using Offscreen.Application.Content;
 using Offscreen.Application.Pairing;
 using Offscreen.Application.Scanning;
@@ -92,6 +93,7 @@ builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
 builder.Services.AddSingleton<ILibraryStore>(sp => sp.GetRequiredService<LibraryStore>());
 builder.Services.AddSingleton<IContentEntryStore>(sp => sp.GetRequiredService<LibraryStore>());
+builder.Services.AddSingleton<ICatalogStore>(new CatalogStore(db));
 builder.Services.AddSingleton<ISecretStore>(secrets);
 builder.Services.AddSingleton<ISourceProvider, LocalSourceProvider>();
 builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();

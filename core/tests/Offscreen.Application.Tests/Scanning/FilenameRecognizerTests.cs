@@ -109,6 +109,18 @@ public sealed class FilenameRecognizerTests
     }
 
     [Theory]
+    [InlineData("/media/Music/Komiku/Tale on the Late/CD2/14 Facing it.mp3", 2)]
+    [InlineData("/media/Music/Komiku/Tale on the Late/CD2/1-13 The Wind.mp3", 1)]
+    [InlineData("/media/Music/Komiku/Tale on the Late/2-14 Facing it.mp3", 2)]
+    [InlineData("/media/Music/Komiku/Tale on the Late/06 Get Ready.mp3", 1)]
+    public void Recognize_Track_Disc(string path, int expected)
+    {
+        var match = Assert.IsType<FilenameMatch.TrackMatch>(FilenameRecognizer.Recognize(path));
+
+        Assert.Equal(expected, match.DiscNumber);
+    }
+
+    [Theory]
     [InlineData("/nas/share/Josh Woodward - Anchor.ogg", "/nas/share", null)]
     [InlineData("/nas/share/Anchor.ogg", "/nas/share/", null)]
     [InlineData("smb://nas/share/Anchor.ogg", "smb://nas/share", null)]

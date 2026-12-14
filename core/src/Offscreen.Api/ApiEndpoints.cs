@@ -24,6 +24,7 @@ public static class ApiEndpoints
             .Allow(Access.Anyone);
         endpoints.MapSourceEndpoints();
         endpoints.MapLibraryEndpoints();
+        endpoints.MapCatalogEndpoints();
         endpoints.MapStreamEndpoints();
         endpoints.MapContentEndpoints();
         endpoints.MapPairingEndpoints();

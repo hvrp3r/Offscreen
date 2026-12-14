@@ -92,12 +92,16 @@ public sealed partial class FilenameRecognizer
         var folders = MusicFolders(filePath).Take(2).ToArray();
         var album = folders.ElementAtOrDefault(0);
         var artist = folders.ElementAtOrDefault(1);
+        var discFolder = DiscFolderPattern().Match(Path.GetFileName(Path.GetDirectoryName(filePath)) ?? "");
+        var disc = discFolder.Success ? ParseNumber(discFolder, "disc") : 1;
 
         var match = TrackNumberPattern().Match(name);
         if (match.Success)
         {
             var title = CleanTitle(match.Groups["title"].Value);
-            return new FilenameMatch.TrackMatch(title, artist, album, ParseNumber(match, "number"));
+            return new FilenameMatch.TrackMatch(
+                title, artist, album, ParseNumber(match, "number"),
+                match.Groups["disc"].Success ? ParseNumber(match, "disc") : disc);
         }
 
         // An unnumbered file at the root of a source is a loose track, not part of an album named after that folder.
@@ -114,10 +118,11 @@ public sealed partial class FilenameRecognizer
                 CleanTitle(dashMatch.Groups["title"].Value),
                 CleanTitle(dashMatch.Groups["artist"].Value),
                 album,
-                null);
+                null,
+                disc);
         }
 
-        return new FilenameMatch.TrackMatch(CleanTitle(name), artist, album, null);
+        return new FilenameMatch.TrackMatch(CleanTitle(name), artist, album, null, disc);
     }
 
     // Nearest first, without disc folders and stopping at a library folder.
@@ -166,12 +171,12 @@ public sealed partial class FilenameRecognizer
     [GeneratedRegex(@"^(?<title>.+)[\s.-]+" + Year + @"(?![\p{L}\p{N}])")]
     private static partial Regex BareYearPattern();
 
-    [GeneratedRegex(@"^(?:\d{1,2}-(?<number>\d{2})|(?<number>\d{1,3}))[\s.-]+(?<title>.+)$")]
+    [GeneratedRegex(@"^(?:(?<disc>\d{1,2})-(?<number>\d{2})|(?<number>\d{1,3}))[\s.-]+(?<title>.+)$")]
     private static partial Regex TrackNumberPattern();
 
     [GeneratedRegex(@"^(?<artist>.+?)\s+-\s+(?<title>.+)$")]
     private static partial Regex ArtistTitlePattern();
 
-    [GeneratedRegex(@"^(?:cd|disc|disk)[\s._-]*\d{1,2}$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(?:cd|disc|disk)[\s._-]*(?<disc>\d{1,2})$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex DiscFolderPattern();
 }
