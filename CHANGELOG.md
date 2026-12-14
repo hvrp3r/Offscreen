@@ -24,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The TV client plays library movies, local or SMB, through the streaming endpoint.
 - Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
 - Endpoints to test a source without saving it and to list the shares of an SMB server, limited to the local machine.
+- Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
 
 ### Fixed
 

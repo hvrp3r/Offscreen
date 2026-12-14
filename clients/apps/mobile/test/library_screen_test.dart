@@ -34,10 +34,7 @@ void main() {
   testWidgets('switching to series shows series', (tester) async {
     await tester.pumpWidget(
       OffscreenMobileApp(
-        apiClient: fakeApiClient(
-          movies: sampleMovies,
-          series: sampleSeries,
-        ),
+        apiClient: fakeApiClient(movies: sampleMovies, series: sampleSeries),
       ),
     );
     await tester.pumpAndSettle();
@@ -54,10 +51,7 @@ void main() {
   testWidgets('switching to music shows albums', (tester) async {
     await tester.pumpWidget(
       OffscreenMobileApp(
-        apiClient: fakeApiClient(
-          movies: sampleMovies,
-          albums: sampleAlbums,
-        ),
+        apiClient: fakeApiClient(movies: sampleMovies, albums: sampleAlbums),
       ),
     );
     await tester.pumpAndSettle();

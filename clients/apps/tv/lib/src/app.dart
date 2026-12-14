@@ -35,17 +35,12 @@ class OffscreenTvApp extends StatelessWidget {
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
-      builder: (context, child) => PlaybackScope(
-        playerFactory: playerFactory,
-        child: child!,
-      ),
-      onGenerateRoute: (_) => MaterialPageRoute<void>(
-        builder: (_) => _Home(apiClient: apiClient),
-      ),
+      builder: (context, child) =>
+          PlaybackScope(playerFactory: playerFactory, child: child!),
+      onGenerateRoute: (_) =>
+          MaterialPageRoute<void>(builder: (_) => _Home(apiClient: apiClient)),
       onGenerateInitialRoutes: (_) => [
-        MaterialPageRoute<void>(
-          builder: (_) => _Home(apiClient: apiClient),
-        ),
+        MaterialPageRoute<void>(builder: (_) => _Home(apiClient: apiClient)),
         if (initialMedia case final media? when playerFactory != null)
           MaterialPageRoute<void>(
             builder: (_) =>
@@ -75,9 +70,7 @@ class _HomeState extends State<_Home> {
     final client = widget.apiClient;
 
     if (client == null) {
-      return Scaffold(
-        body: Center(child: Text(l10n.welcome)),
-      );
+      return Scaffold(body: Center(child: Text(l10n.welcome)));
     }
 
     return TvShell(
@@ -104,10 +97,7 @@ class _HomeState extends State<_Home> {
         ),
       ],
       screens: [
-        HomeScreen(
-          key: ValueKey('home-$_libraryRevision'),
-          apiClient: client,
-        ),
+        HomeScreen(key: ValueKey('home-$_libraryRevision'), apiClient: client),
         LibraryScreen(
           key: ValueKey('library-$_libraryRevision'),
           apiClient: client,

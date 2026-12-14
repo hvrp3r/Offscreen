@@ -31,12 +31,27 @@ OffscreenApiClient fakeApiClient({
     }
     return http.Response('Not found', 404);
   });
-  return OffscreenApiClient(baseUrl: 'http://localhost:9090', httpClient: client);
+  return OffscreenApiClient(
+    baseUrl: 'http://localhost:9090',
+    httpClient: client,
+  );
 }
 
 const sampleMovies = [
-  {'id': 1, 'title': 'Big Buck Bunny', 'year': 2008, 'posterPath': null, 'runtimeMinutes': 10},
-  {'id': 2, 'title': 'Sintel', 'year': 2010, 'posterPath': null, 'runtimeMinutes': 15},
+  {
+    'id': 1,
+    'title': 'Big Buck Bunny',
+    'year': 2008,
+    'posterPath': null,
+    'runtimeMinutes': 10,
+  },
+  {
+    'id': 2,
+    'title': 'Sintel',
+    'year': 2010,
+    'posterPath': null,
+    'runtimeMinutes': 15,
+  },
 ];
 
 const sampleMovieDetail = {
@@ -57,7 +72,25 @@ const sampleAlbums = [
 ];
 
 const sampleRecent = [
-  {'kind': 'movie', 'id': 1, 'title': 'Big Buck Bunny', 'year': 2008, 'addedAt': '2026-12-10T12:00:00'},
-  {'kind': 'series', 'id': 1, 'title': 'Cosmos Laundromat', 'year': 2015, 'addedAt': '2026-12-09T12:00:00'},
-  {'kind': 'album', 'id': 1, 'title': 'Blender OST', 'year': 2020, 'addedAt': '2026-12-08T12:00:00'},
+  {
+    'kind': 'movie',
+    'id': 1,
+    'title': 'Big Buck Bunny',
+    'year': 2008,
+    'addedAt': '2026-12-10T12:00:00',
+  },
+  {
+    'kind': 'series',
+    'id': 1,
+    'title': 'Cosmos Laundromat',
+    'year': 2015,
+    'addedAt': '2026-12-09T12:00:00',
+  },
+  {
+    'kind': 'album',
+    'id': 1,
+    'title': 'Blender OST',
+    'year': 2020,
+    'addedAt': '2026-12-08T12:00:00',
+  },
 ];

@@ -44,7 +44,8 @@ The repository is a monorepo. Each top-level folder builds and tests on its own,
 │   ├── dark/
 │   └── light/
 ├── samples/                      sample library manifest and licenses, no media files
-├── scripts/                      setup, sample library download, packaging helpers
+├── scripts/                      setup, sample library download, license check
+│   └── packaging/                installers, packages and their smoke tests
 ├── docs/                         mdBook sources
 └── .github/                      workflows, issue and pull request templates
 ```

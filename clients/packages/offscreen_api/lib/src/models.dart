@@ -8,12 +8,12 @@ class MovieSummary {
   });
 
   factory MovieSummary.fromJson(Map<String, dynamic> json) => MovieSummary(
-        id: json['id'] as int,
-        title: json['title'] as String,
-        year: json['year'] as int?,
-        posterPath: json['posterPath'] as String?,
-        runtimeMinutes: json['runtimeMinutes'] as int?,
-      );
+    id: json['id'] as int,
+    title: json['title'] as String,
+    year: json['year'] as int?,
+    posterPath: json['posterPath'] as String?,
+    runtimeMinutes: json['runtimeMinutes'] as int?,
+  );
 
   final int id;
   final String title;
@@ -33,13 +33,13 @@ class MovieDetail {
   });
 
   factory MovieDetail.fromJson(Map<String, dynamic> json) => MovieDetail(
-        id: json['id'] as int,
-        title: json['title'] as String,
-        year: json['year'] as int?,
-        runtimeMinutes: json['runtimeMinutes'] as int?,
-        posterPath: json['posterPath'] as String?,
-        fileId: json['fileId'] as int?,
-      );
+    id: json['id'] as int,
+    title: json['title'] as String,
+    year: json['year'] as int?,
+    runtimeMinutes: json['runtimeMinutes'] as int?,
+    posterPath: json['posterPath'] as String?,
+    fileId: json['fileId'] as int?,
+  );
 
   final int id;
   final String title;
@@ -58,11 +58,11 @@ class SeriesSummary {
   });
 
   factory SeriesSummary.fromJson(Map<String, dynamic> json) => SeriesSummary(
-        id: json['id'] as int,
-        title: json['title'] as String,
-        year: json['year'] as int?,
-        posterPath: json['posterPath'] as String?,
-      );
+    id: json['id'] as int,
+    title: json['title'] as String,
+    year: json['year'] as int?,
+    posterPath: json['posterPath'] as String?,
+  );
 
   final int id;
   final String title;
@@ -79,11 +79,11 @@ class AlbumSummary {
   });
 
   factory AlbumSummary.fromJson(Map<String, dynamic> json) => AlbumSummary(
-        id: json['id'] as int,
-        title: json['title'] as String,
-        year: json['year'] as int?,
-        coverPath: json['coverPath'] as String?,
-      );
+    id: json['id'] as int,
+    title: json['title'] as String,
+    year: json['year'] as int?,
+    coverPath: json['coverPath'] as String?,
+  );
 
   final int id;
   final String title;
@@ -101,12 +101,12 @@ class RecentItem {
   });
 
   factory RecentItem.fromJson(Map<String, dynamic> json) => RecentItem(
-        kind: json['kind'] as String,
-        id: json['id'] as int,
-        title: json['title'] as String,
-        year: json['year'] as int?,
-        addedAt: DateTime.parse(json['addedAt'] as String),
-      );
+    kind: json['kind'] as String,
+    id: json['id'] as int,
+    title: json['title'] as String,
+    year: json['year'] as int?,
+    addedAt: DateTime.parse(json['addedAt'] as String),
+  );
 
   final String kind;
   final int id;
@@ -124,11 +124,11 @@ class MediaSource {
   });
 
   factory MediaSource.fromJson(Map<String, dynamic> json) => MediaSource(
-        id: json['id'] as int,
-        name: json['name'] as String,
-        kind: json['kind'] as String,
-        uri: json['uri'] as String,
-      );
+    id: json['id'] as int,
+    name: json['name'] as String,
+    kind: json['kind'] as String,
+    uri: json['uri'] as String,
+  );
 
   final int id;
   final String name;
@@ -148,19 +148,19 @@ class SourceCredentials {
   final String domain;
 
   Map<String, dynamic> toJson() => {
-        'username': username,
-        'password': password,
-        'domain': domain,
-      };
+    'username': username,
+    'password': password,
+    'domain': domain,
+  };
 }
 
 class ShareList {
   const ShareList({required this.address, required this.shares});
 
   factory ShareList.fromJson(Map<String, dynamic> json) => ShareList(
-        address: json['address'] as String,
-        shares: (json['shares'] as List<dynamic>).cast<String>(),
-      );
+    address: json['address'] as String,
+    shares: (json['shares'] as List<dynamic>).cast<String>(),
+  );
 
   final String address;
   final List<String> shares;
@@ -175,11 +175,11 @@ class ScanSummary {
   });
 
   factory ScanSummary.fromJson(Map<String, dynamic> json) => ScanSummary(
-        added: json['added'] as int,
-        removed: json['removed'] as int,
-        moved: json['moved'] as int,
-        modified: json['modified'] as int,
-      );
+    added: json['added'] as int,
+    removed: json['removed'] as int,
+    moved: json['moved'] as int,
+    modified: json['modified'] as int,
+  );
 
   final int added;
   final int removed;

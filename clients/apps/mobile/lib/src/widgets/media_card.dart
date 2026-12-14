@@ -61,10 +61,7 @@ class MediaCard extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withAlpha(200),
-                      ],
+                      colors: [Colors.transparent, Colors.black.withAlpha(200)],
                     ),
                   ),
                   child: const SizedBox.expand(),

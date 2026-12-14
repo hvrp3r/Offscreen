@@ -81,9 +81,8 @@ class _EmptyHome extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             message,
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                  color: Colors.white.withAlpha(100),
-                ),
+            style: Theme.of(context).textTheme.bodyLarge
+                ?.copyWith(color: Colors.white.withAlpha(100)),
           ),
         ],
       ),
@@ -115,11 +114,7 @@ class _HeroBanner extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      colors[0],
-                      colors[1],
-                      colors[0].withAlpha(200),
-                    ],
+                    colors: [colors[0], colors[1], colors[0].withAlpha(200)],
                   ),
                 ),
                 child: const SizedBox.expand(),
@@ -128,11 +123,7 @@ class _HeroBanner extends StatelessWidget {
                 right: 24,
                 top: 0,
                 bottom: 0,
-                child: Icon(
-                  icon,
-                  size: 80,
-                  color: Colors.white.withAlpha(20),
-                ),
+                child: Icon(icon, size: 80, color: Colors.white.withAlpha(20)),
               ),
               Positioned(
                 left: 0,
@@ -144,10 +135,7 @@ class _HeroBanner extends StatelessWidget {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.transparent,
-                        Colors.black.withAlpha(180),
-                      ],
+                      colors: [Colors.transparent, Colors.black.withAlpha(180)],
                     ),
                   ),
                   child: const SizedBox.expand(),
@@ -213,9 +201,8 @@ class _SectionRow extends StatelessWidget {
           padding: const EdgeInsets.only(left: 16, bottom: 12),
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Colors.white.withAlpha(220),
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: Colors.white.withAlpha(220)),
           ),
         ),
         SizedBox(

@@ -34,10 +34,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   String _kindForCategory() => switch (_category) {
-        LibraryCategory.movies => 'movie',
-        LibraryCategory.series => 'series',
-        LibraryCategory.music => 'album',
-      };
+    LibraryCategory.movies => 'movie',
+    LibraryCategory.series => 'series',
+    LibraryCategory.music => 'album',
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -64,21 +64,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Widget _buildContent() {
     return switch (_category) {
       LibraryCategory.movies => _MovieGrid(
-          key: const ValueKey('movies'),
-          future: _moviesFuture,
-          kind: _kindForCategory(),
-          apiClient: widget.apiClient,
-        ),
+        key: const ValueKey('movies'),
+        future: _moviesFuture,
+        kind: _kindForCategory(),
+        apiClient: widget.apiClient,
+      ),
       LibraryCategory.series => _SeriesGrid(
-          key: const ValueKey('series'),
-          future: _seriesFuture,
-          kind: _kindForCategory(),
-        ),
+        key: const ValueKey('series'),
+        future: _seriesFuture,
+        kind: _kindForCategory(),
+      ),
       LibraryCategory.music => _AlbumGrid(
-          key: const ValueKey('music'),
-          future: _albumsFuture,
-          kind: _kindForCategory(),
-        ),
+        key: const ValueKey('music'),
+        future: _albumsFuture,
+        kind: _kindForCategory(),
+      ),
     };
   }
 }
@@ -164,8 +164,8 @@ class _CategoryPillState extends State<_CategoryPill> {
             color: widget.selected
                 ? offscreenPurple
                 : _focused
-                    ? Colors.white.withAlpha(15)
-                    : Colors.white.withAlpha(8),
+                ? Colors.white.withAlpha(15)
+                : Colors.white.withAlpha(8),
             borderRadius: const BorderRadius.all(Radius.circular(20)),
             border: Border.all(
               color: _focused && !widget.selected
@@ -180,8 +180,8 @@ class _CategoryPillState extends State<_CategoryPill> {
               color: widget.selected
                   ? Colors.white
                   : _focused
-                      ? Colors.white.withAlpha(220)
-                      : Colors.white.withAlpha(160),
+                  ? Colors.white.withAlpha(220)
+                  : Colors.white.withAlpha(160),
               fontSize: 16,
               fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w500,
             ),
@@ -212,9 +212,7 @@ class _MovieGrid extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(strokeWidth: 2),
-          );
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categoryMovies);
@@ -225,11 +223,8 @@ class _MovieGrid extends StatelessWidget {
             title: items[index].title,
             subtitle: items[index].year?.toString(),
             kind: kind,
-            onSelect: () => MovieDetailScreen.open(
-              context,
-              apiClient,
-              items[index].id,
-            ),
+            onSelect: () =>
+                MovieDetailScreen.open(context, apiClient, items[index].id),
           ),
         );
       },
@@ -238,11 +233,7 @@ class _MovieGrid extends StatelessWidget {
 }
 
 class _SeriesGrid extends StatelessWidget {
-  const _SeriesGrid({
-    required this.future,
-    required this.kind,
-    super.key,
-  });
+  const _SeriesGrid({required this.future, required this.kind, super.key});
 
   final Future<List<SeriesSummary>> future;
   final String kind;
@@ -255,9 +246,7 @@ class _SeriesGrid extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(strokeWidth: 2),
-          );
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categorySeries);
@@ -276,11 +265,7 @@ class _SeriesGrid extends StatelessWidget {
 }
 
 class _AlbumGrid extends StatelessWidget {
-  const _AlbumGrid({
-    required this.future,
-    required this.kind,
-    super.key,
-  });
+  const _AlbumGrid({required this.future, required this.kind, super.key});
 
   final Future<List<AlbumSummary>> future;
   final String kind;
@@ -293,9 +278,7 @@ class _AlbumGrid extends StatelessWidget {
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(strokeWidth: 2),
-          );
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categoryMusic);
@@ -364,10 +347,7 @@ class _EmptyCategory extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             l10n.libraryEmpty(label),
-            style: TextStyle(
-              color: Colors.white.withAlpha(80),
-              fontSize: 15,
-            ),
+            style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 15),
           ),
         ],
       ),
