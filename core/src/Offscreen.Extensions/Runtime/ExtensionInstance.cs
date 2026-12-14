@@ -10,11 +10,14 @@ namespace Offscreen.Extensions.Runtime;
 // unloads the module for good.
 public sealed partial class ExtensionInstance : IDisposable
 {
+    private const string VariableRefusal = "Var.set is refused: an extension keeps no variables.";
+
     private static readonly TimeSpan WatchdogDelay = TimeSpan.FromSeconds(1);
 
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ExtensionLimits _limits;
     private readonly HttpGateway _gateway;
+    private readonly SandboxImports _imports;
     private readonly ILogger _logger;
     private Plugin? _plugin;
     private HostFunction[] _functions;
@@ -24,6 +27,7 @@ public sealed partial class ExtensionInstance : IDisposable
         Plugin plugin,
         HostFunction[] functions,
         HttpGateway gateway,
+        SandboxImports imports,
         ExtensionLimits limits,
         ILogger logger)
     {
@@ -31,6 +35,7 @@ public sealed partial class ExtensionInstance : IDisposable
         _plugin = plugin;
         _functions = functions;
         _gateway = gateway;
+        _imports = imports;
         _limits = limits;
         _logger = logger;
     }
@@ -96,6 +101,7 @@ public sealed partial class ExtensionInstance : IDisposable
             try
             {
                 _gateway.BeginCall();
+                _imports.BeginCall();
                 call.SetResult(plugin.Call(function, input));
             }
             catch (Exception exception)
@@ -128,9 +134,10 @@ public sealed partial class ExtensionInstance : IDisposable
         }
 
         await watchdog.CancelAsync();
+        string output;
         try
         {
-            return await call.Task;
+            output = await call.Task;
         }
         catch (ExtismException exception) when (IsFault(exception.Message))
         {
@@ -144,6 +151,14 @@ public sealed partial class ExtensionInstance : IDisposable
             LogFailed(Manifest.Id, function, exception.Message);
             throw new ExtensionException(ExtensionError.Failed, Reason(exception.Message), exception);
         }
+
+        if (_imports.VariableRefused)
+        {
+            LogFailed(Manifest.Id, function, VariableRefusal);
+            throw new ExtensionException(ExtensionError.Failed, VariableRefusal);
+        }
+
+        return output;
     }
 
     // Extism reports traps and exceeded limits in these words. Anything else is an error that the

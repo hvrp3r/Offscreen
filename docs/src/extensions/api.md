@@ -99,8 +99,9 @@ The module runs JavaScript on QuickJS, through the [Extism JavaScript PDK](https
 - The standard objects of the language are available, as well as `URL`, `URLSearchParams`, `TextEncoder` and `Buffer`.
 - `require`, `process`, `setTimeout` and `Intl` are not. Bundle your dependencies with esbuild, and check that they need none of these.
 - There is no event loop. Promise callbacks run after the exported function returns and before the call ends, but an error thrown in one is lost and the call succeeds. Keep the exported functions synchronous.
-- What `console.log` and `console.error` write is not shown.
+- What `console` writes goes to the log of the core. See [Debugging](runtime.md).
 - `Config.get` returns nothing: the core passes no setting.
-- **Do not call `fetch`, `Http.request` or `Var.set`.** The runtime offers them, but the core allows none of them, and calling one stops the extension. Use `http_get` for requests.
+- `fetch` and `Http.request` send nothing: they answer status 403, with a body that says why. Use `http_get` for requests.
+- `Var.set` stores nothing, and the call that used it fails once it returns. The extension stays loaded.
 
 Global variables keep their value from one call to the next while the extension stays loaded. They are lost when the core restarts, and there is no other storage.

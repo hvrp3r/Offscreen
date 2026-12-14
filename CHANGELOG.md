@@ -25,7 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
 - Endpoints to test a source without saving it and to list the shares of an SMB server.
 - Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
-- Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, and network access limited to the hosts each extension declares.
+- Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, network access limited to the hosts each extension declares, and the console output of extensions in the core log.
 - Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film.
 - The core loads the extensions bundled with it and serves their collections, items and playable media in the control API.
 - Extension developer guide in the documentation, in English and French, with a tutorial that builds a content source.

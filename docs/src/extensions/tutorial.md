@@ -392,4 +392,4 @@ The core logs why a package is left out, and keeps running.
 | `sourceInvalid` | An answer that does not follow the contract, such as a year written as text |
 | `sourceStopped` | The extension crashed or exceeded a limit. Restart the core |
 
-The core does not show what an extension writes with `console.log`. To inspect a value, throw an error that contains it: the message comes back in the answer of the core. See [Debugging](runtime.md) for more.
+To inspect a value, write it with `console.log`: it appears in the log of the core. See [Debugging](runtime.md) for more.
