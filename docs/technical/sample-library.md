@@ -49,17 +49,7 @@ The `expected` field of the manifest describes what each path means to a person.
 
 | Case | Example | Result today |
 |---|---|---|
-| Underscores before the year | `tears_of_steel_2012_1080p.mp4` | No year, release tags kept in the title |
-| Year at the end of the name | `Coffee Run 2020.webm` | No year |
-| Year before 1900 | `The Pillar of Fire (1899).webm` | No year |
-| Title given by the folder | `Fantasmagorie (1908)/movie.webm` | Titled `movie` |
-| `.ogv` video | `Le baquet de Mesmer (1905).ogv` | Not indexed |
-| Release tags after an episode | `Caminandes.S01E01.Llama.Drama.1080p.mp4` | Tag kept in the episode title |
-| `1x03` numbering | `Caminandes 1x03 Llamigos.webm` | Indexed as a movie |
-| Period inside a title | `04 A Thousand Skins Pt. 2.ogg` | Period replaced by a space |
-| Underscore after the track number | `01_Tale_on_the_Late_Main_Theme.mp3` | No number, number kept in the title |
-| Disc folder and disc-track number | `Tale on the Late/CD2/1-13 The Wind.mp3` | Album `CD2`, wrong artist and number |
-| Track at the root of the music folder | `Music/Josh Woodward - Anchor.ogg` | Album `Music` |
+| Lowercase file name | `tears_of_steel_2012_1080p.mp4` | Title kept in lowercase |
 | Podcast episode | `Podcasts/Hacker Public Radio/hpr2939.ogg` | Indexed as a music track |
 
 ## Change the library

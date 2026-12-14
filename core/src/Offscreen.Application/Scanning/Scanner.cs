@@ -83,7 +83,7 @@ public sealed partial class Scanner
         {
             var fileId = _store.InsertFile(sourceId, snapshot);
             _store.SetFileHash(fileId, addedHashes[snapshot.Path]);
-            Recognize(fileId, snapshot.Path);
+            Recognize(fileId, snapshot.Path, source.Uri);
             LogAdded(_logger, snapshot.Path);
         }
 
@@ -158,9 +158,9 @@ public sealed partial class Scanner
         }
     }
 
-    private void Recognize(long fileId, string path)
+    private void Recognize(long fileId, string path, string sourceRoot)
     {
-        var match = FilenameRecognizer.Recognize(path);
+        var match = FilenameRecognizer.Recognize(path, sourceRoot);
         switch (match)
         {
             case FilenameMatch.MovieMatch m:
