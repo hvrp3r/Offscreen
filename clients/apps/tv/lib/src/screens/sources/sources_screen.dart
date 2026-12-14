@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
@@ -111,6 +112,7 @@ class _SourcesScreenState extends State<SourcesScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
+    final local = ConnectionScope.localAccessOf(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(40, 28, 40, 0),
@@ -122,34 +124,37 @@ class _SourcesScreenState extends State<SourcesScreen> {
             style: Theme.of(context).textTheme.headlineMedium,
           ),
           const SizedBox(height: 20),
-          Wrap(
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              TvButton(
-                label: l10n.sourcesAddShare,
-                icon: Icons.lan_rounded,
-                focusNode: _addShareNode,
-                onSelect: () =>
-                    _add(AddShareScreen(apiClient: widget.apiClient)),
-              ),
-              TvButton(
-                label: l10n.sourcesAddFolder,
-                icon: Icons.create_new_folder_rounded,
-                onSelect: () => _add(
-                  SourceDetailsScreen.folder(apiClient: widget.apiClient),
+          if (!local)
+            SourceStatus(l10n.sourcesLocalOnly)
+          else
+            Wrap(
+              spacing: 14,
+              runSpacing: 14,
+              children: [
+                TvButton(
+                  label: l10n.sourcesAddShare,
+                  icon: Icons.lan_rounded,
+                  focusNode: _addShareNode,
+                  onSelect: () =>
+                      _add(AddShareScreen(apiClient: widget.apiClient)),
                 ),
-              ),
-            ],
-          ),
+                TvButton(
+                  label: l10n.sourcesAddFolder,
+                  icon: Icons.create_new_folder_rounded,
+                  onSelect: () => _add(
+                    SourceDetailsScreen.folder(apiClient: widget.apiClient),
+                  ),
+                ),
+              ],
+            ),
           const SizedBox(height: 24),
-          Expanded(child: _buildList(l10n)),
+          Expanded(child: _buildList(l10n, local)),
         ],
       ),
     );
   }
 
-  Widget _buildList(OffscreenLocalizations l10n) {
+  Widget _buildList(OffscreenLocalizations l10n, bool local) {
     final failure = _loadFailure;
     if (failure != null) {
       return Column(
@@ -181,14 +186,18 @@ class _SourcesScreenState extends State<SourcesScreen> {
             Padding(
               key: ValueKey(source.id),
               padding: const EdgeInsets.only(bottom: 14),
-              child: _buildRow(l10n, source),
+              child: _buildRow(l10n, source, local),
             ),
         ],
       ),
     );
   }
 
-  Widget _buildRow(OffscreenLocalizations l10n, MediaSource source) {
+  Widget _buildRow(
+    OffscreenLocalizations l10n,
+    MediaSource source,
+    bool local,
+  ) {
     final scanning = _scanning.contains(source.id);
     final scan = _scans[source.id];
     final failure = _failures[source.id];
@@ -210,16 +219,18 @@ class _SourcesScreenState extends State<SourcesScreen> {
             )
           : null,
       actions: [
-        TvButton(
-          label: l10n.sourceScan,
-          icon: Icons.refresh_rounded,
-          onSelect: () => _scan(source),
-        ),
-        TvButton(
-          label: l10n.sourceRemove,
-          icon: Icons.delete_outline_rounded,
-          onSelect: () => _remove(source),
-        ),
+        if (local) ...[
+          TvButton(
+            label: l10n.sourceScan,
+            icon: Icons.refresh_rounded,
+            onSelect: () => _scan(source),
+          ),
+          TvButton(
+            label: l10n.sourceRemove,
+            icon: Icons.delete_outline_rounded,
+            onSelect: () => _remove(source),
+          ),
+        ],
       ],
     );
   }

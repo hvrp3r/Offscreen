@@ -11,6 +11,24 @@ class OffscreenApiClient {
   final String baseUrl;
   final http.Client _http;
 
+  /// Returns null if no Offscreen core answers.
+  Future<ServerHealth?> checkHealth({
+    Duration timeout = const Duration(seconds: 5),
+  }) async {
+    try {
+      final response = await _http
+          .get(Uri.parse('$baseUrl/api/v1/health'))
+          .timeout(timeout);
+      if (response.statusCode != 200) return null;
+      final body = jsonDecode(response.body);
+      return body is Map<String, dynamic> && body['status'] == 'ok'
+          ? ServerHealth.fromJson(body)
+          : null;
+    } on Exception {
+      return null;
+    }
+  }
+
   Future<List<MovieSummary>> getMovies() async {
     return _fetchList('$baseUrl/api/v1/library/movies', MovieSummary.fromJson);
   }
@@ -139,6 +157,7 @@ class OffscreenApiClient {
       'accessDenied' => SourceFailure.accessDenied,
       'notFound' => SourceFailure.notFound,
       'duplicate' => SourceFailure.duplicate,
+      'forbidden' => SourceFailure.forbidden,
       _ => SourceFailure.unknown,
     };
   }
@@ -149,11 +168,13 @@ class OffscreenApiClient {
   ) async {
     try {
       final response = await _http.get(Uri.parse(url));
-      if (response.statusCode != 200) return [];
+      if (response.statusCode != 200) throw const CoreUnavailableException();
       final list = jsonDecode(response.body) as List<dynamic>;
       return list.map((e) => fromJson(e as Map<String, dynamic>)).toList();
+    } on CoreUnavailableException {
+      rethrow;
     } on Exception {
-      return [];
+      throw const CoreUnavailableException();
     }
   }
 }

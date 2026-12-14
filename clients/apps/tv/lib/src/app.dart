@@ -1,50 +1,100 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'player_screen.dart';
 import 'playback_scope.dart';
+import 'screens/connection/connection_setup_screen.dart';
+import 'screens/connection/core_gate.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/sources/sources_screen.dart';
 
+export 'screens/connection/connection_setup_screen.dart';
+export 'screens/connection/server_address_screen.dart';
 export 'screens/home_screen.dart';
 export 'screens/library_screen.dart';
 export 'screens/movie_detail_screen.dart';
+export 'screens/settings_screen.dart';
 export 'screens/sources/sources_screen.dart';
 export 'widgets/media_card.dart';
 
-class OffscreenTvApp extends StatelessWidget {
+class OffscreenTvApp extends StatefulWidget {
   const OffscreenTvApp({
     super.key,
     this.apiClient,
+    this.controller,
     this.initialMedia,
     this.playerFactory,
   });
 
+  /// A core that is already there. Ignored when there is a [controller].
   final OffscreenApiClient? apiClient;
+  final CoreController? controller;
   final Uri? initialMedia;
   final OffscreenPlayer Function()? playerFactory;
 
   @override
+  State<OffscreenTvApp> createState() => _OffscreenTvAppState();
+}
+
+class _OffscreenTvAppState extends State<OffscreenTvApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.load();
+    _lifecycle = AppLifecycleListener(
+      onExitRequested: () async {
+        await widget.controller?.shutDown();
+        return AppExitResponse.exit;
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Widget _home() => widget.controller == null
+      ? _Home(apiClient: widget.apiClient)
+      : CoreGate(builder: (client) => _Home(apiClient: client));
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final playerFactory = widget.playerFactory;
+
     return MaterialApp(
       onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
-      builder: (context, child) =>
-          PlaybackScope(playerFactory: playerFactory, child: child!),
-      onGenerateRoute: (_) =>
-          MaterialPageRoute<void>(builder: (_) => _Home(apiClient: apiClient)),
+      builder: (context, child) {
+        final app = PlaybackScope(playerFactory: playerFactory, child: child!);
+        if (controller == null) return app;
+        return ConnectionScope(
+          controller: controller,
+          changeServer: (context) =>
+              ConnectionSetupScreen.change(context, controller),
+          child: app,
+        );
+      },
+      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => _home()),
       onGenerateInitialRoutes: (_) => [
-        MaterialPageRoute<void>(builder: (_) => _Home(apiClient: apiClient)),
-        if (initialMedia case final media? when playerFactory != null)
+        MaterialPageRoute<void>(builder: (_) => _home()),
+        if (widget.initialMedia case final media? when playerFactory != null)
           MaterialPageRoute<void>(
-            builder: (_) =>
-                PlayerScreen(media: media, player: playerFactory!()),
+            builder: (_) => PlayerScreen(media: media, player: playerFactory()),
           ),
       ],
     );
@@ -106,7 +156,7 @@ class _HomeState extends State<_Home> {
           apiClient: client,
           onLibraryChanged: () => setState(() => _libraryRevision++),
         ),
-        const Center(child: Icon(Icons.settings, size: 64)),
+        const SettingsScreen(),
       ],
     );
   }

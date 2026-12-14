@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
 import '../player_screen.dart';
 import '../playback_scope.dart';
+import 'sources/source_widgets.dart';
 
 class MovieDetailScreen extends StatefulWidget {
   const MovieDetailScreen({
@@ -92,12 +94,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             );
           }
           final fileId = movie.fileId;
+          final local = ConnectionScope.localAccessOf(context);
+          final media = fileId == null || !local
+              ? null
+              : widget.apiClient.streamUrl(fileId);
           return _keyScope(
             key: const ValueKey('detail'),
-            takesFocus: fileId == null,
+            takesFocus: media == null,
             child: _MovieDetailBody(
               movie: movie,
-              media: fileId == null ? null : widget.apiClient.streamUrl(fileId),
+              media: media,
+              notice: fileId != null && !local ? l10n.playbackLocalOnly : null,
             ),
           );
         },
@@ -107,10 +114,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 }
 
 class _MovieDetailBody extends StatefulWidget {
-  const _MovieDetailBody({required this.movie, required this.media});
+  const _MovieDetailBody({
+    required this.movie,
+    required this.media,
+    required this.notice,
+  });
 
   final MovieDetail movie;
   final Uri? media;
+
+  /// Why the movie cannot be played from here.
+  final String? notice;
 
   @override
   State<_MovieDetailBody> createState() => _MovieDetailBodyState();
@@ -146,6 +160,7 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
     final l10n = OffscreenLocalizations.of(context);
     final movie = widget.movie;
     final media = widget.media;
+    final notice = widget.notice;
     final details = [
       if (movie.year != null) movie.year.toString(),
       if (movie.runtimeMinutes != null)
@@ -179,6 +194,10 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
                       fontSize: 18,
                     ),
                   ),
+                ],
+                if (notice != null) ...[
+                  const SizedBox(height: 32),
+                  SourceStatus(notice),
                 ],
                 if (media != null) ...[
                   const SizedBox(height: 32),

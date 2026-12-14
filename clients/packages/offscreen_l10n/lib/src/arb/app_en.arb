@@ -247,5 +247,79 @@
   "sourceErrorUnknown": "Something went wrong.",
   "@sourceErrorUnknown": {
     "description": "Fallback error message."
+  },
+  "connectionTitle": "Where is your library?",
+  "@connectionTitle": {
+    "description": "Title of the screen where the user chooses a server."
+  },
+  "connectionThisComputer": "This computer",
+  "@connectionThisComputer": {
+    "description": "Choice of running the server on this computer."
+  },
+  "connectionThisComputerHint": "The library stays on this computer.",
+  "@connectionThisComputerHint": {
+    "description": "Explains the This computer choice."
+  },
+  "connectionNetwork": "A server on the network",
+  "@connectionNetwork": {
+    "description": "Choice of using a server of the local network."
+  },
+  "connectionNetworkHint": "Use the library shared by another machine.",
+  "@connectionNetworkHint": {
+    "description": "Explains the network choice."
+  },
+  "serverAddress": "Server address",
+  "@serverAddress": {
+    "description": "Label of the server address field."
+  },
+  "serverAddressExample": "For example 192.168.1.10",
+  "@serverAddressExample": {
+    "description": "Help under the server address field."
+  },
+  "serverConnect": "Connect",
+  "@serverConnect": {
+    "description": "Button that checks and saves the server address."
+  },
+  "serverNoAnswer": "No Offscreen server answers at this address.",
+  "@serverNoAnswer": {
+    "description": "Shown when the typed address does not answer."
+  },
+  "serverUnreachable": "The server {address} cannot be reached.",
+  "@serverUnreachable": {
+    "description": "Shown when the saved server does not answer.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "http://192.168.1.10:8420"
+      }
+    }
+  },
+  "serverLost": "The server cannot be reached.",
+  "@serverLost": {
+    "description": "Shown when the library cannot be fetched."
+  },
+  "coreStarting": "Starting Offscreen…",
+  "@coreStarting": {
+    "description": "Shown while the server of this computer starts."
+  },
+  "coreFailed": "The server on this computer is not responding.",
+  "@coreFailed": {
+    "description": "Shown when the server of this computer cannot be started."
+  },
+  "serverChange": "Change server",
+  "@serverChange": {
+    "description": "Button that opens the choice of server."
+  },
+  "settingsServer": "Server",
+  "@settingsServer": {
+    "description": "Heading of the server section of the settings."
+  },
+  "sourcesLocalOnly": "Sources can only be managed on the computer that runs the server.",
+  "@sourcesLocalOnly": {
+    "description": "Shown to a client of a server on another machine."
+  },
+  "playbackLocalOnly": "For now, playback only works on the computer that runs the server.",
+  "@playbackLocalOnly": {
+    "description": "Shown instead of the play button to a client of a server on another machine."
   }
 }

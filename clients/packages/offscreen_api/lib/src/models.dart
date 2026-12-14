@@ -1,3 +1,17 @@
+class ServerHealth {
+  const ServerHealth({required this.version, required this.local});
+
+  factory ServerHealth.fromJson(Map<String, dynamic> json) => ServerHealth(
+    version: json['version'] as String? ?? '',
+    local: json['local'] as bool? ?? true,
+  );
+
+  final String version;
+
+  /// Whether the core sees this client as running on its own machine.
+  final bool local;
+}
+
 class MovieSummary {
   const MovieSummary({
     required this.id,
@@ -193,8 +207,14 @@ enum SourceFailure {
   accessDenied,
   notFound,
   duplicate,
+  forbidden,
   coreUnreachable,
   unknown,
+}
+
+/// The library could not be fetched from the core.
+class CoreUnavailableException implements Exception {
+  const CoreUnavailableException();
 }
 
 class SourceException implements Exception {

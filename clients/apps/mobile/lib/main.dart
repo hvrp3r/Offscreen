@@ -1,32 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import 'src/screens/core_gate.dart';
 import 'src/screens/home_screen.dart';
 import 'src/screens/library_screen.dart';
 import 'src/screens/remote_screen.dart';
-
-const _defaultBaseUrl = 'http://localhost:8420';
+import 'src/screens/server_address_screen.dart';
+import 'src/screens/settings_screen.dart';
 
 void main() {
-  final apiClient = OffscreenApiClient(baseUrl: _defaultBaseUrl);
-  runApp(OffscreenMobileApp(apiClient: apiClient));
+  runApp(
+    OffscreenMobileApp(
+      controller: CoreController(
+        store: PreferencesCoreChoiceStore(),
+        clientFor: (baseUrl) => OffscreenApiClient(baseUrl: baseUrl),
+      ),
+    ),
+  );
 }
 
-class OffscreenMobileApp extends StatelessWidget {
-  const OffscreenMobileApp({required this.apiClient, super.key});
+class OffscreenMobileApp extends StatefulWidget {
+  const OffscreenMobileApp({this.apiClient, this.controller, super.key})
+    : assert(apiClient != null || controller != null);
 
-  final OffscreenApiClient apiClient;
+  /// A server that is already there. Ignored when there is a [controller].
+  final OffscreenApiClient? apiClient;
+  final CoreController? controller;
+
+  @override
+  State<OffscreenMobileApp> createState() => _OffscreenMobileAppState();
+}
+
+class _OffscreenMobileAppState extends State<OffscreenMobileApp> {
+  @override
+  void initState() {
+    super.initState();
+    widget.controller?.load();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+
     return MaterialApp(
       onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
-      home: _Shell(apiClient: apiClient),
+      builder: controller == null
+          ? null
+          : (context, child) => ConnectionScope(
+              controller: controller,
+              changeServer: (context) =>
+                  ServerAddressScreen.change(context, controller),
+              child: child!,
+            ),
+      home: controller == null
+          ? _Shell(apiClient: widget.apiClient!)
+          : CoreGate(builder: (client) => _Shell(apiClient: client)),
     );
   }
 }
@@ -55,7 +89,7 @@ class _ShellState extends State<_Shell> {
           HomeScreen(apiClient: widget.apiClient),
           LibraryScreen(apiClient: widget.apiClient),
           const RemoteScreen(),
-          const Center(child: Icon(Icons.settings, size: 48)),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
