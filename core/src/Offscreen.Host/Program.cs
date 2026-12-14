@@ -1,3 +1,4 @@
+using System.Net.Sockets;
 using Offscreen.Api;
 using Offscreen.Application.Pairing;
 using Offscreen.Application.Scanning;
@@ -5,6 +6,7 @@ using Offscreen.Application.Secrets;
 using Offscreen.Application.Sources;
 using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
+using Offscreen.Infrastructure.Discovery;
 using Offscreen.Infrastructure.Persistence;
 using Offscreen.Infrastructure.Secrets;
 using Offscreen.Infrastructure.Security;
@@ -74,13 +76,14 @@ builder.WebHost.ConfigureKestrel(kestrel =>
     }
 });
 
-builder.Services.AddSingleton(new ServerInfo(
+var info = new ServerInfo(
     ServerIdentity.LoadOrCreate(db),
     string.IsNullOrWhiteSpace(server.Name) ? Environment.MachineName : server.Name.Trim(),
     server.SecurePort,
     certificate is null ? null : ServerCertificate.Fingerprint(certificate),
     server.WebAdmin,
-    NetworkAddresses.Local));
+    NetworkAddresses.Local);
+builder.Services.AddSingleton(info);
 builder.Services.AddSingleton<IDeviceStore>(new DeviceStore(db));
 builder.Services.AddSingleton<IAdminPasswordStore>(new AdminPasswordFile(dataDir));
 builder.Services.AddSingleton(db);
@@ -109,6 +112,24 @@ app.Services.GetRequiredService<AdminAccess>();
 if (certificate is not null)
 {
     app.Lifetime.ApplicationStopped.Register(certificate.Dispose);
+}
+
+if (info.Shared && server.Discovery)
+{
+    var announcement = new ServerAnnouncement(new MdnsService(info, ApiEndpoints.Version), info.Addresses);
+    app.Lifetime.ApplicationStarted.Register(() =>
+    {
+        try
+        {
+            announcement.Start();
+        }
+        catch (SocketException exception)
+        {
+            // Clients can still type the address.
+            app.Logger.AnnouncementFailed(exception);
+        }
+    });
+    app.Lifetime.ApplicationStopping.Register(announcement.Dispose);
 }
 
 if (server.StopOnInputClose)

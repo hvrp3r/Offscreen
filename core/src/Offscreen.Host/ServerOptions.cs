@@ -16,6 +16,9 @@ public sealed class ServerOptions
     /// <summary>The web page that pairs devices, for a server without a screen.</summary>
     public bool WebAdmin { get; set; } = true;
 
+    /// <summary>Announces a shared server on the local network.</summary>
+    public bool Discovery { get; set; } = true;
+
     public ListenMode Listen { get; set; } = ListenMode.Loopback;
 
     /// <summary>Set by a client that runs the core, so that it does not outlive the client.</summary>

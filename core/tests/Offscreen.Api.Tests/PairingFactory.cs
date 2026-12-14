@@ -20,6 +20,7 @@ public abstract class SharedCoreTest : IDisposable
         {
             builder.UseSetting("DataDir", Data);
             builder.UseSetting("Server:Listen", listen);
+            builder.UseSetting("Server:Discovery", "false");
             builder.UseSetting("Server:Name", "Living room");
             builder.UseSetting("Server:WebAdmin", $"{webAdmin}");
             builder.ConfigureTestServices(services => services.AddSingleton<TimeProvider>(Time));

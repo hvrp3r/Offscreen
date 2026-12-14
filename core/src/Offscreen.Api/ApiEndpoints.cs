@@ -9,7 +9,7 @@ namespace Offscreen.Api;
 
 public static class ApiEndpoints
 {
-    private static readonly string Version =
+    public static readonly string Version =
         typeof(ApiEndpoints).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
         ?? "unknown";
 

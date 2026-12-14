@@ -78,6 +78,7 @@ public sealed class ServerOptionsTests : IDisposable
             builder.UseSetting("DataDir", _data);
             builder.UseSetting("Server:Port", $"{port}");
             builder.UseSetting("Server:SecurePort", $"{securePort}");
+            builder.UseSetting("Server:Discovery", "false");
             if (mode is not null) builder.UseSetting("Server:Listen", mode);
         });
         factory.UseKestrel();
