@@ -1,6 +1,6 @@
 # Offscreen
 
-[![CI](https://github.com/hvrp3r/Offscreen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hvrp3r/Offscreen/actions/workflows/ci.yml)
+[![Release](https://github.com/hvrp3r/Offscreen/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/hvrp3r/Offscreen/actions/workflows/release.yml)
 
 Offscreen is a free and open source media center. It organizes your movies, series, music and podcasts from local folders and network shares, enriches them with posters, summaries and cast, plays them on a TV-friendly interface, and is controlled from your phone.
 
@@ -18,7 +18,12 @@ Offscreen is a free and open source media center. It organizes your movies, seri
 
 ## Installing
 
-Builds are attached to each [release](https://github.com/hvrp3r/Offscreen/releases).
+Download a build from the [releases](https://github.com/hvrp3r/Offscreen/releases):
+
+- the [development build](https://github.com/hvrp3r/Offscreen/releases/tag/continuous) is the latest state of `main`, replaced on each change, and is not a stable version;
+- versioned releases are tagged `vMAJOR.MINOR.PATCH`.
+
+`SHA256SUMS` lists the checksum of each file.
 
 | Platform | File | Contains | Requires |
 |---|---|---|---|
@@ -27,7 +32,7 @@ Builds are attached to each [release](https://github.com/hvrp3r/Offscreen/releas
 | Android | `offscreen-<version>-android.apk` | Mobile remote | Android 7 or newer |
 | Linux or Windows server | `offscreen-core-<version>-<platform>` archive | Core only | Same systems as above |
 
-Install the Linux package with `sudo apt install ./offscreen_<version>_amd64.deb`, then run `offscreen`. At first launch the TV client asks whether to use this computer, where it starts the core by itself, or a server on the network. The Windows installer is not code-signed, so Windows asks for confirmation before running it.
+Install the Linux package with `sudo apt install ./offscreen_<version>_amd64.deb`, then run `offscreen`. At first launch the TV client asks whether to use this computer, where it starts the core by itself, or a server on the network. The Windows installer is not code-signed, so Windows asks for confirmation before running it. If Android refuses to update the app, uninstall it first: an APK built without the [signing key](docs/technical/releases.md#android-signing) of the project cannot replace another one.
 
 To share a core with other machines, see [deployment modes](docs/technical/deployment.md).
 

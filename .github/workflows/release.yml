@@ -2,17 +2,22 @@ name: Release
 
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
   contents: read
+
+# One run at a time, so two publications cannot interleave.
+concurrency:
+  group: release-${{ github.ref }}
 
 jobs:
   build:
     name: Build
     uses: ./.github/workflows/ci.yml
     with:
-      version: ${{ github.ref_name }}
+      version: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
     secrets: inherit
 
   publish:
@@ -21,6 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
 
@@ -30,13 +37,35 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - name: Create the GitHub release
+      - name: Write the checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS
+
+      - name: Create the versioned release
+        if: github.ref_type == 'tag'
         env:
-          GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          (cd dist && sha256sum -- * > SHA256SUMS)
           prerelease=()
           if [[ "$TAG" == *-* ]]; then prerelease=(--prerelease); fi
           gh release create "$TAG" dist/* --verify-tag --title "Offscreen ${TAG#v}" \
             --generate-notes "${prerelease[@]}"
+
+      - name: Replace the development build
+        if: github.ref_type == 'branch'
+        env:
+          TAG: continuous
+        run: |
+          published="$(git ls-remote origin "refs/tags/$TAG" | cut -f1)"
+          if [ -n "$published" ]; then
+            # Re-running an old workflow run must not bring back an older build.
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/compare/$published...$GITHUB_SHA" --jq .status)" = behind ]; then
+              echo "::notice::A newer commit is already published."
+              exit 0
+            fi
+            gh release delete "$TAG" --cleanup-tag --yes || git push origin ":refs/tags/$TAG"
+          fi
+          notes="Built from commit $GITHUB_SHA of $(git show --no-patch --format=%cs HEAD).
+
+          Each change to main replaces this pre-release. It is not a stable version."
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --prerelease \
+            --title "Offscreen development build" --notes "$notes"
