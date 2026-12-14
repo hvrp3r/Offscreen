@@ -3,7 +3,7 @@
 | Folder | Content |
 |---|---|
 | `src/` | Architecture book, built with mdBook and translated to French |
-| `technical/` | Technical reference: data model, library, playback, extensions, themes, control API, repository layout |
+| `technical/` | Technical reference: data model, library, unified library, playback, extensions, themes, control API, repository layout |
 | `po/` | Translations of the book |
 
 ## Publishing

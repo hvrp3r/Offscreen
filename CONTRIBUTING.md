@@ -51,6 +51,7 @@ Scopes match the repository areas: `core`, `tv`, `mobile`, `extensions`, `sdk`, 
 - Code, comments and documentation are written in English.
 - Comment only what the code cannot say by itself, such as a non-obvious reason or constraint.
 - Tests never call external services. External APIs are mocked so the test suite runs offline.
+- Run `scripts/extensions.sh build` before the core tests, or those that need an extension package are skipped. It requires Node.js and Python. After editing a `.wat` test fixture, run `scripts/extensions.sh fixtures` and commit the `.wasm` file.
 - Never commit secrets, media files, build outputs or dependencies.
 - Every dependency must have a license compatible with AGPL-3.0. CI runs `scripts/check-licenses.py`, which fails on any other or unrecognized license.
 - CI formats and builds the clients with the Flutter version set in [`.github/actions/setup-flutter`](.github/actions/setup-flutter/action.yml). Use the same one, or the format check may fail.

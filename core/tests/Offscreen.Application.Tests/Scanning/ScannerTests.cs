@@ -200,6 +200,19 @@ public sealed class ScannerTests
         Assert.Equal(1, episode.Episode);
     }
 
+    [Fact]
+    public void Scan_LooseTrackAtSourceRoot_HasNoAlbum()
+    {
+        var source = _store.AddSource("test", "local", "/media");
+        _files.SetFiles("/media", [
+            new FileSnapshot("/media/Daft Punk - Around the World.mp3", 1000, DateTime.UnixEpoch),
+        ]);
+
+        _scanner.Scan(source.Id);
+
+        Assert.Null(Assert.Single(_store.Tracks).Album);
+    }
+
     private void AddFile(string path, byte[] content) => _files.Add("/media", path, content);
 
     private sealed class FakeSourceProvider : ISourceProvider
@@ -345,6 +358,7 @@ public sealed class ScannerTests
 
         public IReadOnlyList<Movie> GetMovies() => [];
         public MovieDetail? GetMovieDetail(long id) => null;
+        public bool MarkVersionUsed(long movieId, long versionId, DateTimeOffset at) => false;
         public IReadOnlyList<Series> GetAllSeries() => [];
         public IReadOnlyList<Album> GetAlbums() => [];
         public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit) => [];

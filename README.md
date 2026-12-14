@@ -103,6 +103,12 @@ scripts/docs.sh serve
 
 Read the [contribution guide](CONTRIBUTING.md) and the [code of conduct](CODE_OF_CONDUCT.md). The roadmap and open tasks are in the [project board](https://github.com/users/hvrp3r/projects/5).
 
+## Use of AI
+
+[Claude Code](https://www.anthropic.com/claude-code), Anthropic's coding assistant, is used to help write code, tests and documentation.
+
+AI-assisted changes follow the same rules as any other change: they go through a pull request, are reviewed, and must be covered by tests.
+
 ## License
 
 Offscreen is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE).

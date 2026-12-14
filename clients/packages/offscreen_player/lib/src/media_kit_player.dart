@@ -5,11 +5,12 @@ import 'package:flutter/material.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 
+import 'certificate_authorities.dart';
 import 'offscreen_player.dart';
 import 'playback_state.dart';
 
 class MediaKitPlayer implements OffscreenPlayer {
-  MediaKitPlayer() : _player = Player() {
+  MediaKitPlayer({this.authorities}) : _player = Player() {
     _controller = VideoController(
       _player,
       configuration: const VideoControllerConfiguration(
@@ -30,6 +31,10 @@ class MediaKitPlayer implements OffscreenPlayer {
 
   /// Must be called once before the first player is created.
   static void ensureInitialized() => MediaKit.ensureInitialized();
+
+  /// Trusted in place of the authorities of the system.
+  @visibleForTesting
+  final File? authorities;
 
   final Player _player;
   late final VideoController _controller;
@@ -59,28 +64,42 @@ class MediaKitPlayer implements OffscreenPlayer {
     MediaAccess? access,
   }) async {
     _update(const PlaybackState());
-    await _trust(access);
+    // Mbed TLS checks no name for an IP address: any trusted certificate passes.
+    if (access == null &&
+        media.isScheme('https') &&
+        InternetAddress.tryParse(media.host) != null) {
+      await _player.stop();
+      _update(_state.copyWith(error: 'Cannot verify ${media.host}'));
+      return;
+    }
+    await _prepareConnection(access);
     await _player.open(
       Media(media.toString(), start: start, httpHeaders: access?.headers),
     );
   }
 
-  /// Makes libmpv accept the certificate of [access] and no other.
-  Future<void> _trust(MediaAccess? access) async {
+  /// Makes libmpv verify the server, against the certificate of [access] and no
+  /// other, or else against the authorities of the system.
+  Future<void> _prepareConnection(MediaAccess? access) async {
     final platform = _player.platform;
-    if (access == null || platform is! NativePlayer) return;
+    if (platform is! NativePlayer) return;
 
-    // libmpv reads it from a file, in a directory that only this user can use.
+    // libmpv reads files, in a directory that only this user can use.
     final directory = _certificates ??= await Directory.systemTemp.createTemp(
       'offscreen-',
     );
-    final certificate = File('${directory.path}/server.pem');
-    await certificate.writeAsString(access.certificate, flush: true);
+    final trusted = access == null
+        ? authorities ?? await systemAuthorities(directory)
+        : await File('${directory.path}/server.pem')
+              .writeAsString(access.certificate, flush: true);
+    // media_kit keeps the headers of the previous media, the device token among
+    // them, for one that has none.
+    await platform.setProperty('http-header-fields', '');
     await platform.setProperty('tls-verify', 'yes');
-    await platform.setProperty('tls-ca-file', certificate.path);
+    await platform.setProperty('tls-ca-file', trusted?.path ?? '');
     await platform.setProperty(
       'stream-lavf-o',
-      'verifyhost=${access.certificateName}',
+      access == null ? '' : 'verifyhost=${access.certificateName}',
     );
   }
 

@@ -1,0 +1,27 @@
+(module
+  ;; Never called: importing it is what requires the network permission.
+  (import "extism:host/user" "http_get" (func $http_get (param i64) (result i64)))
+  (import "extism:host/env" "alloc" (func $alloc (param i64) (result i64)))
+  (import "extism:host/env" "store_u8" (func $store_u8 (param i64 i32)))
+  (import "extism:host/env" "output_set" (func $output_set (param i64 i64)))
+  (memory 1)
+  (data (i32.const 0) "{\"collections\":[{\"id\":\"all\",\"title\":\"All\"},{\"id\":\"\",\"title\":\"No id\"},null]}")
+  (data (i32.const 75) "{\"items\":[{\"id\":\"licensed\",\"title\":\"Licensed\",\"license\":{\"name\":\"CC BY 4.0\",\"url\":\"https://creativecommons.org/licenses/by/4.0/\"},\"posterUrl\":\"https://elsewhere.net/a.jpg\",\"pageUrl\":\"https://example.org/licensed\"},{\"id\":\"unlicensed\",\"title\":\"Unlicensed\"},{\"id\":\"nameless-license\",\"title\":\"Nameless\",\"license\":{\"url\":\"https://creativecommons.org/licenses/by/4.0/\"}},null]}")
+  (data (i32.const 446) "{\"url\":\"http://192.168.1.1/film.mp4\"}")
+  (func $reply (param $from i32) (param $length i32) (result i32)
+    (local $block i64) (local $i i32)
+    (local.set $block (call $alloc (i64.extend_i32_u (local.get $length))))
+    (loop $copy
+      (call $store_u8
+        (i64.add (local.get $block) (i64.extend_i32_u (local.get $i)))
+        (i32.load8_u (i32.add (local.get $from) (local.get $i))))
+      (local.set $i (i32.add (local.get $i) (i32.const 1)))
+      (br_if $copy (i32.lt_u (local.get $i) (local.get $length))))
+    (call $output_set (local.get $block) (i64.extend_i32_u (local.get $length)))
+    (i32.const 0))
+  (func (export "source_collections") (result i32)
+    (call $reply (i32.const 0) (i32.const 75)))
+  (func (export "source_items") (result i32)
+    (call $reply (i32.const 75) (i32.const 371)))
+  (func (export "source_resolve") (result i32)
+    (call $reply (i32.const 446) (i32.const 37))))

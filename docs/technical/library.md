@@ -1,6 +1,6 @@
 # Media library
 
-> Status: draft.
+> Status: draft. Versions of a film, content sources and catalogues are described in [Unified library](unified-library.md).
 
 ## Sources
 
@@ -66,7 +66,7 @@ Recognition is an ordered pipeline of rules. Each rule receives the path and the
 4. Audio: tags (ID3, Vorbis comments, MP4 atoms) take precedence over the path.
 5. Local metadata: `.nfo` files and embedded tags.
 
-Adding a rule means adding a class and a set of cases in `core/tests/fixtures/recognition`. The fixture file is the specification: each case is a path and an expected result, including deliberately tricky names.
+Adding a rule means adding a class and a set of cases in `core/tests/fixtures/recognition`. The fixture file is the specification: each case is a path and an expected result, including deliberately tricky names. The [sample library](sample-library.md) runs the same kind of names through a real scan.
 
 The candidates with low confidence are flagged in the UI for manual correction. The user picks another search result or edits the fields, which then become locked.
 

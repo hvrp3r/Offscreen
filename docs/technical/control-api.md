@@ -51,6 +51,40 @@ The QR code holds a link for the mobile app:
 offscreen://pair?name=<name>&port=8421&fp=<fingerprint>&code=<code>&host=<address>[&host=<address>]
 ```
 
+## Content sources
+
+A content source is a catalog the library does not own, provided by a [bundled extension](extensions.md#bundled-extensions).
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/content` | The sources, with `id` and `name` |
+| `GET /api/v1/content/{sourceId}/collections` | Collections with `id`, `title` and `description` |
+| `GET /api/v1/content/{sourceId}/collections/{collectionId}/items?cursor=` | `items` and `nextCursor`, absent or null on the last page |
+| `GET /api/v1/content/{sourceId}/items/{itemId}/media` | `url`, always `https`, and `mimeType` |
+
+An item has an `id`, a `title` and a `license` (`name` and `url`), and may have a `year`, a `credit`, an `overview`, a `durationSeconds`, a `posterUrl` and a `pageUrl`. The player and the clients fetch media and posters from those addresses directly, not through the core.
+
+The items of these collections are also [films of the library](unified-library.md#content-sources-in-the-library).
+
+Errors are problem details with an `error` code:
+
+| Code | Status | Meaning |
+|---|---|---|
+| `notFound` | 404 | No source has this id |
+| `sourceFailed` | 502 | The source reported a failure, such as an unreachable service, and can be asked again |
+| `sourceInvalid` | 502 | The source answered something the contract does not allow |
+| `sourceStopped` | 503 | The source crashed or exceeded a limit, and stays stopped until the core restarts |
+
+## Films
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/library/movies` | The films with at least one version: `id`, `title`, `year`, `runtimeMinutes`, `posterPath`, `posterUrl`, and `license` when no file is a version |
+| `GET /api/v1/library/movies/{id}` | The film with its `versions` and `preferredVersionId` |
+| `POST /api/v1/library/movies/{id}/versions/{versionId}/used` | Records the version being played, preferred the next time. `404` when the film has no such version |
+
+A version has an `id`, the name of its `source`, `available`, and either `file` (`id` to [stream](playback.md#streaming), `name`, `size`) or `content` (`sourceId` and `itemId` to resolve, `licenseName`, `licenseUrl`, `credit`, `pageUrl`). `preferredVersionId` is null when no version can be played.
+
 ## Resources
 
 | Area | Examples |
@@ -63,6 +97,7 @@ offscreen://pair?name=<name>&port=8421&fp=<fingerprint>&code=<code>&host=<addres
 | Navigation | `up`, `down`, `left`, `right`, `select`, `back`, `home`, `menu`, forwarded to the renderer |
 | Send to TV | play a compatible URL or upload a music file from the phone |
 | Sources | add, test, discover, rescan |
+| Content sources | list sources, collections and items, resolve a playable URL |
 | Extensions | catalog, install, update, configure, enable, disable, uninstall |
 | Devices | list, revoke, rename (not implemented yet) |
 

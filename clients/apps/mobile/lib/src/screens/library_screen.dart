@@ -168,6 +168,11 @@ class _MovieGrid extends StatelessWidget {
   final String kind;
   final OffscreenApiClient apiClient;
 
+  static String? _subtitle(MovieSummary movie) {
+    final parts = [movie.year?.toString(), movie.license].nonNulls;
+    return parts.isEmpty ? null : parts.join('  ·  ');
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
@@ -186,7 +191,7 @@ class _MovieGrid extends StatelessWidget {
           kind: kind,
           builder: (index) => MediaCard(
             title: items[index].title,
-            subtitle: items[index].year?.toString(),
+            subtitle: _subtitle(items[index]),
             kind: kind,
             onTap: () =>
                 MovieDetailScreen.open(context, apiClient, items[index].id),

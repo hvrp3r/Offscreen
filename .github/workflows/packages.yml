@@ -110,6 +110,7 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       - uses: ./.github/actions/setup-flutter
 

@@ -16,6 +16,10 @@
   "libraryEmpty": "Aucun élément dans {category} pour le moment.",
   "detailPlay": "Lecture",
   "detailRuntime": "{minutes} min",
+  "detailVersions": "Lire depuis",
+  "versionUnavailable": "Indisponible",
+  "versionSizeMegabytes": "{size} Mo",
+  "versionSizeGigabytes": "{size} Go",
   "detailLoadError": "Impossible de charger ce film.",
   "navSources": "Sources",
   "sourcesAddShare": "Ajouter un partage réseau",
@@ -99,5 +103,8 @@
   "serversFound": "Serveurs sur ce réseau",
   "serversSearching": "Recherche sur le réseau…",
   "serversNone": "Aucun serveur trouvé. Saisissez son adresse ci-dessous.",
-  "serversSearchAgain": "Chercher à nouveau"
+  "serversSearchAgain": "Chercher à nouveau",
+  "contentResolving": "Préparation de la lecture…",
+  "contentErrorUnavailable": "Le catalogue de films est injoignable. Vérifiez la connexion Internet.",
+  "contentErrorStopped": "Le catalogue de films ne fonctionne plus. Redémarrez Offscreen."
 }

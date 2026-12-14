@@ -5,6 +5,8 @@ class MediaCard extends StatelessWidget {
   const MediaCard({
     required this.title,
     this.subtitle,
+    this.posterUrl,
+    this.license,
     this.kind = 'movie',
     this.onSelect,
     this.autofocus = false,
@@ -14,6 +16,8 @@ class MediaCard extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+  final Uri? posterUrl;
+  final String? license;
   final String kind;
   final VoidCallback? onSelect;
   final bool autofocus;
@@ -25,6 +29,13 @@ class MediaCard extends StatelessWidget {
     final height = isSquare ? width : width * 1.5;
     final colors = gradientForKind(kind);
     final icon = iconForKind(kind);
+    final placeholder = Center(
+      child: Icon(icon, size: width * 0.3, color: Colors.white.withAlpha(40)),
+    );
+    final secondary = TextStyle(
+      color: Colors.white.withAlpha(160),
+      fontSize: 13,
+    );
 
     return FocusableItem(
       autofocus: autofocus,
@@ -48,13 +59,17 @@ class MediaCard extends StatelessWidget {
                 ),
                 child: const SizedBox.expand(),
               ),
-              Center(
-                child: Icon(
-                  icon,
-                  size: width * 0.3,
-                  color: Colors.white.withAlpha(40),
+              if (posterUrl == null)
+                placeholder
+              else
+                Image.network(
+                  posterUrl.toString(),
+                  fit: BoxFit.contain,
+                  alignment: Alignment.topCenter,
+                  cacheWidth: 2 * width.toInt(),
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => placeholder,
                 ),
-              ),
               Positioned(
                 left: 0,
                 right: 0,
@@ -96,12 +111,16 @@ class MediaCard extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white.withAlpha(160),
-                          fontSize: 13,
-                        ),
+                        style: secondary,
                       ),
                     ],
+                    if (license != null)
+                      Text(
+                        license!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: secondary.copyWith(fontSize: 12),
+                      ),
                   ],
                 ),
               ),

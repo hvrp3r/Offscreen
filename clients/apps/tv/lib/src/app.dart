@@ -116,6 +116,9 @@ class _Home extends StatefulWidget {
 class _HomeState extends State<_Home> {
   // The home and library screens load once, so they are rebuilt on changes.
   int _libraryRevision = 0;
+  // The content sources fill the library in the background, so it is fetched
+  // again each time it is chosen.
+  int _libraryVisits = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -127,6 +130,9 @@ class _HomeState extends State<_Home> {
     }
 
     return TvShell(
+      onSelected: (index) {
+        if (index == 1) setState(() => _libraryVisits++);
+      },
       destinations: [
         TvDestination(
           icon: Icons.home_outlined,
@@ -154,6 +160,7 @@ class _HomeState extends State<_Home> {
         LibraryScreen(
           key: ValueKey('library-$_libraryRevision'),
           apiClient: client,
+          refresh: _libraryVisits,
         ),
         SourcesScreen(
           apiClient: client,

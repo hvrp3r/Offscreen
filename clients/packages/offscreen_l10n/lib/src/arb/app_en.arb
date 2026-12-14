@@ -76,6 +76,39 @@
       }
     }
   },
+  "detailVersions": "Play from",
+  "@detailVersions": {
+    "description": "Heading of the list of versions a movie can be played from."
+  },
+  "versionUnavailable": "Unavailable",
+  "@versionUnavailable": {
+    "description": "Marks a version that cannot be played for now."
+  },
+  "versionSizeMegabytes": "{size} MB",
+  "@versionSizeMegabytes": {
+    "description": "Size of a file.",
+    "placeholders": {
+      "size": {
+        "type": "int",
+        "format": "decimalPattern",
+        "example": "700"
+      }
+    }
+  },
+  "versionSizeGigabytes": "{size} GB",
+  "@versionSizeGigabytes": {
+    "description": "Size of a file.",
+    "placeholders": {
+      "size": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        },
+        "example": "4.2"
+      }
+    }
+  },
   "detailLoadError": "This movie could not be loaded.",
   "@detailLoadError": {
     "description": "Shown on the movie detail screen when its details cannot be fetched."
@@ -380,5 +413,8 @@
   "serversFound": "Servers on this network",
   "serversSearching": "Searching the network…",
   "serversNone": "No server found. Type its address below.",
-  "serversSearchAgain": "Search again"
+  "serversSearchAgain": "Search again",
+  "contentResolving": "Preparing playback…",
+  "contentErrorUnavailable": "The film catalog cannot be reached. Check the Internet connection.",
+  "contentErrorStopped": "The film catalog stopped working. Restart Offscreen."
 }

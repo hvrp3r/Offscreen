@@ -60,7 +60,15 @@ const sampleMovieDetail = {
   'year': 2008,
   'runtimeMinutes': 10,
   'posterPath': null,
-  'fileId': 7,
+  'preferredVersionId': 3,
+  'versions': [
+    {
+      'id': 3,
+      'source': 'Films',
+      'available': true,
+      'file': {'id': 7, 'name': 'Big Buck Bunny (2008).mkv', 'size': 1000},
+    },
+  ],
 };
 
 const sampleSeries = [

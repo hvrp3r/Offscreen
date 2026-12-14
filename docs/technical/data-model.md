@@ -24,7 +24,7 @@ Device (paired)          Extension 1───* PermissionGrant      Extension 1�
 Theme                    LocalePack                           SourceCredential (reference into ISecretStore)
 ```
 
-`MediaItem` is the common table for everything a user can browse. Type-specific data lives in one table per type sharing the same id. A `MediaFile` is a physical file on a source. Keeping files separate from items lets a moved or replaced file keep its history, and lets one item have several versions.
+`MediaItem` is the common table for everything a user can browse. Type-specific data lives in one table per type sharing the same id. A `MediaFile` is a physical file on a source. Keeping files separate from items lets a moved or replaced file keep its history, and lets one item have several versions. A version of a film can also be an item of a content source, as described in [Unified library](unified-library.md). Playback progress is stored per film.
 
 ## Key fields
 

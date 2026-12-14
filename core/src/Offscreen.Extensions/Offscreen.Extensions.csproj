@@ -1,6 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Offscreen.Extensions.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\..\sdk\schemas\manifest.schema.json" LogicalName="manifest.schema.json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Extism.runtime.all" />
+    <PackageReference Include="Extism.Sdk" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Offscreen.Application\Offscreen.Application.csproj" />
   </ItemGroup>
 

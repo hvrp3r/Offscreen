@@ -26,6 +26,10 @@ try {
     Assert-Success
     Pop-Location
 
+    # Git for Windows: a plain "bash" can be the one of WSL.
+    & (Join-Path (git --exec-path) '..\..\..\bin\bash.exe') "$root\scripts\extensions.sh" build
+    Assert-Success
+
     dotnet publish "$root\core\src\Offscreen.Host" -c Release -r win-x64 -p:Version=$Version -o "$stage\core"
     Assert-Success
     Remove-Item "$stage\core\*.pdb", "$stage\core\*.staticwebassets.*", "$stage\core\appsettings.Development.json"
@@ -37,6 +41,8 @@ try {
     foreach ($library in 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
         Copy-Item (Join-Path $runtime.FullName $library) "$stage\tv"
     }
+    # The extension runtime of the core, extism.dll, needs it too.
+    Copy-Item (Join-Path $runtime.FullName 'vcruntime140.dll') "$stage\core"
 
     python "$root\scripts\check-licenses.py" --output "$stage\THIRD-PARTY.md" | Out-Null
     Assert-Success
