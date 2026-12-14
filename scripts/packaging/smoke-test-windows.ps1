@@ -18,6 +18,9 @@ try {
     }
     if (-not $health) { throw 'The core did not answer.' }
     $health | ConvertTo-Json -Compress
+    # Loading it needs the native extension runtime and its libraries.
+    $sources = Invoke-RestMethod http://127.0.0.1:8420/api/v1/content
+    if ($sources.id -notcontains 'org.offscreen.internet-archive') { throw 'The bundled extension did not load.' }
 
     $media = "$root\clients\apps\tv\integration_test\media\sample.mp4"
     $tv = Start-Process "$target\tv\offscreen_tv.exe" -ArgumentList "`"$media`"" -PassThru
