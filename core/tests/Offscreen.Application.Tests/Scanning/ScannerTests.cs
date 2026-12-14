@@ -281,6 +281,8 @@ public sealed class ScannerTests
             _files.Remove(id);
         }
 
+        public FileLocation? GetFile(long fileId) => throw new NotSupportedException();
+
         public IReadOnlyList<StoredFile> GetFiles(long sourceId)
         {
             if (!_files.TryGetValue(sourceId, out var files)) return [];

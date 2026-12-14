@@ -73,6 +73,22 @@ public sealed class LibraryStore : ILibraryStore
         return files;
     }
 
+    public FileLocation? GetFile(long fileId)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT source_id, path, modified_at FROM media_files WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", fileId);
+
+        using var reader = cmd.ExecuteReader();
+        return reader.Read()
+            ? new FileLocation(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                DateTime.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))
+            : null;
+    }
+
     public long InsertFile(long sourceId, FileSnapshot snapshot)
     {
         using var connection = _db.OpenConnection();

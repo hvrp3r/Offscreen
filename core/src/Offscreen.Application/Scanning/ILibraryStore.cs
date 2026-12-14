@@ -10,6 +10,7 @@ public interface ILibraryStore
     void RemoveSource(long id);
 
     IReadOnlyList<StoredFile> GetFiles(long sourceId);
+    FileLocation? GetFile(long fileId);
     long InsertFile(long sourceId, FileSnapshot snapshot);
     void UpdateFile(long fileId, FileSnapshot snapshot);
     void MoveFile(long fileId, string newPath);
@@ -25,6 +26,8 @@ public interface ILibraryStore
     IReadOnlyList<Album> GetAlbums();
     IReadOnlyList<RecentItem> GetRecentlyAdded(int limit);
 }
+
+public sealed record FileLocation(long SourceId, string Path, DateTime ModifiedAt);
 
 public sealed record StoredFile(long Id, string Path, long Size, DateTime ModifiedAt, byte[]? QuickHash);
 
