@@ -99,5 +99,13 @@
   "serversFound": "Serveurs sur ce réseau",
   "serversSearching": "Recherche sur le réseau…",
   "serversNone": "Aucun serveur trouvé. Saisissez son adresse ci-dessous.",
-  "serversSearchAgain": "Chercher à nouveau"
+  "serversSearchAgain": "Chercher à nouveau",
+  "navFreeFilms": "Films libres",
+  "contentLoading": "Chargement des films…",
+  "contentEmpty": "Aucun film libre n’est disponible.",
+  "contentCollectionEmpty": "Aucun film ici.",
+  "contentMore": "Plus de films",
+  "contentResolving": "Préparation de la lecture…",
+  "contentErrorUnavailable": "Le catalogue de films est injoignable. Vérifiez la connexion Internet.",
+  "contentErrorStopped": "Le catalogue de films ne fonctionne plus. Redémarrez Offscreen."
 }

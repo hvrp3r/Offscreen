@@ -14,6 +14,7 @@ Finder _card(String title) =>
 bool _railFocused(WidgetTester tester) => [
   'Home',
   'Library',
+  'Free films',
   'Sources',
   'Settings',
 ].any((label) => _focused(tester, find.text(label)));
@@ -106,9 +107,9 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
+    for (var i = 0; i < 4; i++) {
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+    }
     await _press(tester, LogicalKeyboardKey.enter);
 
     await _press(tester, LogicalKeyboardKey.arrowRight);

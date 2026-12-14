@@ -144,6 +144,72 @@ class OffscreenApiClient {
     (body) => ScanSummary.fromJson(body as Map<String, dynamic>),
   );
 
+  Future<List<ContentSource>> getContentSources() => _content(
+    '',
+    (body) => (body as List<dynamic>)
+        .map((e) => ContentSource.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+
+  Future<List<ContentCollection>> getContentCollections(String sourceId) =>
+      _content(
+        '/${Uri.encodeComponent(sourceId)}/collections',
+        (body) => (body as List<dynamic>)
+            .map((e) => ContentCollection.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+
+  Future<ContentPage> getContentItems(
+    String sourceId,
+    String collectionId, {
+    String? cursor,
+  }) {
+    final query = cursor == null
+        ? ''
+        : '?cursor=${Uri.encodeQueryComponent(cursor)}';
+    return _content(
+      '/${Uri.encodeComponent(sourceId)}'
+      '/collections/${Uri.encodeComponent(collectionId)}/items$query',
+      (body) => ContentPage.fromJson(body as Map<String, dynamic>),
+    );
+  }
+
+  /// The address to play an item from. It is always an https one.
+  Future<Uri> resolveContent(String sourceId, String itemId) =>
+      _content('/${Uri.encodeComponent(sourceId)}'
+          '/items/${Uri.encodeComponent(itemId)}/media', (body) {
+        final url = Uri.parse((body as Map<String, dynamic>)['url'] as String);
+        if (url.scheme != 'https') {
+          throw const ContentException(ContentFailure.unknown);
+        }
+        return url;
+      });
+
+  Future<T> _content<T>(String path, T Function(Object? body) parse) async {
+    final http.Response response;
+    try {
+      response = await _http.get(Uri.parse('$baseUrl/api/v1/content$path'));
+    } on Exception {
+      throw const ContentException(ContentFailure.coreUnreachable);
+    }
+
+    try {
+      final body = jsonDecode(utf8.decode(response.bodyBytes)) as Object?;
+      if (response.statusCode == 200) return parse(body);
+      final code = body is Map<String, dynamic> ? body['error'] : null;
+      throw ContentException(switch (code) {
+        'sourceFailed' => ContentFailure.unavailable,
+        'sourceStopped' => ContentFailure.stopped,
+        _ => ContentFailure.unknown,
+      });
+    } on ContentException {
+      rethrow;
+    } on Object {
+      // An answer of another shape, from a core of another version.
+      throw const ContentException(ContentFailure.unknown);
+    }
+  }
+
   /// Exchanges the code shown by the server for a token.
   Future<String> pair({
     required String code,

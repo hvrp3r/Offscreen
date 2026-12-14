@@ -380,5 +380,13 @@
   "serversFound": "Servers on this network",
   "serversSearching": "Searching the network…",
   "serversNone": "No server found. Type its address below.",
-  "serversSearchAgain": "Search again"
+  "serversSearchAgain": "Search again",
+  "navFreeFilms": "Free films",
+  "contentLoading": "Loading films…",
+  "contentEmpty": "No free films are available.",
+  "contentCollectionEmpty": "No films here.",
+  "contentMore": "More films",
+  "contentResolving": "Preparing playback…",
+  "contentErrorUnavailable": "The film catalog cannot be reached. Check the Internet connection.",
+  "contentErrorStopped": "The film catalog stopped working. Restart Offscreen."
 }

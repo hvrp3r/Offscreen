@@ -45,7 +45,18 @@ class TvShellState extends State<TvShell> {
     setState(() => _selectedIndex = index);
   }
 
-  KeyEventResult _handleBackKey(FocusNode node, KeyEvent event) {
+  KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+
+    final vertical = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowUp => TraversalDirection.up,
+      LogicalKeyboardKey.arrowDown => TraversalDirection.down,
+      _ => null,
+    };
+    if (vertical != null && !_railHasFocus()) {
+      _moveInContent(vertical);
+      return KeyEventResult.handled;
+    }
     if (event is! KeyDownEvent) return KeyEventResult.ignored;
 
     if (event.logicalKey == LogicalKeyboardKey.escape ||
@@ -59,17 +70,29 @@ class TvShellState extends State<TvShell> {
     return KeyEventResult.ignored;
   }
 
+  // The rail can reach lower than the content, and would otherwise be the
+  // closest target below its last line.
+  void _moveInContent(TraversalDirection direction) {
+    for (final node in _railNodes) {
+      node.skipTraversal = true;
+    }
+    FocusManager.instance.primaryFocus?.focusInDirection(direction);
+    for (final node in _railNodes) {
+      node.skipTraversal = false;
+    }
+  }
+
   bool _railHasFocus() {
     return _railNodes.any((node) => node.hasFocus);
   }
 
   @override
   Widget build(BuildContext context) {
-    // Only listens for Back: it must not be a target for the arrows.
+    // Only listens for keys: it must not be a target for the arrows.
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
-      onKeyEvent: _handleBackKey,
+      onKeyEvent: _handleKey,
       child: Scaffold(
         body: Row(
           children: [

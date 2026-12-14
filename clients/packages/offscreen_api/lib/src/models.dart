@@ -239,3 +239,102 @@ class SourceException implements Exception {
   @override
   String toString() => 'SourceException(${failure.name})';
 }
+
+/// A catalog the library does not own, provided by an extension.
+class ContentSource {
+  const ContentSource({required this.id, required this.name});
+
+  factory ContentSource.fromJson(Map<String, dynamic> json) =>
+      ContentSource(id: json['id'] as String, name: json['name'] as String);
+
+  final String id;
+  final String name;
+}
+
+class ContentCollection {
+  const ContentCollection({
+    required this.id,
+    required this.title,
+    this.description,
+  });
+
+  factory ContentCollection.fromJson(Map<String, dynamic> json) =>
+      ContentCollection(
+        id: json['id'] as String,
+        title: json['title'] as String,
+        description: json['description'] as String?,
+      );
+
+  final String id;
+  final String title;
+  final String? description;
+}
+
+class ContentItem {
+  const ContentItem({
+    required this.id,
+    required this.title,
+    required this.licenseName,
+    this.year,
+    this.credit,
+    this.posterUrl,
+  });
+
+  factory ContentItem.fromJson(Map<String, dynamic> json) {
+    final poster = json['posterUrl'] as String?;
+    return ContentItem(
+      id: json['id'] as String,
+      title: json['title'] as String,
+      licenseName: (json['license'] as Map<String, dynamic>)['name'] as String,
+      year: json['year'] as int?,
+      credit: json['credit'] as String?,
+      posterUrl: poster == null ? null : Uri.tryParse(poster),
+    );
+  }
+
+  final String id;
+  final String title;
+  final String licenseName;
+  final int? year;
+
+  /// Who to attribute the work to.
+  final String? credit;
+
+  final Uri? posterUrl;
+}
+
+class ContentPage {
+  const ContentPage({required this.items, this.nextCursor});
+
+  factory ContentPage.fromJson(Map<String, dynamic> json) => ContentPage(
+    items: (json['items'] as List<dynamic>)
+        .map((e) => ContentItem.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    nextCursor: json['nextCursor'] as String?,
+  );
+
+  final List<ContentItem> items;
+
+  /// Null on the last page.
+  final String? nextCursor;
+}
+
+enum ContentFailure {
+  /// The source could not answer, and can be asked again.
+  unavailable,
+
+  /// The source crashed, and stays so until the core restarts.
+  stopped,
+
+  coreUnreachable,
+  unknown,
+}
+
+class ContentException implements Exception {
+  const ContentException(this.failure);
+
+  final ContentFailure failure;
+
+  @override
+  String toString() => 'ContentException(${failure.name})';
+}
