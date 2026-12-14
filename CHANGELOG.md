@@ -44,6 +44,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Web page to set up and pair a server that has no screen, protected by an administration password.
 - Shared cores are announced on the network with mDNS, and both apps list the servers they find.
 - Sample library of freely licensed films, series, music and podcasts, installed with one command, with a recognition check.
+- Series with their seasons and episodes, albums with their tracks, and artists, in the control API and on the TV client.
+- The TV client plays episodes, and offers the next one after a countdown that can be canceled.
+- Music player on TV with a queue, shuffle and repeat.
 
 ### Changed
 
@@ -64,5 +67,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A core that fails to start exits instead of opening a Windows error dialog.
 - Recognition handles more file names: years after underscores, at the end of a name or before 1900, titles given by the folder, `1x03` episodes, release tags, periods inside titles, disc folders and loose tracks.
 - `.ogv` videos are added to the library.
+- Disc numbers are read from file and folder names, so the tracks of a multi-disc album keep their order.
+- Scanning no longer adds an empty series or album for each episode or track after the first.
 - The up and down arrows no longer move the focus from a TV screen to the navigation rail.
 - On Windows, the TV client can play from a shared core when the user name has accented letters.

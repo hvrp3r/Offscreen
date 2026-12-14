@@ -7,6 +7,7 @@ import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import '../media_access.dart';
 import '../player_screen.dart';
 import '../playback_scope.dart';
 import '../widgets/content_failure.dart';
@@ -68,17 +69,6 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     );
   }
 
-  MediaAccess? _access() {
-    final certificate = widget.apiClient.certificate;
-    return certificate == null
-        ? null
-        : MediaAccess(
-            headers: widget.apiClient.authorizationHeaders,
-            certificate: certificate.pem,
-            certificateName: ServerCertificate.name,
-          );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
@@ -113,7 +103,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             child: _MovieDetailBody(
               apiClient: widget.apiClient,
               movie: movie,
-              access: _access(),
+              access: mediaAccessOf(widget.apiClient),
             ),
           );
         },
