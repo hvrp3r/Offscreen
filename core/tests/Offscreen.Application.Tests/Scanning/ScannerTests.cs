@@ -358,6 +358,7 @@ public sealed class ScannerTests
 
         public IReadOnlyList<Movie> GetMovies() => [];
         public MovieDetail? GetMovieDetail(long id) => null;
+        public bool MarkVersionUsed(long movieId, long versionId, DateTimeOffset at) => false;
         public IReadOnlyList<Series> GetAllSeries() => [];
         public IReadOnlyList<Album> GetAlbums() => [];
         public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit) => [];

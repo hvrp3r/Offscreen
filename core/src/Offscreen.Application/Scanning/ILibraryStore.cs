@@ -23,6 +23,8 @@ public interface ILibraryStore
 
     IReadOnlyList<Movie> GetMovies();
     MovieDetail? GetMovieDetail(long id);
+    // Records which version of a film was last played. False when the film has no such version.
+    bool MarkVersionUsed(long movieId, long versionId, DateTimeOffset at);
     IReadOnlyList<Series> GetAllSeries();
     IReadOnlyList<Album> GetAlbums();
     IReadOnlyList<RecentItem> GetRecentlyAdded(int limit);

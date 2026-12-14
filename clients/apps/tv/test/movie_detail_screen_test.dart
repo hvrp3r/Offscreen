@@ -31,7 +31,7 @@ Widget _detail({
 }
 
 bool _playHasFocus(WidgetTester tester) =>
-    Focus.of(tester.element(find.text('Play'))).hasPrimaryFocus;
+    Focus.of(tester.element(find.text('Films'))).hasPrimaryFocus;
 
 Future<void> _openDetailFromHome(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -54,18 +54,19 @@ Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
 }
 
 void main() {
-  testWidgets('shows title, year, runtime and play button', (tester) async {
+  testWidgets('shows title, year, runtime and the version to play', (
+    tester,
+  ) async {
     await tester.pumpWidget(_detail(player: FakePlayer()));
     await tester.pumpAndSettle();
 
     expect(find.text('Big Buck Bunny'), findsOneWidget);
     expect(find.text('2008  ·  10 min'), findsOneWidget);
-    expect(find.text('Play'), findsOneWidget);
+    expect(find.text('Films'), findsOneWidget);
+    expect(find.text('Big Buck Bunny (2008).mkv  ·  1 MB'), findsOneWidget);
   });
 
-  testWidgets('enter on play opens the player with the stream URL', (
-    tester,
-  ) async {
+  testWidgets('enter opens the player with the stream URL', (tester) async {
     final player = FakePlayer();
     await tester.pumpWidget(_detail(player: player));
     await tester.pumpAndSettle();
@@ -77,37 +78,40 @@ void main() {
     expect(find.byType(PlayerScreen), findsOneWidget);
   });
 
-  testWidgets('leaving the player focuses play, then back leaves', (
-    tester,
-  ) async {
-    await _openDetailFromHome(tester);
+  testWidgets(
+    'leaving the player focuses the version again, then back leaves',
+    (tester) async {
+      await _openDetailFromHome(tester);
 
-    await _press(tester, LogicalKeyboardKey.enter);
-    await _press(tester, LogicalKeyboardKey.escape);
+      await _press(tester, LogicalKeyboardKey.enter);
+      await _press(tester, LogicalKeyboardKey.escape);
 
-    expect(find.byType(PlayerScreen), findsNothing);
-    expect(_playHasFocus(tester), isTrue);
+      expect(find.byType(PlayerScreen), findsNothing);
+      expect(_playHasFocus(tester), isTrue);
 
-    await _press(tester, LogicalKeyboardKey.escape);
+      await _press(tester, LogicalKeyboardKey.escape);
 
-    expect(find.text('2008  ·  10 min'), findsNothing);
-  });
+      expect(find.text('2008  ·  10 min'), findsNothing);
+    },
+  );
 
-  testWidgets('leaving the player focuses play when focus was lost', (
+  testWidgets('leaving the player focuses the version when focus was lost', (
     tester,
   ) async {
     await _openDetailFromHome(tester);
     FocusManager.instance.primaryFocus!.unfocus();
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Play'));
+    await tester.tap(find.text('Films'));
     await tester.pumpAndSettle();
     await _press(tester, LogicalKeyboardKey.escape);
 
     expect(_playHasFocus(tester), isTrue);
   });
 
-  testWidgets('arrows cannot take focus away from play', (tester) async {
+  testWidgets('arrows cannot take focus away from the only version', (
+    tester,
+  ) async {
     await _openDetailFromHome(tester);
 
     for (final key in [
@@ -121,12 +125,12 @@ void main() {
     }
   });
 
-  testWidgets('escape leaves a movie that has no file', (tester) async {
+  testWidgets('escape leaves a movie that has no version', (tester) async {
     await tester.pumpWidget(
       OffscreenTvApp(
         apiClient: fakeApiClient(
           recent: sampleRecent,
-          movieDetail: {...sampleMovieDetail, 'fileId': null},
+          movieDetail: {...sampleMovieDetail, 'versions': <Object>[]},
         ),
         playerFactory: () => FakePlayer(),
       ),
@@ -162,19 +166,6 @@ void main() {
 
     expect(find.text('2008  ·  10 min'), findsNothing);
     expect(find.text('Big Buck Bunny'), findsOneWidget);
-  });
-
-  testWidgets('hides play when the movie has no file', (tester) async {
-    await tester.pumpWidget(
-      _detail(
-        player: FakePlayer(),
-        movieDetail: {...sampleMovieDetail, 'fileId': null},
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Big Buck Bunny'), findsOneWidget);
-    expect(find.text('Play'), findsNothing);
   });
 
   testWidgets('shows an error when the movie cannot be loaded', (tester) async {

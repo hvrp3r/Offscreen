@@ -106,9 +106,9 @@ void main() {
     tester,
   ) async {
     await _pumpApp(tester);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-    await _press(tester, LogicalKeyboardKey.arrowDown);
+    for (var i = 0; i < 3; i++) {
+      await _press(tester, LogicalKeyboardKey.arrowDown);
+    }
     await _press(tester, LogicalKeyboardKey.enter);
 
     await _press(tester, LogicalKeyboardKey.arrowRight);

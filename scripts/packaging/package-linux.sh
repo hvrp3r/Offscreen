@@ -14,6 +14,7 @@ mkdir -p "$DIST"
 # Resolving the whole workspace also generates the translations.
 scripts/clients.sh get
 (cd clients/apps/tv && flutter build linux --release --build-name "${VERSION%%-*}")
+scripts/extensions.sh build
 dotnet publish core/src/Offscreen.Host -c Release -r linux-x64 -p:Version="$VERSION" -o "$STAGE/offscreen-core"
 rm -f "$STAGE"/offscreen-core/{*.pdb,*.dbg,*.staticwebassets.*,appsettings.Development.json}
 

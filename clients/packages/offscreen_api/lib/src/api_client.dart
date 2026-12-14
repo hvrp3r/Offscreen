@@ -75,6 +75,19 @@ class OffscreenApiClient {
     }
   }
 
+  /// Records the version being played, preferred the next time.
+  Future<void> markVersionUsed(int movieId, int versionId) async {
+    try {
+      await _http.post(
+        Uri.parse(
+          '$baseUrl/api/v1/library/movies/$movieId/versions/$versionId/used',
+        ),
+      );
+    } on Exception {
+      // Playback does not depend on it.
+    }
+  }
+
   Uri streamUrl(int fileId) => Uri.parse('$baseUrl/api/v1/stream/$fileId');
 
   Future<List<SeriesSummary>> getSeries() async {
@@ -143,6 +156,42 @@ class OffscreenApiClient {
     () => _http.post(_sourcesUrl('/$id/scan')),
     (body) => ScanSummary.fromJson(body as Map<String, dynamic>),
   );
+
+  /// The address to play an item of a content source from. It is always an
+  /// https one.
+  Future<Uri> resolveContent(String sourceId, String itemId) async {
+    final http.Response response;
+    try {
+      response = await _http.get(
+        Uri.parse(
+          '$baseUrl/api/v1/content/${Uri.encodeComponent(sourceId)}'
+          '/items/${Uri.encodeComponent(itemId)}/media',
+        ),
+      );
+    } on Exception {
+      throw const ContentException(ContentFailure.coreUnreachable);
+    }
+
+    try {
+      final body =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      if (response.statusCode == 200) {
+        final url = Uri.parse(body['url'] as String);
+        if (url.scheme == 'https') return url;
+        throw const ContentException(ContentFailure.unknown);
+      }
+      throw ContentException(switch (body['error']) {
+        'sourceFailed' => ContentFailure.unavailable,
+        'sourceStopped' => ContentFailure.stopped,
+        _ => ContentFailure.unknown,
+      });
+    } on ContentException {
+      rethrow;
+    } on Object {
+      // An answer of another shape, from a core of another version.
+      throw const ContentException(ContentFailure.unknown);
+    }
+  }
 
   /// Exchanges the code shown by the server for a token.
   Future<String> pair({

@@ -12,9 +12,12 @@ import 'movie_detail_screen.dart';
 enum LibraryCategory { movies, series, music }
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({required this.apiClient, super.key});
+  const LibraryScreen({required this.apiClient, this.refresh = 0, super.key});
 
   final OffscreenApiClient apiClient;
+
+  /// Changing it fetches the library again, keeping what is shown meanwhile.
+  final int refresh;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -29,6 +32,16 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   void initState() {
     super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(LibraryScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.refresh != oldWidget.refresh) _load();
+  }
+
+  void _load() {
     // Only the shown category is listened to, so the others must not report
     // their errors as unhandled.
     _moviesFuture = widget.apiClient.getMovies()..ignore();
@@ -214,7 +227,8 @@ class _MovieGrid extends StatelessWidget {
     return FutureBuilder<List<MovieSummary>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         if (snapshot.hasError) return const ConnectionError();
@@ -226,6 +240,8 @@ class _MovieGrid extends StatelessWidget {
           builder: (index) => MediaCard(
             title: items[index].title,
             subtitle: items[index].year?.toString(),
+            posterUrl: items[index].posterUrl,
+            license: items[index].license,
             kind: kind,
             onSelect: () =>
                 MovieDetailScreen.open(context, apiClient, items[index].id),
@@ -249,7 +265,8 @@ class _SeriesGrid extends StatelessWidget {
     return FutureBuilder<List<SeriesSummary>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         if (snapshot.hasError) return const ConnectionError();
@@ -282,7 +299,8 @@ class _AlbumGrid extends StatelessWidget {
     return FutureBuilder<List<AlbumSummary>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
         if (snapshot.hasError) return const ConnectionError();
