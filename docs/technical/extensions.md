@@ -10,12 +10,11 @@ An extension is a `.offx` file, a zip archive:
 
 ```text
 manifest.json
-plugin.wasm          absent for data-only packages
-locales/en.json
-locales/fr.json
-assets/              icons, images
+plugin.wasm
 LICENSE
 ```
+
+The core reads the manifest and the module, and requires both. Data-only packages, such as themes, and translations and images inside a package are designed but not built.
 
 ### Manifest
 
@@ -114,7 +113,7 @@ A permission is a group of host functions. The core links a group only when the 
 - System proxy settings are ignored, because a proxy would resolve names out of reach of that check.
 - Time, size and number of requests are limited per call.
 
-The HTTP function built into Extism, behind the `fetch` of the JavaScript runtime, is always linked but has no allowed host, so it refuses every request.
+The HTTP function built into Extism, behind `fetch` and `Http.request` in the JavaScript runtime, sends nothing: the core links its own in its place, which answers status 403. No host is allowed to the built-in one either.
 
 ## Runtime
 
@@ -127,6 +126,12 @@ Each extension runs in its own Extism plugin instance, a WebAssembly module host
 | HTTP requests per call | 10 |
 | Duration of one request | 10 seconds |
 | Size of one response | 4 MiB |
+| Log messages per call | 100 |
+| Size of one log message | 4 KiB |
+
+What an extension logs goes to the log of the core with its id, one line per message. The core links its own functions in place of the log functions of Extism, so that each message is bounded and attributed.
+
+Extism variables are disabled. `var_set` returns nothing, so it cannot answer with an error: the core stores nothing and fails the call once it has returned. The extension stays loaded.
 
 A trap, a timeout or a refused memory allocation stops the extension: its instance is freed and later calls fail. The core and the other extensions keep running.
 

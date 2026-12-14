@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Offscreen\n"
-"POT-Creation-Date: 2026-12-14T05:28:33Z\n"
+"POT-Creation-Date: 2026-12-14T05:55:51Z\n"
 "PO-Revision-Date: 2026-10-21T22:24:14Z\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -1065,8 +1065,8 @@ msgid "The extension crashed or exceeded a limit. Restart the core"
 msgstr "L'extension a planté ou dépassé une limite. Redémarrez le core"
 
 #: src/extensions/tutorial.md:395
-msgid "The core does not show what an extension writes with `console.log`. To inspect a value, throw an error that contains it: the message comes back in the answer of the core. See [Debugging](runtime.md) for more."
-msgstr "Le core n'affiche pas ce qu'une extension écrit avec `console.log`. Pour examiner une valeur, levez une erreur qui la contient : le message revient dans la réponse du core. Voir [Débogage](runtime.md) pour en savoir plus."
+msgid "To inspect a value, write it with `console.log`: it appears in the log of the core. See [Debugging](runtime.md) for more."
+msgstr "Pour examiner une valeur, écrivez-la avec `console.log` : elle apparaît dans le journal du core. Voir [Débogage](runtime.md) pour en savoir plus."
 
 #: src/extensions/package.md:3
 msgid "Package"
@@ -1614,18 +1614,22 @@ msgid "There is no event loop. Promise callbacks run after the exported function
 msgstr "Il n'y a pas de boucle d'événements. Les fonctions de rappel des promesses s'exécutent après le retour de la fonction exportée et avant la fin de l'appel, mais une erreur levée dans l'une d'elles est perdue et l'appel réussit. Gardez les fonctions exportées synchrones."
 
 #: src/extensions/api.md:102
-msgid "What `console.log` and `console.error` write is not shown."
-msgstr "Ce que `console.log` et `console.error` écrivent n'est pas affiché."
+msgid "What `console` writes goes to the log of the core. See [Debugging](runtime.md)."
+msgstr "Ce que `console` écrit va dans le journal du core. Voir [Débogage](runtime.md)."
 
 #: src/extensions/api.md:103
 msgid "`Config.get` returns nothing: the core passes no setting."
 msgstr "`Config.get` ne renvoie rien : le core ne transmet aucun réglage."
 
 #: src/extensions/api.md:104
-msgid "**Do not call `fetch`, `Http.request` or `Var.set`.** The runtime offers them, but the core allows none of them, and calling one stops the extension. Use `http_get` for requests."
-msgstr "**N'appelez pas `fetch`, `Http.request` ni `Var.set`.** Le runtime les propose, mais le core n'en autorise aucun, et en appeler un arrête l'extension. Utilisez `http_get` pour les requêtes."
+msgid "`fetch` and `Http.request` send nothing: they answer status 403, with a body that says why. Use `http_get` for requests."
+msgstr "`fetch` et `Http.request` n'envoient rien : ils répondent avec le statut 403 et un corps qui en donne la raison. Utilisez `http_get` pour les requêtes."
 
-#: src/extensions/api.md:106
+#: src/extensions/api.md:105
+msgid "`Var.set` stores nothing, and the call that used it fails once it returns. The extension stays loaded."
+msgstr "`Var.set` ne stocke rien, et l'appel qui l'a utilisé échoue à son retour. L'extension reste chargée."
+
+#: src/extensions/api.md:107
 msgid "Global variables keep their value from one call to the next while the extension stays loaded. They are lost when the core restarts, and there is no other storage."
 msgstr "Les variables globales gardent leur valeur d'un appel à l'autre tant que l'extension reste chargée. Elles sont perdues au redémarrage du core, et il n'existe aucun autre stockage."
 
@@ -1701,123 +1705,147 @@ msgstr "Taille d'une requête"
 msgid "8 KiB"
 msgstr "8 Kio"
 
+#: src/extensions/runtime.md:19
+msgid "Messages written to the log in one call"
+msgstr "Messages écrits dans le journal en un appel"
+
+#: src/extensions/runtime.md:19
+msgid "100"
+msgstr "100"
+
 #: src/extensions/runtime.md:20
-msgid "These limits cannot be configured. A request beyond one of the last four gets an `error` in its response, and the extension keeps running."
-msgstr "Ces limites ne sont pas configurables. Une requête qui dépasse l'une des quatre dernières reçoit une `error` dans sa réponse, et l'extension continue de tourner."
+msgid "Size of one message"
+msgstr "Taille d'un message"
+
+#: src/extensions/runtime.md:20
+msgid "4 KiB"
+msgstr "4 Kio"
 
 #: src/extensions/runtime.md:22
+msgid "These limits cannot be configured, and reaching one of the last six does not stop the extension. A request beyond one of the four limits on requests gets an `error` in its response. A longer message is cut, and the messages beyond the number are dropped."
+msgstr "Ces limites ne sont pas configurables, et atteindre l'une des six dernières n'arrête pas l'extension. Une requête qui dépasse l'une des quatre limites sur les requêtes reçoit une `error` dans sa réponse. Un message plus long est coupé, et les messages au-delà du nombre sont ignorés."
+
+#: src/extensions/runtime.md:24
 msgid "Calls to one extension run one at a time. A slow call delays those that follow, including the ones a user is waiting for."
 msgstr "Les appels à une extension s'exécutent un par un. Un appel lent retarde les suivants, y compris ceux qu'un utilisateur attend."
 
-#: src/extensions/runtime.md:24
+#: src/extensions/runtime.md:26
 msgid "Lifecycle"
 msgstr "Cycle de vie"
 
-#: src/extensions/runtime.md:26
+#: src/extensions/runtime.md:28
 msgid "**Start.** The core reads the `*.offx` files of the `extensions` folder beside its executable, in the order of their names. `Extensions:Directory` points it at another folder."
 msgstr "**Démarrage.** Le core lit les fichiers `*.offx` du dossier `extensions` situé à côté de son exécutable, dans l'ordre de leurs noms. `Extensions:Directory` le fait pointer vers un autre dossier."
 
-#: src/extensions/runtime.md:27
+#: src/extensions/runtime.md:29
 msgid "**Selection.** A package whose `types` lacks `source` is ignored, as is a second package with the same `id`."
 msgstr "**Sélection.** Un paquet dont les `types` ne contiennent pas `source` est ignoré, tout comme un second paquet ayant le même `id`."
 
-#: src/extensions/runtime.md:28
+#: src/extensions/runtime.md:30
 msgid "**Loading.** The core checks the manifest, links the granted functions, then checks that the three functions of a content source are exported. A package that fails is logged and left out; the core starts without it."
 msgstr "**Chargement.** Le core vérifie le manifeste, lie les fonctions accordées, puis vérifie que les trois fonctions d'une source de contenu sont exportées. Un paquet en échec est consigné et écarté ; le core démarre sans lui."
 
-#: src/extensions/runtime.md:29
+#: src/extensions/runtime.md:31
 msgid "**Calls.** The core calls the functions to fill the library and to answer its clients."
 msgstr "**Appels.** Le core appelle les fonctions pour remplir la médiathèque et répondre à ses clients."
 
-#: src/extensions/runtime.md:30
+#: src/extensions/runtime.md:32
 msgid "**Stop.** The extension is unloaded when it crashes or exceeds a limit, and when the core stops."
 msgstr "**Arrêt.** L'extension est déchargée quand elle plante ou dépasse une limite, et quand le core s'arrête."
 
-#: src/extensions/runtime.md:32
+#: src/extensions/runtime.md:34
 msgid "The folder is read at start only. To update an extension, replace its file and restart the core. To remove it, delete the file and restart: the films already listed stay in the library, marked unavailable."
 msgstr "Le dossier n'est lu qu'au démarrage. Pour mettre à jour une extension, remplacez son fichier et redémarrez le core. Pour la retirer, supprimez le fichier et redémarrez : les films déjà listés restent dans la médiathèque, marqués indisponibles."
 
-#: src/extensions/runtime.md:34
+#: src/extensions/runtime.md:36
 msgid "Errors"
 msgstr "Erreurs"
 
-#: src/extensions/runtime.md:36
+#: src/extensions/runtime.md:38
 msgid "What happens"
 msgstr "Ce qui se passe"
 
-#: src/extensions/runtime.md:36
+#: src/extensions/runtime.md:38
 msgid "Effect"
 msgstr "Effet"
 
-#: src/extensions/runtime.md:36
+#: src/extensions/runtime.md:38
 msgid "Error of the control API"
 msgstr "Erreur de l'API de contrôle"
 
-#: src/extensions/runtime.md:38
+#: src/extensions/runtime.md:40
 msgid "The extension throws an error"
 msgstr "L'extension lève une erreur"
 
-#: src/extensions/runtime.md:38
+#: src/extensions/runtime.md:40
 msgid "The call fails, the extension stays loaded"
 msgstr "L'appel échoue, l'extension reste chargée"
 
-#: src/extensions/runtime.md:38
+#: src/extensions/runtime.md:40 src/extensions/runtime.md:42
 msgid "`sourceFailed`, HTTP 502"
 msgstr "`sourceFailed`, HTTP 502"
 
-#: src/extensions/runtime.md:39
+#: src/extensions/runtime.md:41
 msgid "The answer does not follow the contract"
 msgstr "La réponse ne respecte pas le contrat"
 
-#: src/extensions/runtime.md:39
+#: src/extensions/runtime.md:41
 msgid "The answer is rejected, the extension stays loaded"
 msgstr "La réponse est rejetée, l'extension reste chargée"
 
-#: src/extensions/runtime.md:39
+#: src/extensions/runtime.md:41
 msgid "`sourceInvalid`, HTTP 502"
 msgstr "`sourceInvalid`, HTTP 502"
 
-#: src/extensions/runtime.md:40
+#: src/extensions/runtime.md:42
+msgid "The extension calls `Var.set`"
+msgstr "L'extension appelle `Var.set`"
+
+#: src/extensions/runtime.md:42
+msgid "The call fails once it returns, the extension stays loaded"
+msgstr "L'appel échoue à son retour, l'extension reste chargée"
+
+#: src/extensions/runtime.md:43
 msgid "A crash of the module, such as a too deep recursion"
 msgstr "Un plantage du module, par exemple une récursion trop profonde"
 
-#: src/extensions/runtime.md:40 src/extensions/runtime.md:41
+#: src/extensions/runtime.md:43 src/extensions/runtime.md:44
 msgid "The extension is stopped"
 msgstr "L'extension est arrêtée"
 
-#: src/extensions/runtime.md:40 src/extensions/runtime.md:41
+#: src/extensions/runtime.md:43 src/extensions/runtime.md:44
 msgid "`sourceStopped`, HTTP 503"
 msgstr "`sourceStopped`, HTTP 503"
 
-#: src/extensions/runtime.md:41
+#: src/extensions/runtime.md:44
 msgid "A call lasts too long or memory runs out"
 msgstr "Un appel dure trop longtemps ou la mémoire est épuisée"
 
-#: src/extensions/runtime.md:43
+#: src/extensions/runtime.md:46
 msgid "A stopped extension answers nothing until the core restarts. The core and the other extensions keep running."
 msgstr "Une extension arrêtée ne répond plus jusqu'au redémarrage du core. Le core et les autres extensions continuent de tourner."
 
-#: src/extensions/runtime.md:45
+#: src/extensions/runtime.md:48
 msgid "Debugging"
 msgstr "Débogage"
 
-#: src/extensions/runtime.md:47
+#: src/extensions/runtime.md:50
 msgid "There is no development mode or debugger yet."
 msgstr "Il n'existe pas encore de mode développement ni de débogueur."
 
-#: src/extensions/runtime.md:49
+#: src/extensions/runtime.md:52
 msgid "Read the log of the core. It names the extension and the function: `Extension org.example.commons-videos failed in source_items` or `was stopped in`."
 msgstr "Lisez le journal du core. Il nomme l'extension et la fonction : `Extension org.example.commons-videos failed in source_items` ou `was stopped in`."
 
-#: src/extensions/runtime.md:50
+#: src/extensions/runtime.md:53
 msgid "Call the extension through the control API, as in the [tutorial](tutorial.md). The message of a thrown error is in the `detail` of the answer, with the functions it went through. The line numbers point into the bundled file, `dist/index.js`, one line below the statement."
 msgstr "Appelez l'extension par l'API de contrôle, comme dans le [tutoriel](tutorial.md). Le message d'une erreur levée se trouve dans le `detail` de la réponse, avec les fonctions traversées. Les numéros de ligne renvoient au fichier regroupé, `dist/index.js`, une ligne sous l'instruction."
 
-#: src/extensions/runtime.md:51
-msgid "`console.log` leads nowhere. To inspect a value, put it in the message of an error for the time of the investigation."
-msgstr "`console.log` ne mène nulle part. Pour examiner une valeur, placez-la dans le message d'une erreur le temps de l'enquête."
+#: src/extensions/runtime.md:54
+msgid "What `console` writes is in the log too, after the id of the extension: `Extension org.example.commons-videos: ...`. `console.log` and `console.info` are written as information, `console.warn` as a warning and `console.error` as an error. `console.debug` and `console.trace` show only when the log level of the core is lowered, for instance with `--Logging:LogLevel:Offscreen.Extensions=Trace`. A message is written on one line."
+msgstr "Ce que `console` écrit y figure aussi, après l'identifiant de l'extension : `Extension org.example.commons-videos: ...`. `console.log` et `console.info` sont écrits comme information, `console.warn` comme avertissement et `console.error` comme erreur. `console.debug` et `console.trace` n'apparaissent que si le niveau de journalisation du core est abaissé, par exemple avec `--Logging:LogLevel:Offscreen.Extensions=Trace`. Un message tient sur une ligne."
 
-#: src/extensions/runtime.md:52
+#: src/extensions/runtime.md:55
 msgid "To start from an empty library, give the core a new `DataDir`."
 msgstr "Pour repartir d'une médiathèque vide, donnez au core un nouveau `DataDir`."
 

@@ -16,8 +16,10 @@
 | Duration of one request | 10 seconds, and it ends before the call does |
 | Size of one response | 4 MiB |
 | Size of one request | 8 KiB |
+| Messages written to the log in one call | 100 |
+| Size of one message | 4 KiB |
 
-These limits cannot be configured. A request beyond one of the last four gets an `error` in its response, and the extension keeps running.
+These limits cannot be configured, and reaching one of the last six does not stop the extension. A request beyond one of the four limits on requests gets an `error` in its response. A longer message is cut, and the messages beyond the number are dropped.
 
 Calls to one extension run one at a time. A slow call delays those that follow, including the ones a user is waiting for.
 
@@ -37,6 +39,7 @@ The folder is read at start only. To update an extension, replace its file and r
 |---|---|---|
 | The extension throws an error | The call fails, the extension stays loaded | `sourceFailed`, HTTP 502 |
 | The answer does not follow the contract | The answer is rejected, the extension stays loaded | `sourceInvalid`, HTTP 502 |
+| The extension calls `Var.set` | The call fails once it returns, the extension stays loaded | `sourceFailed`, HTTP 502 |
 | A crash of the module, such as a too deep recursion | The extension is stopped | `sourceStopped`, HTTP 503 |
 | A call lasts too long or memory runs out | The extension is stopped | `sourceStopped`, HTTP 503 |
 
@@ -48,5 +51,5 @@ There is no development mode or debugger yet.
 
 - Read the log of the core. It names the extension and the function: `Extension org.example.commons-videos failed in source_items` or `was stopped in`.
 - Call the extension through the control API, as in the [tutorial](tutorial.md). The message of a thrown error is in the `detail` of the answer, with the functions it went through. The line numbers point into the bundled file, `dist/index.js`, one line below the statement.
-- `console.log` leads nowhere. To inspect a value, put it in the message of an error for the time of the investigation.
+- What `console` writes is in the log too, after the id of the extension: `Extension org.example.commons-videos: ...`. `console.log` and `console.info` are written as information, `console.warn` as a warning and `console.error` as an error. `console.debug` and `console.trace` show only when the log level of the core is lowered, for instance with `--Logging:LogLevel:Offscreen.Extensions=Trace`. A message is written on one line.
 - To start from an empty library, give the core a new `DataDir`.
