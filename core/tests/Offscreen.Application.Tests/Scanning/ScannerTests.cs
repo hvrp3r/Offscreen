@@ -1,18 +1,30 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using Offscreen.Application.Scanning;
+using Offscreen.Application.Sources;
 using Offscreen.Domain;
 
 namespace Offscreen.Application.Tests.Scanning;
 
 public sealed class ScannerTests
 {
-    private readonly FakeFileEnumerator _files = new();
+    private readonly FakeSourceProvider _files = new();
     private readonly FakeLibraryStore _store = new();
     private readonly Scanner _scanner;
 
     public ScannerTests()
     {
-        _scanner = new Scanner(_files, _store, NullLogger<Scanner>.Instance);
+        _scanner = new Scanner(new SourceProviders([_files]), _store, NullLogger<Scanner>.Instance);
+    }
+
+    [Fact]
+    public void Scan_UnreachableSource_KeepsLibrary()
+    {
+        var source = _store.AddSource("test", "local", "/offline");
+        _store.InsertFile(source.Id, new FileSnapshot("/offline/Movie.mkv", 500, DateTime.UnixEpoch));
+
+        Assert.Throws<SourceException>(() => _scanner.Scan(source.Id));
+
+        Assert.Single(_store.GetFiles(source.Id));
     }
 
     [Fact]
@@ -68,21 +80,77 @@ public sealed class ScannerTests
     public void Scan_DetectsMovedFiles()
     {
         var source = _store.AddSource("test", "local", "/media");
-        _store.InsertFile(source.Id, new FileSnapshot("/media/old/Movie.mkv", 500, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)));
-        _files.SetHash("/media/old/Movie.mkv", [1, 2, 3]);
-        _files.SetHash("/media/new/Movie.mkv", [1, 2, 3]);
-        _files.SetFiles("/media", [
-            new FileSnapshot("/media/new/Movie.mkv", 500, new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc)),
-        ]);
+        AddFile("/media/old/Movie.mkv", [1, 2, 3]);
+        _scanner.Scan(source.Id);
+        var id = Assert.Single(_store.GetFiles(source.Id)).Id;
 
+        _files.Move("/media/old/Movie.mkv", "/media/new/Movie.mkv");
+        var result = _scanner.Scan(source.Id);
+
+        Assert.Equal(new ScanResult(0, 0, 1, 0), result);
+        var stored = Assert.Single(_store.GetFiles(source.Id));
+        Assert.Equal(id, stored.Id);
+        Assert.Equal("/media/new/Movie.mkv", stored.Path);
+    }
+
+    [Fact]
+    public void Scan_HashesStoredFilesThatHaveNone()
+    {
+        var source = _store.AddSource("test", "local", "/media");
+        AddFile("/media/old/Movie.mkv", [1, 2, 3]);
+        _store.InsertFile(source.Id, _files.Snapshot("/media/old/Movie.mkv"));
+        _scanner.Scan(source.Id);
+
+        _files.Move("/media/old/Movie.mkv", "/media/new/Movie.mkv");
         var result = _scanner.Scan(source.Id);
 
         Assert.Equal(1, result.Moved);
-        Assert.Equal(0, result.Added);
-        Assert.Equal(0, result.Removed);
-        var stored = _store.GetFiles(source.Id);
-        Assert.Single(stored);
-        Assert.Equal("/media/new/Movie.mkv", stored[0].Path);
+    }
+
+    [Fact]
+    public void Scan_RehashesModifiedFiles()
+    {
+        var source = _store.AddSource("test", "local", "/media");
+        AddFile("/media/old/Movie.mkv", [1, 2, 3]);
+        _scanner.Scan(source.Id);
+        AddFile("/media/old/Movie.mkv", [4, 5, 6, 7]);
+        _scanner.Scan(source.Id);
+
+        _files.Move("/media/old/Movie.mkv", "/media/new/Movie.mkv");
+        var result = _scanner.Scan(source.Id);
+
+        Assert.Equal(1, result.Moved);
+    }
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(100_000, 1)]
+    [InlineData(199_999, 0)]
+    public void Scan_PairsFilesOnTheirFirstAndLastBlocks(int changedByte, int expectedMoves)
+    {
+        var source = _store.AddSource("test", "local", "/media");
+        var content = new byte[200_000];
+        AddFile("/media/old/Movie.mkv", content);
+        _scanner.Scan(source.Id);
+
+        var other = content.ToArray();
+        other[changedByte] = 1;
+        _files.Remove("/media/old/Movie.mkv");
+        AddFile("/media/new/Movie.mkv", other);
+        var result = _scanner.Scan(source.Id);
+
+        Assert.Equal(expectedMoves, result.Moved);
+    }
+
+    [Fact]
+    public void Scan_DoesNotReopenHashedUnchangedFiles()
+    {
+        var source = _store.AddSource("test", "local", "/media");
+        AddFile("/media/Movie.mkv", [1, 2, 3]);
+        _scanner.Scan(source.Id);
+        _scanner.Scan(source.Id);
+
+        Assert.Equal(1, _files.Opened);
     }
 
     [Fact]
@@ -132,19 +200,59 @@ public sealed class ScannerTests
         Assert.Equal(1, episode.Episode);
     }
 
-    private sealed class FakeFileEnumerator : IFileEnumerator
+    private void AddFile(string path, byte[] content) => _files.Add("/media", path, content);
+
+    private sealed class FakeSourceProvider : ISourceProvider
     {
         private readonly Dictionary<string, List<FileSnapshot>> _directories = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, byte[]> _hashes = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, byte[]> _contents = new(StringComparer.OrdinalIgnoreCase);
+
+        public string Kind => "local";
 
         public void SetFiles(string directory, List<FileSnapshot> files) => _directories[directory] = files;
-        public void SetHash(string path, byte[] hash) => _hashes[path] = hash;
+        public int Opened { get; private set; }
 
-        public IEnumerable<FileSnapshot> Enumerate(string directoryPath) =>
-            _directories.TryGetValue(directoryPath, out var files) ? files : [];
+        public void Add(string directory, string path, byte[] content)
+        {
+            if (!_directories.TryGetValue(directory, out var files)) _directories[directory] = files = [];
+            files.RemoveAll(f => f.Path == path);
+            files.Add(new FileSnapshot(path, content.Length, DateTime.UnixEpoch.AddSeconds(content.Length)));
+            _contents[path] = content;
+        }
 
-        public byte[] QuickHash(string filePath) =>
-            _hashes.TryGetValue(filePath, out var hash) ? hash : [];
+        public void Remove(string path)
+        {
+            foreach (var files in _directories.Values) files.RemoveAll(f => f.Path == path);
+            _contents.Remove(path);
+        }
+
+        public void Move(string from, string to)
+        {
+            var content = _contents[from];
+            Remove(from);
+            Add("/media", to, content);
+        }
+
+        public FileSnapshot Snapshot(string path) => _directories.Values.SelectMany(f => f).Single(f => f.Path == path);
+
+        public string Normalize(string uri) => uri;
+
+        public void Probe(string uri, SourceCredentials? credentials)
+        {
+        }
+
+        public IEnumerable<FileSnapshot> Enumerate(Source source) =>
+            _directories.TryGetValue(source.Uri, out var files)
+                ? files
+                : throw new SourceException(SourceError.Unreachable, "unreachable");
+
+        public Stream Open(Source source, string path)
+        {
+            Opened++;
+            return _contents.TryGetValue(path, out var content)
+                ? new MemoryStream(content)
+                : throw new SourceException(SourceError.NotFound, "missing");
+        }
     }
 
     private sealed class FakeLibraryStore : ILibraryStore
@@ -173,10 +281,12 @@ public sealed class ScannerTests
             _files.Remove(id);
         }
 
+        public FileLocation? GetFile(long fileId) => throw new NotSupportedException();
+
         public IReadOnlyList<StoredFile> GetFiles(long sourceId)
         {
             if (!_files.TryGetValue(sourceId, out var files)) return [];
-            return files.Select(f => new StoredFile(f.Id, f.Snapshot.Path, f.Snapshot.Size, f.Snapshot.ModifiedAt)).ToList();
+            return files.Select(f => new StoredFile(f.Id, f.Snapshot.Path, f.Snapshot.Size, f.Snapshot.ModifiedAt, f.Hash)).ToList();
         }
 
         public long InsertFile(long sourceId, FileSnapshot snapshot)
@@ -215,23 +325,13 @@ public sealed class ScannerTests
                 files.RemoveAll(f => f.Id == fileId);
         }
 
-        public void SetFileHash(long fileId, byte[] hash)
+        public void SetFileHash(long fileId, byte[]? hash)
         {
             foreach (var files in _files.Values)
             {
                 var idx = files.FindIndex(f => f.Id == fileId);
                 if (idx >= 0) { files[idx] = (fileId, files[idx].Snapshot, hash); return; }
             }
-        }
-
-        public byte[]? GetFileHash(long fileId)
-        {
-            foreach (var files in _files.Values)
-            {
-                var entry = files.Find(f => f.Id == fileId);
-                if (entry.Id == fileId) return entry.Hash;
-            }
-            return null;
         }
 
         public void InsertMovie(long fileId, string title, int? year) =>
@@ -242,5 +342,11 @@ public sealed class ScannerTests
 
         public void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber) =>
             Tracks.Add((fileId, title, artist, album, trackNumber));
+
+        public IReadOnlyList<Movie> GetMovies() => [];
+        public MovieDetail? GetMovieDetail(long id) => null;
+        public IReadOnlyList<Series> GetAllSeries() => [];
+        public IReadOnlyList<Album> GetAlbums() => [];
+        public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit) => [];
     }
 }

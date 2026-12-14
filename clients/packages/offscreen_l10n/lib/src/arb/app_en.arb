@@ -23,5 +23,229 @@
   "playbackError": "This media cannot be played.",
   "@playbackError": {
     "description": "Shown on the player screen when the media fails to load or decode."
+  },
+  "homeEmpty": "Add a source to get started.",
+  "@homeEmpty": {
+    "description": "Shown on the home screen when the library is empty."
+  },
+  "recentlyAdded": "Recently Added",
+  "@recentlyAdded": {
+    "description": "Section title on the home screen for newly added media."
+  },
+  "categoryMovies": "Movies",
+  "@categoryMovies": {
+    "description": "Label for the movies category in the library."
+  },
+  "categorySeries": "Series",
+  "@categorySeries": {
+    "description": "Label for the series category in the library."
+  },
+  "categoryMusic": "Music",
+  "@categoryMusic": {
+    "description": "Label for the music category in the library."
+  },
+  "navRemote": "Remote",
+  "@navRemote": {
+    "description": "Label for the remote control section in the bottom navigation."
+  },
+  "remoteNotConnected": "Not connected to a player.",
+  "@remoteNotConnected": {
+    "description": "Shown on the remote screen when no player is paired."
+  },
+  "libraryEmpty": "No {category} in your library yet.",
+  "@libraryEmpty": {
+    "description": "Shown when a library category has no items.",
+    "placeholders": {
+      "category": {
+        "type": "String",
+        "example": "Movies"
+      }
+    }
+  },
+  "detailPlay": "Play",
+  "@detailPlay": {
+    "description": "Label on the play button in the movie detail screen."
+  },
+  "detailRuntime": "{minutes} min",
+  "@detailRuntime": {
+    "description": "Runtime of a movie in the movie detail screen.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "95"
+      }
+    }
+  },
+  "detailLoadError": "This movie could not be loaded.",
+  "@detailLoadError": {
+    "description": "Shown on the movie detail screen when its details cannot be fetched."
+  },
+  "navSources": "Sources",
+  "@navSources": {
+    "description": "Label for the sources section in the navigation rail."
+  },
+  "sourcesAddShare": "Add network share",
+  "@sourcesAddShare": {
+    "description": "Button that opens the form to add an SMB share."
+  },
+  "sourcesAddFolder": "Add folder",
+  "@sourcesAddFolder": {
+    "description": "Button that opens the form to add a local folder."
+  },
+  "sourcesEmpty": "No source added yet.",
+  "@sourcesEmpty": {
+    "description": "Shown on the sources screen when there is no source."
+  },
+  "sourceRetry": "Retry",
+  "@sourceRetry": {
+    "description": "Button that reloads the list of sources."
+  },
+  "sourceScan": "Scan",
+  "@sourceScan": {
+    "description": "Button that scans a source for media."
+  },
+  "sourceScanning": "Scanning…",
+  "@sourceScanning": {
+    "description": "Shown while a source is being scanned."
+  },
+  "sourceScanResult": "Added: {added} · Removed: {removed} · Moved: {moved} · Modified: {modified}",
+  "@sourceScanResult": {
+    "description": "Summary of a finished scan.",
+    "placeholders": {
+      "added": {
+        "type": "int",
+        "example": "3"
+      },
+      "removed": {
+        "type": "int",
+        "example": "0"
+      },
+      "moved": {
+        "type": "int",
+        "example": "0"
+      },
+      "modified": {
+        "type": "int",
+        "example": "0"
+      }
+    }
+  },
+  "sourceRemove": "Remove",
+  "@sourceRemove": {
+    "description": "Button that removes a source."
+  },
+  "sourceRemoveTitle": "Remove {name}?",
+  "@sourceRemoveTitle": {
+    "description": "Title of the confirmation before removing a source.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "NAS"
+      }
+    }
+  },
+  "sourceRemoveMessage": "Its media leaves the library. The files are not deleted.",
+  "@sourceRemoveMessage": {
+    "description": "Explains what removing a source does."
+  },
+  "sourceCancel": "Cancel",
+  "@sourceCancel": {
+    "description": "Button that closes a confirmation without doing anything."
+  },
+  "sourceBack": "Back",
+  "@sourceBack": {
+    "description": "Button that returns to the previous screen."
+  },
+  "shareServer": "Server name or address",
+  "@shareServer": {
+    "description": "Label of the SMB server field."
+  },
+  "shareUsername": "User name (empty for guest)",
+  "@shareUsername": {
+    "description": "Label of the user name field."
+  },
+  "sharePassword": "Password",
+  "@sharePassword": {
+    "description": "Label of the password field."
+  },
+  "shareDomain": "Domain (optional)",
+  "@shareDomain": {
+    "description": "Label of the Windows domain field."
+  },
+  "shareList": "Show shares",
+  "@shareList": {
+    "description": "Button that lists the shares of the server."
+  },
+  "shareChoose": "Choose a share",
+  "@shareChoose": {
+    "description": "Title of the share picker."
+  },
+  "shareNone": "This server has no visible share.",
+  "@shareNone": {
+    "description": "Shown when a server lists no share."
+  },
+  "shareFolder": "Folder in the share (optional)",
+  "@shareFolder": {
+    "description": "Label of the sub-folder field."
+  },
+  "sourceFolderPath": "Folder path",
+  "@sourceFolderPath": {
+    "description": "Label of the local folder field."
+  },
+  "sourceName": "Name",
+  "@sourceName": {
+    "description": "Label of the source name field."
+  },
+  "sourceTest": "Test connection",
+  "@sourceTest": {
+    "description": "Button that checks a source without adding it."
+  },
+  "sourceTestSuccess": "Connection successful.",
+  "@sourceTestSuccess": {
+    "description": "Shown when a connection test passes."
+  },
+  "sourceAdd": "Add source",
+  "@sourceAdd": {
+    "description": "Button that saves a new source."
+  },
+  "sourceConnecting": "Connecting…",
+  "@sourceConnecting": {
+    "description": "Shown while the core reaches a source."
+  },
+  "sourceServerRequired": "Enter the server name or address.",
+  "@sourceServerRequired": {
+    "description": "Shown when the server field is empty."
+  },
+  "sourceFolderRequired": "Enter the folder path.",
+  "@sourceFolderRequired": {
+    "description": "Shown when the folder path field is empty."
+  },
+  "sourceErrorAddress": "This address is not valid.",
+  "@sourceErrorAddress": {
+    "description": "Error for a malformed address."
+  },
+  "sourceErrorUnreachable": "The server cannot be reached. Check the address and that it is switched on.",
+  "@sourceErrorUnreachable": {
+    "description": "Error when a server does not answer."
+  },
+  "sourceErrorDenied": "Access denied. Check the user name and password.",
+  "@sourceErrorDenied": {
+    "description": "Error for refused credentials."
+  },
+  "sourceErrorNotFound": "This folder or share does not exist.",
+  "@sourceErrorNotFound": {
+    "description": "Error for a missing folder or share."
+  },
+  "sourceErrorDuplicate": "This source has already been added.",
+  "@sourceErrorDuplicate": {
+    "description": "Error when adding a source twice."
+  },
+  "sourceErrorCore": "The Offscreen service is not responding.",
+  "@sourceErrorCore": {
+    "description": "Error when the client cannot reach the core."
+  },
+  "sourceErrorUnknown": "Something went wrong.",
+  "@sourceErrorUnknown": {
+    "description": "Fallback error message."
   }
 }

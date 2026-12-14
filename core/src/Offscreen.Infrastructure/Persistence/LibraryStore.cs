@@ -7,6 +7,14 @@ namespace Offscreen.Infrastructure.Persistence;
 
 public sealed class LibraryStore : ILibraryStore
 {
+    // Items outlive their files to keep their history, but are not listed without one.
+    private const string SeriesHasFile = """
+        EXISTS (SELECT 1 FROM seasons JOIN episodes ON episodes.season_id = seasons.id
+                WHERE seasons.series_id = series.id AND episodes.file_id IS NOT NULL)
+        """;
+    private const string AlbumHasFile =
+        "EXISTS (SELECT 1 FROM tracks WHERE tracks.album_id = albums.id AND tracks.file_id IS NOT NULL)";
+
     private readonly OffscreenDb _db;
 
     public LibraryStore(OffscreenDb db) => _db = db;
@@ -56,7 +64,7 @@ public sealed class LibraryStore : ILibraryStore
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT id, path, size, modified_at FROM media_files WHERE source_id = $sid;";
+        cmd.CommandText = "SELECT id, path, size, modified_at, quick_hash FROM media_files WHERE source_id = $sid;";
         cmd.Parameters.AddWithValue("$sid", sourceId);
 
         var files = new List<StoredFile>();
@@ -67,9 +75,26 @@ public sealed class LibraryStore : ILibraryStore
                 reader.GetInt64(0),
                 reader.GetString(1),
                 reader.GetInt64(2),
-                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture)));
+                DateTime.Parse(reader.GetString(3), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                reader.IsDBNull(4) ? null : reader.GetFieldValue<byte[]>(4)));
         }
         return files;
+    }
+
+    public FileLocation? GetFile(long fileId)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT source_id, path, modified_at FROM media_files WHERE id = $id;";
+        cmd.Parameters.AddWithValue("$id", fileId);
+
+        using var reader = cmd.ExecuteReader();
+        return reader.Read()
+            ? new FileLocation(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                DateTime.Parse(reader.GetString(2), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind))
+            : null;
     }
 
     public long InsertFile(long sourceId, FileSnapshot snapshot)
@@ -118,24 +143,14 @@ public sealed class LibraryStore : ILibraryStore
         cmd.ExecuteNonQuery();
     }
 
-    public void SetFileHash(long fileId, byte[] hash)
+    public void SetFileHash(long fileId, byte[]? hash)
     {
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
         cmd.CommandText = "UPDATE media_files SET quick_hash = $hash WHERE id = $id;";
         cmd.Parameters.AddWithValue("$id", fileId);
-        cmd.Parameters.AddWithValue("$hash", hash);
+        cmd.Parameters.AddWithValue("$hash", (object?)hash ?? DBNull.Value);
         cmd.ExecuteNonQuery();
-    }
-
-    public byte[]? GetFileHash(long fileId)
-    {
-        using var connection = _db.OpenConnection();
-        using var cmd = connection.CreateCommand();
-        cmd.CommandText = "SELECT quick_hash FROM media_files WHERE id = $id;";
-        cmd.Parameters.AddWithValue("$id", fileId);
-        var result = cmd.ExecuteScalar();
-        return result is byte[] bytes ? bytes : null;
     }
 
     public void InsertMovie(long fileId, string title, int? year)
@@ -165,7 +180,11 @@ public sealed class LibraryStore : ILibraryStore
         var seasonId = (long)findSeason.ExecuteScalar()!;
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "INSERT INTO episodes (season_id, file_id, episode_number, title) VALUES ($sid, $fid, $ep, $title);";
+        cmd.CommandText = """
+            INSERT INTO episodes (season_id, file_id, episode_number, title) VALUES ($sid, $fid, $ep, $title)
+            ON CONFLICT (season_id, episode_number)
+            DO UPDATE SET file_id = excluded.file_id, title = excluded.title WHERE file_id IS NULL;
+            """;
         cmd.Parameters.AddWithValue("$sid", seasonId);
         cmd.Parameters.AddWithValue("$fid", fileId);
         cmd.Parameters.AddWithValue("$ep", episode);
@@ -204,6 +223,138 @@ public sealed class LibraryStore : ILibraryStore
         cmd.Parameters.AddWithValue("$title", title);
         cmd.Parameters.AddWithValue("$tn", trackNumber.HasValue ? trackNumber.Value : DBNull.Value);
         cmd.ExecuteNonQuery();
+    }
+
+    public IReadOnlyList<Movie> GetMovies()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = "SELECT id, file_id, title, sort_title, year, overview, poster_path, backdrop_path, runtime_minutes, added_at FROM movies WHERE file_id IS NOT NULL ORDER BY COALESCE(sort_title, title);";
+
+        var items = new List<Movie>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Movie(
+                reader.GetInt64(0),
+                reader.IsDBNull(1) ? null : reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.IsDBNull(8) ? null : reader.GetInt32(8),
+                DateTime.Parse(reader.GetString(9), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public MovieDetail? GetMovieDetail(long id)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT id, title, year, runtime_minutes, poster_path, file_id
+            FROM movies
+            WHERE id = $id AND file_id IS NOT NULL;
+            """;
+        cmd.Parameters.AddWithValue("$id", id);
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        return new MovieDetail(
+            reader.GetInt64(0),
+            reader.GetString(1),
+            reader.IsDBNull(2) ? null : reader.GetInt32(2),
+            reader.IsDBNull(3) ? null : reader.GetInt32(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.IsDBNull(5) ? null : reader.GetInt64(5));
+    }
+
+    public IReadOnlyList<Series> GetAllSeries()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"SELECT id, title, sort_title, year, overview, poster_path, backdrop_path, added_at FROM series WHERE {SeriesHasFile} ORDER BY COALESCE(sort_title, title);";
+
+        var items = new List<Series>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Series(
+                reader.GetInt64(0),
+                reader.GetString(1),
+                reader.IsDBNull(2) ? null : reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                reader.IsDBNull(6) ? null : reader.GetString(6),
+                DateTime.Parse(reader.GetString(7), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public IReadOnlyList<Album> GetAlbums()
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT id, artist_id, title, sort_title, year, cover_path, added_at
+            FROM albums
+            WHERE {AlbumHasFile}
+            ORDER BY COALESCE(sort_title, title);
+            """;
+
+        var items = new List<Album>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new Album(
+                reader.GetInt64(0),
+                reader.IsDBNull(1) ? null : reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.IsDBNull(4) ? null : reader.GetInt32(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5),
+                DateTime.Parse(reader.GetString(6), CultureInfo.InvariantCulture)));
+        }
+        return items;
+    }
+
+    public IReadOnlyList<RecentItem> GetRecentlyAdded(int limit)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = $"""
+            SELECT kind, id, title, year, added_at FROM (
+                SELECT 'movie' AS kind, id, title, year, added_at FROM movies WHERE file_id IS NOT NULL
+                UNION ALL
+                SELECT 'series' AS kind, id, title, year, added_at FROM series WHERE {SeriesHasFile}
+                UNION ALL
+                SELECT 'album' AS kind, id, title, year, added_at FROM albums WHERE {AlbumHasFile}
+            )
+            ORDER BY added_at DESC
+            LIMIT $limit;
+            """;
+        cmd.Parameters.AddWithValue("$limit", limit);
+
+        var items = new List<RecentItem>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            items.Add(new RecentItem(
+                reader.GetString(0),
+                reader.GetInt64(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetInt32(3),
+                DateTime.Parse(reader.GetString(4), CultureInfo.InvariantCulture)));
+        }
+        return items;
     }
 
     private static List<Source> ReadSources(SqliteCommand cmd)

@@ -1,9 +1,12 @@
 using Offscreen.Api;
 using Offscreen.Application.Scanning;
+using Offscreen.Application.Secrets;
+using Offscreen.Application.Sources;
 using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
 using Offscreen.Infrastructure.Persistence;
-using Offscreen.Infrastructure.Scanning;
+using Offscreen.Infrastructure.Secrets;
+using Offscreen.Infrastructure.Sources;
 
 if (DotEnv.Find(Directory.GetCurrentDirectory()) is { } dotEnv)
 {
@@ -46,7 +49,11 @@ using (var migration = db.OpenConnection())
 
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton<ILibraryStore>(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
-builder.Services.AddSingleton<IFileEnumerator, FileEnumerator>();
+builder.Services.AddSingleton<ISecretStore>(new EncryptedSecretStore(dataDir));
+builder.Services.AddSingleton<ISourceProvider, LocalSourceProvider>();
+builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();
+builder.Services.AddSingleton<IShareBrowser, SmbSourceProvider>();
+builder.Services.AddSingleton<SourceProviders>();
 builder.Services.AddSingleton<Scanner>();
 builder.Services.AddOffscreenApi();
 

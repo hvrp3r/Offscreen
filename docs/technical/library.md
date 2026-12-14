@@ -11,8 +11,11 @@ A source provider implements `ISourceProvider`:
 | `Probe` | Check reachability and latency, used to compute availability. |
 | `Enumerate` | Stream entries (path, size, modification time) under a root. |
 | `Open` | Return a seekable stream for a file, used by the streaming endpoint. |
+| `OpenReader` | Open many files in a row, used by the scanner. SMB shares one connection between them. |
 | `Watch` (optional) | Push change notifications when the protocol supports them. |
 | `Discover` (optional) | Find shares on the local network. |
+
+An SMB source is addressed as `smb://host[:port]/share[/folder]`. The address never contains credentials: they are sent separately when the source is added and kept in the secret store. Without a user name the core connects as `guest`.
 
 Providers are built in this order: local folders and SMB, then NFS, then WebDAV. DLNA/UPnP may follow. SMB and NFS need raw network connections, so they are core modules. HTTP-based protocols can also be provided by extensions.
 
@@ -49,7 +52,7 @@ The scanner compares the listing with the stored snapshot, using the key `(sourc
 | Moved | a missing file and a new file share size and quick hash | update the path, keep history |
 | Removed | path missing from the listing | mark the file missing, then delete it after a grace period |
 
-The quick hash covers the first and last 64 KiB plus the size. It is cheap over the network and good enough to pair moves.
+The quick hash covers the first and last 64 KiB plus the size. It is cheap over the network and good enough to pair moves. A missing file can no longer be read, so the hash is stored beforehand: when the file is added or modified, and on the next scan for a file that has none. Unchanged files with a stored hash are not opened.
 
 Scans run in a background queue with one worker per source, so a slow share never blocks the others.
 

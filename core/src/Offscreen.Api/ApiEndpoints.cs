@@ -15,6 +15,8 @@ public static class ApiEndpoints
         var v1 = endpoints.MapGroup("/api/v1");
         v1.MapGet("/health", () => new HealthResponse("ok", Version));
         endpoints.MapSourceEndpoints();
+        endpoints.MapLibraryEndpoints();
+        endpoints.MapStreamEndpoints();
         return endpoints;
     }
 }
