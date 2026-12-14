@@ -16,7 +16,9 @@ On Windows, use `python` instead of `python3`.
 
 This downloads about 820 MB into `samples/media`, which Git ignores. Pass `--dest <folder>` to install elsewhere. Each file gets a `<name>.license.txt` next to it with its title, author, license and source.
 
-Running the command again only downloads the files that are missing or do not match the manifest. A file that fails is reported at the end and the command exits with an error. Wikimedia limits how fast anonymous clients may download: when it refuses a request and names a delay, the script waits that long (up to 15 minutes) before retrying, so a first install can pause.
+Running the command again only downloads the files that are missing or do not match the manifest. A file that fails is reported as it happens, the failures are counted at the end and the command exits with an error.
+
+Files already installed are checked first, then the others are downloaded one at a time, taking the hosts in turn, so they do not arrive in the order of the manifest. A download is tried up to four times, unless the host rejects the request. Wikimedia limits how fast anonymous clients may download: when a host refuses a request and names a delay, the script sends it nothing more until that delay has passed and downloads the files of the other hosts meanwhile. A first install can therefore end with a pause, with only the files of the throttled host left. If a host asks for more than 15 minutes, the script gives up on its remaining files: run the command again later.
 
 To use the library, add the folder as a local source. To try the SMB provider, share the same folder with the operating system (Windows file sharing or Samba) and add it as `smb://host/share`.
 
