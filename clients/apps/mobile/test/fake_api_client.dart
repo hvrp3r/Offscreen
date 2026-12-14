@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -10,9 +11,12 @@ OffscreenApiClient fakeApiClient({
   List<Map<String, dynamic>> albums = const [],
   List<Map<String, dynamic>> recent = const [],
   Map<String, dynamic>? movieDetail,
+  FakeCore? core,
 }) {
+  final fake = core ?? FakeCore();
   final client = http_testing.MockClient((request) async {
     final path = request.url.path;
+    if (path.contains('/renderers/')) return fake.answer(request);
     if (path.endsWith('/library/movies')) {
       return http.Response(jsonEncode(movies), 200);
     }
@@ -34,8 +38,79 @@ OffscreenApiClient fakeApiClient({
   return OffscreenApiClient(
     baseUrl: 'http://localhost:9090',
     httpClient: client,
+    eventConnector: (url, headers, certificate) async => fake.open(),
   );
 }
+
+/// The players of a core: what it tells the app and what the app asks of them.
+class FakeCore {
+  FakeCore({this.renderers = const []});
+
+  final List<Map<String, dynamic>> renderers;
+
+  /// The bodies of the commands received, with the id of the player.
+  final commands = <(String, Map<String, dynamic>)>[];
+
+  /// The answer to commands.
+  int commandStatus = 202;
+
+  FakeEventSocket? socket;
+
+  FakeEventSocket open() {
+    final opened = FakeEventSocket();
+    socket = opened;
+    opened.emit('renderers', {'renderers': renderers});
+    return opened;
+  }
+
+  http.Response answer(http.Request request) {
+    final id = request.url.pathSegments[request.url.pathSegments.length - 2];
+    commands.add((id, jsonDecode(request.body) as Map<String, dynamic>));
+    return http.Response('', commandStatus);
+  }
+}
+
+class FakeEventSocket implements EventSocket {
+  final _messages = StreamController<String>();
+
+  final sent = <String>[];
+  bool closed = false;
+
+  void emit(String type, Map<String, dynamic> payload) =>
+      _messages.add(jsonEncode({'type': type, 'payload': payload}));
+
+  /// As when the server goes away.
+  void drop() => unawaited(_messages.close());
+
+  @override
+  Stream<String> get messages => _messages.stream;
+
+  @override
+  void send(String message) => sent.add(message);
+
+  @override
+  Future<void> close() async => closed = true;
+}
+
+Map<String, dynamic> sampleRenderer({
+  String id = 'tv',
+  String name = 'Living room TV',
+  String status = 'playing',
+  String? title = 'Sintel',
+  int positionMs = 61000,
+  int durationMs = 888000,
+  double volume = 80,
+}) => {
+  'id': id,
+  'name': name,
+  'state': {
+    'status': status,
+    'title': ?title,
+    'positionMs': positionMs,
+    'durationMs': durationMs,
+    'volume': volume,
+  },
+};
 
 const sampleMovies = [
   {

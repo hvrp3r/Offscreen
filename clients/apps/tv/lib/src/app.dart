@@ -9,6 +9,8 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'player_screen.dart';
 import 'playback_scope.dart';
+import 'remote/active_playback.dart';
+import 'remote/remote_receiver.dart';
 import 'screens/connection/connection_setup_screen.dart';
 import 'screens/connection/core_gate.dart';
 import 'screens/home_screen.dart';
@@ -49,6 +51,8 @@ class OffscreenTvApp extends StatefulWidget {
 
 class _OffscreenTvAppState extends State<OffscreenTvApp> {
   late final AppLifecycleListener _lifecycle;
+  final _navigator = GlobalKey<NavigatorState>();
+  final _playback = ActivePlayback();
 
   @override
   void initState() {
@@ -65,6 +69,7 @@ class _OffscreenTvAppState extends State<OffscreenTvApp> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _playback.dispose();
     super.dispose();
   }
 
@@ -78,12 +83,22 @@ class _OffscreenTvAppState extends State<OffscreenTvApp> {
     final playerFactory = widget.playerFactory;
 
     return MaterialApp(
+      navigatorKey: _navigator,
       onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
       builder: (context, child) {
-        final app = PlaybackScope(playerFactory: playerFactory, child: child!);
+        final app = PlaybackScope(
+          playerFactory: playerFactory,
+          active: _playback,
+          child: RemoteReceiver(
+            apiClient: widget.apiClient,
+            playback: _playback,
+            navigator: _navigator,
+            child: child!,
+          ),
+        );
         if (controller == null) return app;
         return ConnectionScope(
           controller: controller,

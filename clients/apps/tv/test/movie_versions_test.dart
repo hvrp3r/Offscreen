@@ -10,6 +10,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_tv/main.dart';
 import 'package:offscreen_tv/src/player_screen.dart';
 
+import 'fake_events.dart';
 import 'fake_player.dart';
 
 const _media = 'https://archive.org/download/Sintel/sintel.mp4';
@@ -56,6 +57,7 @@ class _Core {
   late final client = OffscreenApiClient(
     baseUrl: 'http://localhost:9090',
     httpClient: http_testing.MockClient(_answer),
+    eventConnector: silentEvents,
   );
 
   Future<http.Response> _answer(http.Request request) async {

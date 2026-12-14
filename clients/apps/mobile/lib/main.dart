@@ -7,6 +7,7 @@ import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import 'src/remote/remote_controller.dart';
 import 'src/screens/core_gate.dart';
 import 'src/screens/home_screen.dart';
 import 'src/screens/library_screen.dart';
@@ -154,6 +155,25 @@ class _Shell extends StatefulWidget {
 
 class _ShellState extends State<_Shell> {
   int _index = 0;
+  late final _remote = RemoteController(widget.apiClient)..start();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // No connection is held while the app is in the background.
+    _lifecycle = AppLifecycleListener(
+      onHide: _remote.stop,
+      onShow: _remote.start,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _remote.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +186,7 @@ class _ShellState extends State<_Shell> {
         children: [
           HomeScreen(apiClient: widget.apiClient),
           LibraryScreen(apiClient: widget.apiClient),
-          const RemoteScreen(),
+          RemoteScreen(remote: _remote),
           const SettingsScreen(),
         ],
       ),

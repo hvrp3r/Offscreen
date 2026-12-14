@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'models.dart';
 import 'pairing.dart';
+import 'remote.dart';
 import 'server_certificate.dart';
 
 class OffscreenApiClient {
@@ -12,6 +13,7 @@ class OffscreenApiClient {
     this.certificate,
     String? token,
     http.Client? httpClient,
+    this.eventConnector = openEventSocket,
   }) : // A token only travels on a connection pinned to its server.
        token = certificate == null ? null : token {
     _http = _AuthorizedClient(
@@ -29,6 +31,8 @@ class OffscreenApiClient {
   final ServerCertificate? certificate;
 
   final String? token;
+
+  final EventConnector eventConnector;
 
   /// Called when the server no longer accepts this client.
   void Function()? onUnpaired;
@@ -271,6 +275,38 @@ class OffscreenApiClient {
       rethrow;
     } on Exception {
       throw const CoreUnavailableException();
+    }
+  }
+
+  /// Opens the connection that carries playback states and commands.
+  Future<EventSocket> connectEvents() {
+    final base = Uri.parse('$baseUrl/api/v1/events');
+    return eventConnector(
+      base.replace(scheme: base.scheme == 'https' ? 'wss' : 'ws'),
+      authorizationHeaders,
+      certificate,
+    );
+  }
+
+  Future<void> sendCommand(String rendererId, RendererCommand command) async {
+    final http.Response response;
+    try {
+      response = await _post(
+        Uri.parse(
+          '$baseUrl/api/v1/renderers/'
+          '${Uri.encodeComponent(rendererId)}/commands',
+        ),
+        command.toJson(),
+      ).timeout(const Duration(seconds: 10));
+    } on Exception {
+      throw const RemoteException(RemoteFailure.unreachable);
+    }
+    if (response.statusCode >= 300) {
+      throw RemoteException(
+        response.statusCode == 404
+            ? RemoteFailure.noRenderer
+            : RemoteFailure.unknown,
+      );
     }
   }
 

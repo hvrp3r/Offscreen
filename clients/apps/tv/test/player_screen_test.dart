@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_tv/main.dart';
 import 'package:offscreen_tv/src/player_screen.dart';
+import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'fake_player.dart';
 

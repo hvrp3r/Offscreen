@@ -4,12 +4,15 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart' as http_testing;
 import 'package:offscreen_api/offscreen_api.dart';
 
+import 'fake_events.dart';
+
 OffscreenApiClient fakeApiClient({
   List<Map<String, dynamic>> movies = const [],
   List<Map<String, dynamic>> series = const [],
   List<Map<String, dynamic>> albums = const [],
   List<Map<String, dynamic>> recent = const [],
   Map<String, dynamic>? movieDetail,
+  EventConnector eventConnector = silentEvents,
 }) {
   final client = http_testing.MockClient((request) async {
     final path = request.url.path;
@@ -34,6 +37,7 @@ OffscreenApiClient fakeApiClient({
   return OffscreenApiClient(
     baseUrl: 'http://localhost:9090',
     httpClient: client,
+    eventConnector: eventConnector,
   );
 }
 
