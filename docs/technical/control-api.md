@@ -85,6 +85,20 @@ Errors are problem details with an `error` code:
 
 A version has an `id`, the name of its `source`, `available`, and either `file` (`id` to [stream](playback.md#streaming), `name`, `size`) or `content` (`sourceId` and `itemId` to resolve, `licenseName`, `licenseUrl`, `credit`, `pageUrl`). `preferredVersionId` is null when no version can be played.
 
+## Series and music
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/library/series` | The series: `id`, `title`, `year`, `posterPath` |
+| `GET /api/v1/library/series/{id}` | The series with its `seasons` (`number`, `title`) and their `episodes` (`id`, `number`, `title`, `overview`, `runtimeMinutes`, `fileId`) |
+| `GET /api/v1/library/albums` | The albums: `id`, `title`, `year`, `coverPath` |
+| `GET /api/v1/library/albums/{id}` | The album with `artistId`, `artist` and its `tracks` |
+| `GET /api/v1/library/artists` | The artists: `id`, `name` |
+| `GET /api/v1/library/artists/{id}` | The artist with their `albums` and all their `tracks`, album by album |
+| `GET /api/v1/library/loose-tracks` | The tracks of no album |
+
+A track has an `id`, a `title`, `discNumber`, `trackNumber`, `durationMs`, `fileId`, and the names of its `artist` and `album`. `fileId` is what to [stream](playback.md#streaming). Only what has a file is listed, and an unknown `id` answers `404`. Seasons come in watching order, with the specials (season 0) last.
+
 ## Resources
 
 | Area | Examples |

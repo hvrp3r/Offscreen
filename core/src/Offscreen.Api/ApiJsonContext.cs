@@ -25,5 +25,10 @@ namespace Offscreen.Api;
 [JsonSerializable(typeof(MovieDetailResponse))]
 [JsonSerializable(typeof(IEnumerable<SeriesResponse>))]
 [JsonSerializable(typeof(IEnumerable<AlbumResponse>))]
+[JsonSerializable(typeof(Offscreen.Application.Catalog.SeriesDetail))]
+[JsonSerializable(typeof(Offscreen.Application.Catalog.AlbumDetail))]
+[JsonSerializable(typeof(IReadOnlyList<Offscreen.Application.Catalog.ArtistSummary>))]
+[JsonSerializable(typeof(Offscreen.Application.Catalog.ArtistDetail))]
+[JsonSerializable(typeof(IReadOnlyList<Offscreen.Application.Catalog.TrackItem>))]
 [JsonSerializable(typeof(IReadOnlyList<Offscreen.Application.Scanning.RecentItem>))]
 internal sealed partial class ApiJsonContext : JsonSerializerContext;
