@@ -170,7 +170,7 @@ public sealed partial class Scanner
                 _store.InsertEpisode(fileId, e.SeriesTitle, e.Season, e.Episode, e.EpisodeTitle);
                 break;
             case FilenameMatch.TrackMatch t:
-                _store.InsertTrack(fileId, t.Title, t.Artist, t.Album, t.TrackNumber);
+                _store.InsertTrack(fileId, t.Title, t.Artist, t.Album, t.TrackNumber, t.DiscNumber);
                 break;
         }
     }

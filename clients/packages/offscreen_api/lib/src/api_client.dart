@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'catalog_models.dart';
 import 'models.dart';
 import 'pairing.dart';
 import 'remote.dart';
@@ -102,6 +103,22 @@ class OffscreenApiClient {
   Future<List<AlbumSummary>> getAlbums() async {
     return _fetchList('$baseUrl/api/v1/library/albums', AlbumSummary.fromJson);
   }
+
+  Future<SeriesDetail> getSeriesDetail(int id) =>
+      _fetch('$baseUrl/api/v1/library/series/$id', SeriesDetail.fromJson);
+
+  Future<AlbumDetail> getAlbum(int id) =>
+      _fetch('$baseUrl/api/v1/library/albums/$id', AlbumDetail.fromJson);
+
+  Future<List<ArtistSummary>> getArtists() =>
+      _fetchList('$baseUrl/api/v1/library/artists', ArtistSummary.fromJson);
+
+  Future<ArtistDetail> getArtist(int id) =>
+      _fetch('$baseUrl/api/v1/library/artists/$id', ArtistDetail.fromJson);
+
+  /// The tracks of no album.
+  Future<List<Track>> getLooseTracks() =>
+      _fetchList('$baseUrl/api/v1/library/loose-tracks', Track.fromJson);
 
   Future<List<RecentItem>> getRecentlyAdded({int limit = 20}) async {
     return _fetchList(
@@ -432,6 +449,23 @@ class OffscreenApiClient {
       'duplicate' => SourceFailure.duplicate,
       _ => SourceFailure.unknown,
     };
+  }
+
+  Future<T> _fetch<T>(
+    String url,
+    T Function(Map<String, dynamic>) fromJson,
+  ) async {
+    try {
+      final response = await _http.get(Uri.parse(url));
+      if (response.statusCode != 200) throw const CoreUnavailableException();
+      return fromJson(
+        jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>,
+      );
+    } on CoreUnavailableException {
+      rethrow;
+    } on Object {
+      throw const CoreUnavailableException();
+    }
   }
 
   Future<List<T>> _fetchList<T>(

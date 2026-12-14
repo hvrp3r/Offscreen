@@ -2,6 +2,7 @@ using System.IO.Compression;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Logging;
 using Offscreen.Extensions.Packaging;
 using Offscreen.Extensions.Runtime;
 
@@ -46,6 +47,23 @@ internal static class TestExtensions
 
     public static ExtensionPackage Package(string fixture, string? manifest = null) => ExtensionPackage.Read(
         Zip(("manifest.json", Encoding.UTF8.GetBytes(manifest ?? Manifest())), ("plugin.wasm", Fixture(fixture))));
+}
+
+internal sealed class RecordingLogger : ILogger<ExtensionHost>
+{
+    public List<(LogLevel Level, string Text)> Entries { get; } = [];
+
+    public IDisposable? BeginScope<TState>(TState state)
+        where TState : notnull => null;
+
+    public bool IsEnabled(LogLevel logLevel) => true;
+
+    public void Log<TState>(
+        LogLevel logLevel,
+        EventId eventId,
+        TState state,
+        Exception? exception,
+        Func<TState, Exception?, string> formatter) => Entries.Add((logLevel, formatter(state, exception)));
 }
 
 // Answers from memory: no test reaches the network.

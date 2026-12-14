@@ -10,7 +10,7 @@ const defaultGradient = [Color(0xFF37474F), Color(0xFF455A64)];
 List<Color> gradientForKind(String kind) => switch (kind) {
   'movie' => movieGradient,
   'series' => seriesGradient,
-  'album' => albumGradient,
+  'album' || 'artist' => albumGradient,
   _ => defaultGradient,
 };
 
@@ -18,6 +18,7 @@ IconData iconForKind(String kind) => switch (kind) {
   'movie' => Icons.movie_rounded,
   'series' => Icons.live_tv_rounded,
   'album' => Icons.album_rounded,
+  'artist' => Icons.person_rounded,
   _ => Icons.perm_media_rounded,
 };
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:offscreen_api/offscreen_api.dart';
@@ -247,6 +249,57 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tv.state['status'], 'ended');
+  });
+
+  testWidgets('the music player is driven, and keeps its own queue', (
+    tester,
+  ) async {
+    final tv = _Tv();
+    await tv.start(tester);
+    unawaited(
+      MusicPlayerScreen.open(
+        tester.element(find.byType(Scaffold).first),
+        fakeApiClient(),
+        const [
+          Track(id: 1, title: 'First', fileId: 21),
+          Track(id: 2, title: 'Second', fileId: 22),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    const minute = Duration(minutes: 1);
+    tv.player.emit(const PlaybackState(playing: true, duration: minute));
+    await tester.pumpAndSettle();
+    expect(tv.state['title'], 'First');
+    expect(tv.state['status'], 'playing');
+
+    tv.player.calls.clear();
+    await tv.receive(tester, const PauseCommand());
+    await tv.receive(tester, const SeekByCommand(Duration(seconds: 10)));
+    await tv.receive(tester, const VolumeCommand(40));
+    expect(tv.player.calls, ['pause', 'seek 10', 'volume 40.0']);
+
+    final statuses = tv.socket.payloads('renderer.state').length;
+    tv.player.emit(const PlaybackState(completed: true, duration: minute));
+    await tester.pumpAndSettle();
+    tv.player.emit(const PlaybackState(playing: true, duration: minute));
+    await tester.pumpAndSettle();
+    expect(
+      tv.socket
+          .payloads('renderer.state')
+          .skip(statuses)
+          .map((s) => s['status']),
+      isNot(contains('ended')),
+    );
+    expect(tv.state['title'], 'Second');
+
+    tv.player.emit(const PlaybackState(completed: true, duration: minute));
+    await tester.pumpAndSettle();
+    expect(tv.state['status'], 'ended');
+
+    await tv.receive(tester, const StopCommand());
+    expect(find.byType(MusicPlayerScreen), findsNothing);
+    expect(tv.state['status'], 'idle');
   });
 
   testWidgets('starts what a remote asks for, in place of what played', (

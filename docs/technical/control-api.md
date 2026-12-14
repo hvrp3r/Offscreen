@@ -79,6 +79,20 @@ Errors are problem details with an `error` code:
 
 A version has an `id`, the name of its `source`, `available`, and either `file` (`id` to [stream](playback.md#streaming), `name`, `size`) or `content` (`sourceId` and `itemId` to resolve, `licenseName`, `licenseUrl`, `credit`, `pageUrl`). `preferredVersionId` is null when no version can be played.
 
+## Series and music
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/library/series` | The series: `id`, `title`, `year`, `posterPath` |
+| `GET /api/v1/library/series/{id}` | The series with its `seasons` (`number`, `title`) and their `episodes` (`id`, `number`, `title`, `overview`, `runtimeMinutes`, `fileId`) |
+| `GET /api/v1/library/albums` | The albums: `id`, `title`, `year`, `coverPath` |
+| `GET /api/v1/library/albums/{id}` | The album with `artistId`, `artist` and its `tracks` |
+| `GET /api/v1/library/artists` | The artists: `id`, `name` |
+| `GET /api/v1/library/artists/{id}` | The artist with their `albums` and all their `tracks`, album by album |
+| `GET /api/v1/library/loose-tracks` | The tracks of no album |
+
+A track has an `id`, a `title`, `discNumber`, `trackNumber`, `durationMs`, `fileId`, and the names of its `artist` and `album`. `fileId` is what to [stream](playback.md#streaming). Only what has a file is listed, and an unknown `id` answers `404`. Seasons come in watching order, with the specials (season 0) last.
+
 ## Players and remotes
 
 A player, such as the TV client, keeps a WebSocket open on `/api/v1/events` and registers as a renderer. A remote, such as the mobile app, sends commands with `POST` requests and follows the players on the same WebSocket. The core relays between them: a phone never talks to the TV directly, so both only need to reach the core.
@@ -192,7 +206,7 @@ The core sets the `title` of what it passes on: the title of the film, or the na
 
 ### Queue
 
-The core keeps one queue per player, of 100 items at most, for as long as the player stays connected.
+The core keeps one queue per player, of 100 items at most, for as long as the player stays connected. Its next item starts when the player reports `ended`, in place of the next episode the TV client would offer.
 
 | Endpoint | Effect |
 |---|---|
@@ -231,7 +245,7 @@ The name must have the extension of an audio format, and the file is 200 MiB at 
 
 ## Resources
 
-The areas the API is meant to cover. Profiles, shuffle, repeat, `previous`, `home`, `menu` and subtitle style are not implemented yet, nor is renaming a device.
+The areas the API is meant to cover. Profiles, shuffle, repeat, `previous`, `home`, `menu` and subtitle style are not part of the API yet, nor is renaming a device.
 
 | Area | Examples |
 |---|---|

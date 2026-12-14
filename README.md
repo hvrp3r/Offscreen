@@ -47,14 +47,37 @@ To share a core with other machines, see [deployment modes](docs/technical/deplo
 
 The full layout planned for the project is described in [docs/technical/repository-layout.md](docs/technical/repository-layout.md).
 
-## Prerequisites
+## Getting started
 
-| Tool | Used for |
-|---|---|
-| [Git](https://git-scm.com/) | Source control |
-| [.NET SDK 10](https://dotnet.microsoft.com/download/dotnet/10.0) | Building and running the core |
-| [Flutter](https://docs.flutter.dev/get-started/install) 3.47.7 | Building and running the clients |
-| [Docker](https://www.docker.com/) | Building and previewing the documentation |
+One command installs what is missing, downloads the sample library (about 820 MB) and launches the media center. On first launch, choose **This computer**.
+
+Linux (Ubuntu 24.04 or Debian 13; the only prerequisite is Git):
+
+```bash
+git clone https://github.com/hvrp3r/Offscreen.git
+cd Offscreen
+scripts/dev.sh start
+```
+
+Windows 10 or 11, in PowerShell (prerequisites: [Git](https://git-scm.com/) and [Developer Mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development)):
+
+```powershell
+git clone https://github.com/hvrp3r/Offscreen.git
+cd Offscreen
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1 start
+```
+
+One command runs every test:
+
+```bash
+scripts/dev.sh test
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dev.ps1 test
+```
+
+The [getting started guide](docs/getting-started.md) covers running a single test, the mobile app on an emulator and where things are.
 
 ## Running the core
 
@@ -63,12 +86,6 @@ dotnet run --project core/src/Offscreen.Host
 ```
 
 The core listens on port 8420, on this machine only unless started with `-- --Server:Listen=Network`. Check that it runs with http://localhost:8420/api/v1/health. A shared core also serves HTTPS on port 8421, to paired devices only: see [pairing](docs/technical/deployment.md#pairing-a-device). Settings can be overridden with environment variables or a `.env` file, as described in [.env.example](.env.example).
-
-## Tests
-
-```bash
-dotnet test core
-```
 
 ## Running the clients
 
@@ -89,7 +106,7 @@ Runs the tests of every app and package. `scripts/clients.sh analyze` and `scrip
 
 The documentation is published at https://hvrp3r.github.io/Offscreen/, in English and French.
 
-Build every language and serve the documentation on http://localhost:3000:
+Build every language and serve the documentation on http://localhost:3000, with [Docker](https://www.docker.com/):
 
 ```bash
 scripts/docs.sh serve
@@ -97,6 +114,7 @@ scripts/docs.sh serve
 
 - [Architecture](docs/src/architecture.md)
 - [Architecture decisions](docs/src/adr/README.md)
+- [Writing extensions](docs/src/extensions/README.md)
 - [Technical reference](docs/technical/)
 
 ## Contributing

@@ -25,7 +25,7 @@ class MediaCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSquare = kind == 'album';
+    final isSquare = kind == 'album' || kind == 'artist';
     final height = isSquare ? width : width * 1.5;
     final colors = gradientForKind(kind);
     final icon = iconForKind(kind);

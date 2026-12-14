@@ -1,6 +1,7 @@
 library;
 
 export 'src/api_client.dart';
+export 'src/catalog_models.dart';
 export 'src/models.dart';
 export 'src/pairing.dart';
 export 'src/remote.dart';

@@ -8,8 +8,10 @@ import 'package:offscreen_api/offscreen_api.dart';
 import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
+import 'series_screen.dart';
+import 'track_list_screens.dart';
 
-enum LibraryCategory { movies, series, music }
+enum LibraryCategory { movies, series, music, artists }
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({required this.apiClient, this.refresh = 0, super.key});
@@ -27,7 +29,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   LibraryCategory _category = LibraryCategory.movies;
   late Future<List<MovieSummary>> _moviesFuture;
   late Future<List<SeriesSummary>> _seriesFuture;
-  late Future<List<AlbumSummary>> _albumsFuture;
+  late Future<(List<AlbumSummary>, List<Track>)> _musicFuture;
+  late Future<List<ArtistSummary>> _artistsFuture;
 
   @override
   void initState() {
@@ -46,13 +49,18 @@ class _LibraryScreenState extends State<LibraryScreen> {
     // their errors as unhandled.
     _moviesFuture = widget.apiClient.getMovies()..ignore();
     _seriesFuture = widget.apiClient.getSeries()..ignore();
-    _albumsFuture = widget.apiClient.getAlbums()..ignore();
+    _musicFuture = (
+      widget.apiClient.getAlbums(),
+      widget.apiClient.getLooseTracks(),
+    ).wait..ignore();
+    _artistsFuture = widget.apiClient.getArtists()..ignore();
   }
 
   String _kindForCategory() => switch (_category) {
     LibraryCategory.movies => 'movie',
     LibraryCategory.series => 'series',
     LibraryCategory.music => 'album',
+    LibraryCategory.artists => 'artist',
   };
 
   @override
@@ -89,11 +97,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
         key: const ValueKey('series'),
         future: _seriesFuture,
         kind: _kindForCategory(),
+        apiClient: widget.apiClient,
       ),
       LibraryCategory.music => _AlbumGrid(
         key: const ValueKey('music'),
-        future: _albumsFuture,
+        future: _musicFuture,
         kind: _kindForCategory(),
+        apiClient: widget.apiClient,
+      ),
+      LibraryCategory.artists => _ArtistGrid(
+        key: const ValueKey('artists'),
+        future: _artistsFuture,
+        kind: _kindForCategory(),
+        apiClient: widget.apiClient,
       ),
     };
   }
@@ -129,6 +145,12 @@ class _CategoryBar extends StatelessWidget {
             label: l10n.categoryMusic,
             selected: selected == LibraryCategory.music,
             onSelect: () => onChanged(LibraryCategory.music),
+          ),
+          const SizedBox(width: 10),
+          _CategoryPill(
+            label: l10n.categoryArtists,
+            selected: selected == LibraryCategory.artists,
+            onSelect: () => onChanged(LibraryCategory.artists),
           ),
         ],
       ),
@@ -253,10 +275,16 @@ class _MovieGrid extends StatelessWidget {
 }
 
 class _SeriesGrid extends StatelessWidget {
-  const _SeriesGrid({required this.future, required this.kind, super.key});
+  const _SeriesGrid({
+    required this.future,
+    required this.kind,
+    required this.apiClient,
+    super.key,
+  });
 
   final Future<List<SeriesSummary>> future;
   final String kind;
+  final OffscreenApiClient apiClient;
 
   @override
   Widget build(BuildContext context) {
@@ -279,6 +307,8 @@ class _SeriesGrid extends StatelessWidget {
             title: items[index].title,
             subtitle: items[index].year?.toString(),
             kind: kind,
+            onSelect: () =>
+                SeriesScreen.open(context, apiClient, items[index].id),
           ),
         );
       },
@@ -287,16 +317,73 @@ class _SeriesGrid extends StatelessWidget {
 }
 
 class _AlbumGrid extends StatelessWidget {
-  const _AlbumGrid({required this.future, required this.kind, super.key});
+  const _AlbumGrid({
+    required this.future,
+    required this.kind,
+    required this.apiClient,
+    super.key,
+  });
 
-  final Future<List<AlbumSummary>> future;
+  /// The albums, and the tracks that are in none.
+  final Future<(List<AlbumSummary>, List<Track>)> future;
   final String kind;
+  final OffscreenApiClient apiClient;
 
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
 
-    return FutureBuilder<List<AlbumSummary>>(
+    return FutureBuilder<(List<AlbumSummary>, List<Track>)>(
+      future: future,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            !snapshot.hasData) {
+          return const Center(child: CircularProgressIndicator(strokeWidth: 2));
+        }
+        if (snapshot.hasError) return const ConnectionError();
+        final (items, loose) = snapshot.data!;
+        if (items.isEmpty && loose.isEmpty) {
+          return _EmptyCategory(label: l10n.categoryMusic);
+        }
+        return _MediaGridView(
+          itemCount: items.length + (loose.isEmpty ? 0 : 1),
+          kind: kind,
+          builder: (index) => index < items.length
+              ? MediaCard(
+                  title: items[index].title,
+                  subtitle: items[index].year?.toString(),
+                  kind: kind,
+                  onSelect: () =>
+                      AlbumScreen.open(context, apiClient, items[index].id),
+                )
+              : MediaCard(
+                  title: l10n.looseTracks,
+                  kind: kind,
+                  onSelect: () => LooseTracksScreen.open(context, apiClient),
+                ),
+        );
+      },
+    );
+  }
+}
+
+class _ArtistGrid extends StatelessWidget {
+  const _ArtistGrid({
+    required this.future,
+    required this.kind,
+    required this.apiClient,
+    super.key,
+  });
+
+  final Future<List<ArtistSummary>> future;
+  final String kind;
+  final OffscreenApiClient apiClient;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = OffscreenLocalizations.of(context);
+
+    return FutureBuilder<List<ArtistSummary>>(
       future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting &&
@@ -305,14 +392,15 @@ class _AlbumGrid extends StatelessWidget {
         }
         if (snapshot.hasError) return const ConnectionError();
         final items = snapshot.data ?? [];
-        if (items.isEmpty) return _EmptyCategory(label: l10n.categoryMusic);
+        if (items.isEmpty) return _EmptyCategory(label: l10n.categoryArtists);
         return _MediaGridView(
           itemCount: items.length,
           kind: kind,
           builder: (index) => MediaCard(
-            title: items[index].title,
-            subtitle: items[index].year?.toString(),
+            title: items[index].name,
             kind: kind,
+            onSelect: () =>
+                ArtistScreen.open(context, apiClient, items[index].id),
           ),
         );
       },
@@ -334,7 +422,9 @@ class _MediaGridView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cardWidth = 150.0;
-    final cardHeight = kind == 'album' ? cardWidth : cardWidth * 1.5;
+    final cardHeight = kind == 'album' || kind == 'artist'
+        ? cardWidth
+        : cardWidth * 1.5;
 
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(40, 0, 40, 40),

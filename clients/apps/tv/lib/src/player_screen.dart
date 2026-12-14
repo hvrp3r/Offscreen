@@ -148,36 +148,8 @@ class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
   void _close() => unawaited(Navigator.of(context).maybePop());
 
   @override
-  RendererState get remoteState {
-    final state = _player.state;
-    return RendererState(
-      status: switch (state) {
-        // Played to the end despite an error on the way: the queue goes on.
-        PlaybackState(completed: true, duration: > Duration.zero) =>
-          PlaybackStatus.ended,
-        PlaybackState(error: _?) => PlaybackStatus.error,
-        PlaybackState(completed: true) => PlaybackStatus.ended,
-        PlaybackState(buffering: true) => PlaybackStatus.buffering,
-        PlaybackState(playing: true) => PlaybackStatus.playing,
-        // Nothing is known of the media until it has opened.
-        PlaybackState(duration: Duration.zero) => PlaybackStatus.buffering,
-        _ => PlaybackStatus.paused,
-      },
-      title: widget.title,
-      position: state.position,
-      duration: state.duration,
-      volume: state.volume,
-      audioTracks: _tracks(state.audioTracks),
-      subtitleTracks: _tracks(state.subtitleTracks),
-      audioTrack: state.audioTrack,
-      subtitleTrack: state.subtitleTrack,
-    );
-  }
-
-  static List<MediaTrack> _tracks(List<PlayerTrack> tracks) => [
-    for (final track in tracks)
-      MediaTrack(track.id, title: track.title, language: track.language),
-  ];
+  RendererState get remoteState =>
+      rendererStateOf(_player.state, title: widget.title);
 
   @override
   void handle(RendererCommand command) {
@@ -189,12 +161,7 @@ class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
       case PlayPauseCommand():
         _togglePlayback();
       case StopCommand():
-        final route = ModalRoute.of(context);
-        if (route == null) return;
-        Navigator.of(context)
-          ..popUntil((other) => other == route)
-          ..pop();
-        return;
+        closePlayer(context);
       case SeekCommand(:final position):
         _seekTo(position);
       case SeekByCommand(:final offset):

@@ -2,6 +2,10 @@
 
 Thanks for helping. This guide explains how work is organized and how a change reaches `main`.
 
+## Getting started
+
+One command launches the media center and one runs every test: see the [README](README.md#getting-started), then the [getting started guide](docs/getting-started.md) for a single test, the emulator and where things are.
+
 ## Finding work
 
 - Every task is a GitHub issue, tracked in the project board with a priority (`P0`, `P1`, `P2`), a milestone and a sprint.

@@ -84,17 +84,36 @@ public sealed class SandboxTests
     }
 
     [Fact]
-    public async Task Call_RefusesTheHttpFunctionOfExtism()
+    public async Task Call_AnswersTheHttpFunctionOfExtismWithARefusal()
     {
         var transport = new FakeTransport(_ => FakeTransport.Ok("{}"));
-        using var host = new ExtensionHost(transport: transport);
+        var logger = new RecordingLogger();
+        using var host = new ExtensionHost(transport: transport, logger: logger);
         using var extension = host.Load(
             TestExtensions.Package(
                 "extism_http", TestExtensions.Manifest(permissions: ["network"], hosts: ["example.org"])),
             ["network"]);
 
-        await Assert.ThrowsAsync<ExtensionException>(() => extension.CallAsync("run", "", Cancellation));
+        var body = await extension.CallAsync("run", "", Cancellation);
 
+        Assert.Contains("http_get", body);
+        Assert.False(extension.IsStopped);
         Assert.Empty(transport.Requests);
+        Assert.Contains("is refused", Assert.Single(logger.Entries).Text);
+    }
+
+    [Fact]
+    public async Task Call_FailsWhenAnExtensionSetsAVariable()
+    {
+        using var host = new ExtensionHost();
+        using var extension = host.Load(TestExtensions.Package("extism_var"), []);
+
+        var exception = await Assert.ThrowsAsync<ExtensionException>(
+            () => extension.CallAsync("run", "", Cancellation));
+
+        Assert.Equal(ExtensionError.Failed, exception.Error);
+        Assert.Contains("Var.set is refused", exception.Message);
+        Assert.False(extension.IsStopped);
+        Assert.Equal("", await extension.CallAsync("ping", "", Cancellation));
     }
 }

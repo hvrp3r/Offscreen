@@ -19,7 +19,8 @@ public interface ILibraryStore
 
     void InsertMovie(long fileId, string title, int? year);
     void InsertEpisode(long fileId, string seriesTitle, int season, int episode, string? episodeTitle);
-    void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber);
+    void InsertTrack(
+        long fileId, string title, string? artist, string? album, int? trackNumber, int discNumber = 1);
 
     IReadOnlyList<Movie> GetMovies();
     MovieDetail? GetMovieDetail(long id);

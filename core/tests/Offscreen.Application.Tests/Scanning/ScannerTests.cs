@@ -353,7 +353,8 @@ public sealed class ScannerTests
         public void InsertEpisode(long fileId, string seriesTitle, int season, int episode, string? episodeTitle) =>
             Episodes.Add((fileId, seriesTitle, season, episode, episodeTitle));
 
-        public void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber) =>
+        public void InsertTrack(
+            long fileId, string title, string? artist, string? album, int? trackNumber, int discNumber = 1) =>
             Tracks.Add((fileId, title, artist, album, trackNumber));
 
         public IReadOnlyList<Movie> GetMovies() => [];

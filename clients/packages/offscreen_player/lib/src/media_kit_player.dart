@@ -117,7 +117,8 @@ class MediaKitPlayer implements OffscreenPlayer {
     Duration start = Duration.zero,
     MediaAccess? access,
   }) async {
-    _update(const PlaybackState());
+    // The volume belongs to the player, not to the media.
+    _update(PlaybackState(volume: _state.volume));
     // Mbed TLS checks no name for an IP address: any trusted certificate passes.
     if (access == null &&
         media.isScheme('https') &&

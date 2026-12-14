@@ -37,9 +37,11 @@ public sealed partial class ExtensionHost : IDisposable
         var permissions = manifest.Permissions.Intersect(granted, StringComparer.Ordinal)
             .ToHashSet(StringComparer.Ordinal);
         var gateway = new HttpGateway(_client, new HostRules(manifest.Hosts), _limits);
-        var functions = HostFunctions.Link(permissions, gateway);
+        var imports = new SandboxImports(manifest.Id, _limits, _logger);
+        HostFunction[] functions = [.. imports.Link(), .. HostFunctions.Link(permissions, gateway)];
 
-        // Extism's own HTTP function is always linked, and refuses every host while none is listed.
+        // Were a replaced function of Extism linked again, it would still refuse: no host is listed,
+        // and variables have no room.
         var sandbox = new Manifest(new ByteArrayWasmSource(package.Module, "main"))
         {
             Timeout = _limits.CallTimeout,
@@ -54,7 +56,7 @@ public sealed partial class ExtensionHost : IDisposable
         try
         {
             var plugin = new Plugin(sandbox, functions, withWasi: true);
-            return new ExtensionInstance(manifest, plugin, functions, gateway, _limits, _logger);
+            return new ExtensionInstance(manifest, plugin, functions, gateway, imports, _limits, _logger);
         }
         catch (ExtismException exception)
         {

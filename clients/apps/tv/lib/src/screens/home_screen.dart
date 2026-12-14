@@ -7,6 +7,8 @@ import 'package:offscreen_api/offscreen_api.dart';
 import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
+import 'series_screen.dart';
+import 'track_list_screens.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({required this.apiClient, super.key});
@@ -219,9 +221,24 @@ class _SectionRow extends StatelessWidget {
                 subtitle: item.year?.toString(),
                 kind: item.kind,
                 autofocus: index == 0,
-                onSelect: item.kind == 'movie'
-                    ? () => MovieDetailScreen.open(context, apiClient, item.id)
-                    : null,
+                onSelect: switch (item.kind) {
+                  'movie' => () => MovieDetailScreen.open(
+                    context,
+                    apiClient,
+                    item.id,
+                  ),
+                  'series' => () => SeriesScreen.open(
+                    context,
+                    apiClient,
+                    item.id,
+                  ),
+                  'album' => () => AlbumScreen.open(
+                    context,
+                    apiClient,
+                    item.id,
+                  ),
+                  _ => null,
+                },
               );
             },
           ),
