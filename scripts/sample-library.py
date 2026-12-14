@@ -210,7 +210,8 @@ def scan(dest, work_dir):
 def read_library(database, dest):
     queries = {
         ("movie", "title", "year"):
-            "SELECT f.path, m.title, m.year FROM movies m JOIN media_files f ON f.id = m.file_id",
+            "SELECT f.path, m.title, m.year FROM movies m "
+            "JOIN movie_versions v ON v.movie_id = m.id JOIN media_files f ON f.id = v.file_id",
         ("episode", "series", "season", "episode", "title"):
             "SELECT f.path, s.title, n.season_number, e.episode_number, e.title FROM episodes e "
             "JOIN media_files f ON f.id = e.file_id JOIN seasons n ON n.id = e.season_id "
