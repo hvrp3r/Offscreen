@@ -1,4 +1,5 @@
 using Offscreen.Api;
+using Offscreen.Application.Pairing;
 using Offscreen.Application.Scanning;
 using Offscreen.Application.Secrets;
 using Offscreen.Application.Sources;
@@ -6,6 +7,7 @@ using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
 using Offscreen.Infrastructure.Persistence;
 using Offscreen.Infrastructure.Secrets;
+using Offscreen.Infrastructure.Security;
 using Offscreen.Infrastructure.Sources;
 
 // Left to the runtime, a crash opens a Windows error dialog, even for the core a client runs hidden.
@@ -38,22 +40,14 @@ else
 }
 
 var server = builder.Configuration.GetSection(ServerOptions.Section).Get<ServerOptions>() ?? new ServerOptions();
-if (server.Port is < 1 or > 65535)
+foreach (var (name, port) in new[] { (nameof(server.Port), server.Port), (nameof(server.SecurePort), server.SecurePort) })
 {
-    throw new InvalidOperationException($"Server:Port must be between 1 and 65535, got {server.Port}.");
+    if (port is < 1 or > 65535)
+    {
+        throw new InvalidOperationException($"Server:{name} must be between 1 and 65535, got {port}.");
+    }
 }
 
-builder.WebHost.ConfigureKestrel(kestrel =>
-{
-    if (server.Listen == ListenMode.Network)
-    {
-        kestrel.ListenAnyIP(server.Port);
-    }
-    else
-    {
-        kestrel.ListenLocalhost(server.Port);
-    }
-});
 var dataDir = builder.Configuration["DataDir"]
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "offscreen");
 Directory.CreateDirectory(dataDir);
@@ -64,9 +58,34 @@ using (var migration = db.OpenConnection())
     Migrator.Apply(migration);
 }
 
+var secrets = new EncryptedSecretStore(dataDir);
+var certificate = server.Listen == ListenMode.Network ? ServerCertificate.LoadOrCreate(secrets) : null;
+
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    // No request of the API or of the web page comes close.
+    kestrel.Limits.MaxRequestBodySize = 64 * 1024;
+
+    // Plain HTTP never leaves this machine.
+    kestrel.ListenLocalhost(server.Port);
+    if (certificate is not null)
+    {
+        kestrel.ListenAnyIP(server.SecurePort, listener => listener.UseHttps(certificate));
+    }
+});
+
+builder.Services.AddSingleton(new ServerInfo(
+    ServerIdentity.LoadOrCreate(db),
+    string.IsNullOrWhiteSpace(server.Name) ? Environment.MachineName : server.Name.Trim(),
+    server.SecurePort,
+    certificate is null ? null : ServerCertificate.Fingerprint(certificate),
+    server.WebAdmin,
+    NetworkAddresses.Local));
+builder.Services.AddSingleton<IDeviceStore>(new DeviceStore(db));
+builder.Services.AddSingleton<IAdminPasswordStore>(new AdminPasswordFile(dataDir));
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton<ILibraryStore>(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
-builder.Services.AddSingleton<ISecretStore>(new EncryptedSecretStore(dataDir));
+builder.Services.AddSingleton<ISecretStore>(secrets);
 builder.Services.AddSingleton<ISourceProvider, LocalSourceProvider>();
 builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();
 builder.Services.AddSingleton<IShareBrowser, SmbSourceProvider>();
@@ -82,7 +101,15 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStatusCodePages();
+app.UseOffscreenAccess();
 app.MapOffscreenApi();
+
+// Started now, so that the time to set the administrator password counts from the start.
+app.Services.GetRequiredService<AdminAccess>();
+if (certificate is not null)
+{
+    app.Lifetime.ApplicationStopped.Register(certificate.Dispose);
+}
 
 if (server.StopOnInputClose)
 {

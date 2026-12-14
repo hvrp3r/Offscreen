@@ -4,7 +4,17 @@ public sealed class ServerOptions
 {
     public const string Section = "Server";
 
+    /// <summary>The plain HTTP port, which only this machine can reach.</summary>
     public int Port { get; set; } = 8420;
+
+    /// <summary>The HTTPS port, open on the network when <see cref="Listen"/> says so.</summary>
+    public int SecurePort { get; set; } = 8421;
+
+    /// <summary>What devices show for this server, the machine name by default.</summary>
+    public string? Name { get; set; }
+
+    /// <summary>The web page that pairs devices, for a server without a screen.</summary>
+    public bool WebAdmin { get; set; } = true;
 
     public ListenMode Listen { get; set; } = ListenMode.Loopback;
 
