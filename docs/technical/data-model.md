@@ -41,7 +41,7 @@ Theme                    LocalePack                           SourceCredential (
 | Profile | id, name, avatar, kind (`standard`, `kids`), PIN hash, maximum age rating, admin flag |
 | ProfilePreferences | language, theme id, subtitle style, preferred audio and subtitle languages, reduced motion, text scale, built-in speech |
 | PlaybackProgress | profile id, media item id, position, duration, watched flag, play count, last played date |
-| Device | id, name, platform, token hash, certificate fingerprint, paired date, last seen date, revoked flag |
+| Device | id, name, platform, token hash, paired date, last seen date. Revoking deletes it |
 | Extension | id, version, types, enabled flag, install date, crash count, state (`running`, `stopped`, `crashed`, `disabled`) |
 | PermissionGrant | extension id, permission, scope (for example allowed hosts), granted date |
 

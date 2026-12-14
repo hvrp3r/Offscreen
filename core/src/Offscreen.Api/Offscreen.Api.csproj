@@ -12,4 +12,8 @@
     <ProjectReference Include="..\Offscreen.Application\Offscreen.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Net.Codecrete.QrCodeGenerator" />
+  </ItemGroup>
+
 </Project>

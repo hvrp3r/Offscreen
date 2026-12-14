@@ -247,5 +247,138 @@
   "sourceErrorUnknown": "Something went wrong.",
   "@sourceErrorUnknown": {
     "description": "Fallback error message."
-  }
+  },
+  "connectionTitle": "Where is your library?",
+  "@connectionTitle": {
+    "description": "Title of the screen where the user chooses a server."
+  },
+  "connectionThisComputer": "This computer",
+  "@connectionThisComputer": {
+    "description": "Choice of running the server on this computer."
+  },
+  "connectionThisComputerHint": "The library stays on this computer.",
+  "@connectionThisComputerHint": {
+    "description": "Explains the This computer choice."
+  },
+  "connectionNetwork": "A server on the network",
+  "@connectionNetwork": {
+    "description": "Choice of using a server of the local network."
+  },
+  "connectionNetworkHint": "Use the library shared by another machine.",
+  "@connectionNetworkHint": {
+    "description": "Explains the network choice."
+  },
+  "serverAddress": "Server address",
+  "@serverAddress": {
+    "description": "Label of the server address field."
+  },
+  "serverAddressExample": "For example 192.168.1.10",
+  "@serverAddressExample": {
+    "description": "Help under the server address field."
+  },
+  "serverConnect": "Connect",
+  "@serverConnect": {
+    "description": "Button that checks and saves the server address."
+  },
+  "serverNoAnswer": "No Offscreen server answers at this address.",
+  "@serverNoAnswer": {
+    "description": "Shown when the typed address does not answer."
+  },
+  "serverUnreachable": "The server {address} cannot be reached.",
+  "@serverUnreachable": {
+    "description": "Shown when the saved server does not answer.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "http://192.168.1.10:8420"
+      }
+    }
+  },
+  "serverLost": "The server cannot be reached.",
+  "@serverLost": {
+    "description": "Shown when the library cannot be fetched."
+  },
+  "coreStarting": "Starting Offscreen…",
+  "@coreStarting": {
+    "description": "Shown while the server of this computer starts."
+  },
+  "coreFailed": "The server on this computer is not responding.",
+  "@coreFailed": {
+    "description": "Shown when the server of this computer cannot be started."
+  },
+  "serverChange": "Change server",
+  "@serverChange": {
+    "description": "Button that opens the choice of server."
+  },
+  "settingsServer": "Server",
+  "@settingsServer": {
+    "description": "Heading of the server section of the settings."
+  },
+  "devicesTitle": "Devices",
+  "devicesEnable": "Allow other devices",
+  "devicesDisable": "Stop allowing other devices",
+  "devicesAllowHint": "Phones and computers on your network can connect once paired, while this app is open.",
+  "devicesNotShared": "This server does not accept other devices.",
+  "devicesPair": "Pair a device",
+  "devicesScan": "Scan the QR code with the phone, or type this address and code in the app.",
+  "devicesAddress": "Address: {address}",
+  "@devicesAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesJustPaired": "{name} is paired.",
+  "@devicesJustPaired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesPaired": "Paired devices",
+  "devicesNone": "No device is paired.",
+  "devicesRevoke": "Revoke",
+  "devicesRevokeAgain": "Press again to revoke",
+  "devicesError": "The devices could not be loaded.",
+  "securityCode": "Security code: {code}",
+  "@securityCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingTitle": "Pair with {server}",
+  "@pairingTitle": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCompare": "Check that the server shows the same security code, then type its pairing code.",
+  "pairingWhere": "The server shows both on its TV under Settings, Devices, or on its web page.",
+  "pairingCode": "Pairing code",
+  "pairingDeviceName": "Name of this device",
+  "pairingSubmit": "Pair",
+  "pairingWrongCode": "Wrong code.",
+  "pairingNoCode": "No code is valid anymore. Ask the server for a new one.",
+  "pairingUnreachable": "The server cannot be reached.",
+  "pairingFailed": "Pairing failed.",
+  "pairingIdentityChanged": "The identity of this server changed. Pair again only if you expect it, for example after reinstalling the server.",
+  "pairingConfirmLink": "Pair this device with {server}?",
+  "@pairingConfirmLink": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceDefaultName": "My device",
+  "serversFound": "Servers on this network",
+  "serversSearching": "Searching the network…",
+  "serversNone": "No server found. Type its address below.",
+  "serversSearchAgain": "Search again"
 }

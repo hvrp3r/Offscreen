@@ -80,20 +80,16 @@ public sealed class StreamEndpointTests : IClassFixture<WebApplicationFactory<Pr
     }
 
     [Fact]
-    public async Task Stream_FromAnotherMachine_IsForbidden()
+    public async Task Stream_FromAnotherMachine_NeedsAPairedDevice()
     {
         using var client = await ClientWithScannedMovie();
 
-        var context = await _factory.Server.SendAsync(
-            c =>
-            {
-                c.Request.Method = HttpMethod.Get.Method;
-                c.Request.Path = "/api/v1/stream/1";
-                c.Connection.RemoteIpAddress = IPAddress.Parse("192.168.1.20");
-            },
-            TestContext.Current.CancellationToken);
+        var unpaired = await _factory.SendFromAnotherMachine("GET", "/api/v1/stream/1");
+        var paired = await _factory.SendFromAnotherMachine("GET", "/api/v1/stream/1", token: _factory.PairedToken());
 
-        Assert.Equal(403, context.Response.StatusCode);
+        Assert.Equal(401, unpaired.Response.StatusCode);
+        Assert.Equal(200, paired.Response.StatusCode);
+        Assert.Equal("video/x-matroska", paired.Response.ContentType);
     }
 
     private static Uri Uri(long fileId) => new($"/api/v1/stream/{fileId}", UriKind.Relative);

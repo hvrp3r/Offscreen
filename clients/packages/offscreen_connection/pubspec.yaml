@@ -1,0 +1,24 @@
+name: offscreen_connection
+description: Choice of the Offscreen core, and supervision of the one bundled with the TV client.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  offscreen_api: any
+  shared_preferences: ^2.5.3
+  # Later versions of these two add native code to the desktop builds, which
+  # would make the Linux package depend on a Java runtime.
+  shared_preferences_android: ">=2.4.0 <2.5.0"
+  shared_preferences_foundation: ">=2.5.0 <2.6.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  http: any
+  shared_preferences_platform_interface: ^2.4.1

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
+import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
 import '../player_screen.dart';
@@ -63,6 +64,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     );
   }
 
+  MediaAccess? _access() {
+    final certificate = widget.apiClient.certificate;
+    return certificate == null
+        ? null
+        : MediaAccess(
+            headers: widget.apiClient.authorizationHeaders,
+            certificate: certificate.pem,
+            certificateName: ServerCertificate.name,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
@@ -92,12 +104,16 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             );
           }
           final fileId = movie.fileId;
+          final media = fileId == null
+              ? null
+              : widget.apiClient.streamUrl(fileId);
           return _keyScope(
             key: const ValueKey('detail'),
-            takesFocus: fileId == null,
+            takesFocus: media == null,
             child: _MovieDetailBody(
               movie: movie,
-              media: fileId == null ? null : widget.apiClient.streamUrl(fileId),
+              media: media,
+              access: _access(),
             ),
           );
         },
@@ -107,10 +123,15 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 }
 
 class _MovieDetailBody extends StatefulWidget {
-  const _MovieDetailBody({required this.movie, required this.media});
+  const _MovieDetailBody({
+    required this.movie,
+    required this.media,
+    required this.access,
+  });
 
   final MovieDetail movie;
   final Uri? media;
+  final MediaAccess? access;
 
   @override
   State<_MovieDetailBody> createState() => _MovieDetailBodyState();
@@ -133,6 +154,7 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
           media: media,
           player: player,
           title: widget.movie.title,
+          access: widget.access,
         ),
       ),
     );

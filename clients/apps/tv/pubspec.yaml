@@ -12,6 +12,7 @@ dependencies:
     sdk: flutter
   media_kit_libs_video: ^1.0.7
   offscreen_api: any
+  offscreen_connection: any
   offscreen_l10n: any
   offscreen_player: any
   offscreen_ui: any

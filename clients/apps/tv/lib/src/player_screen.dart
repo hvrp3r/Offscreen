@@ -12,6 +12,7 @@ class PlayerScreen extends StatefulWidget {
     required this.media,
     required this.player,
     this.title,
+    this.access,
   });
 
   static const seekStep = Duration(seconds: 10);
@@ -22,6 +23,9 @@ class PlayerScreen extends StatefulWidget {
   final Uri media;
   final OffscreenPlayer player;
   final String? title;
+
+  /// Set to play from a server over the network.
+  final MediaAccess? access;
 
   @override
   State<PlayerScreen> createState() => _PlayerScreenState();
@@ -52,7 +56,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_player.open(widget.media));
+    unawaited(_player.open(widget.media, access: widget.access));
     _stateSubscription = _player.stateChanges.listen(_onStateChanged);
   }
 

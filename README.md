@@ -27,7 +27,9 @@ Builds are attached to each [release](https://github.com/hvrp3r/Offscreen/releas
 | Android | `offscreen-<version>-android.apk` | Mobile remote | Android 7 or newer |
 | Linux or Windows server | `offscreen-core-<version>-<platform>` archive | Core only | Same systems as above |
 
-Install the Linux package with `sudo apt install ./offscreen_<version>_amd64.deb`, then run `offscreen` for the TV client and `offscreen-core` for the core. The Windows installer is not code-signed, so Windows asks for confirmation before running it.
+Install the Linux package with `sudo apt install ./offscreen_<version>_amd64.deb`, then run `offscreen`. At first launch the TV client asks whether to use this computer, where it starts the core by itself, or a server on the network. The Windows installer is not code-signed, so Windows asks for confirmation before running it.
+
+To share a core with other machines, see [deployment modes](docs/technical/deployment.md).
 
 ## Repository
 
@@ -55,7 +57,7 @@ The full layout planned for the project is described in [docs/technical/reposito
 dotnet run --project core/src/Offscreen.Host
 ```
 
-The core listens on port 8420. Check that it runs with http://localhost:8420/api/v1/health. Settings can be overridden with environment variables or a `.env` file, as described in [.env.example](.env.example).
+The core listens on port 8420, on this machine only unless started with `-- --Server:Listen=Network`. Check that it runs with http://localhost:8420/api/v1/health. A shared core also serves HTTPS on port 8421, to paired devices only: see [pairing](docs/technical/deployment.md#pairing-a-device). Settings can be overridden with environment variables or a `.env` file, as described in [.env.example](.env.example).
 
 ## Tests
 

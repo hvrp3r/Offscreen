@@ -20,9 +20,17 @@ class FakePlayer implements OffscreenPlayer {
   @override
   Stream<PlaybackState> get stateChanges => _states.stream;
 
+  MediaAccess? access;
+
   @override
-  Future<void> open(Uri media, {Duration start = Duration.zero}) async =>
-      calls.add('open $media');
+  Future<void> open(
+    Uri media, {
+    Duration start = Duration.zero,
+    MediaAccess? access,
+  }) async {
+    this.access = access;
+    calls.add('open $media');
+  }
 
   @override
   Future<void> play() async => calls.add('play');

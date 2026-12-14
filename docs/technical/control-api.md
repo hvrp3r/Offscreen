@@ -6,11 +6,12 @@
 
 | Channel | Use |
 |---|---|
-| `https://<host>:<port>/api/v1/...` | Commands and queries (REST, JSON) |
-| `wss://<host>:<port>/api/v1/events` | Real-time events and renderer commands |
+| `http://localhost:8420/api/v1/...` | Commands and queries (REST, JSON) from the machine of the core |
+| `https://<host>:8421/api/v1/...` | The same from other machines, when the core is [shared](deployment.md) |
+| `wss://<host>:8421/api/v1/events` | Real-time events and renderer commands (not implemented yet) |
 | `GET /api/v1/stream/{fileId}` | Media streaming with range requests |
 
-The core uses a self-signed certificate generated at first start. Clients pin its fingerprint during pairing.
+The certificate is self-signed, generated at the first shared start. Clients pin its SHA-256 fingerprint during pairing.
 
 WebSocket messages share one envelope:
 
@@ -18,18 +19,37 @@ WebSocket messages share one envelope:
 { "type": "playback.state", "id": "0192f6e4-…", "payload": { } }
 ```
 
+## Access
+
+| Caller | Allowed |
+|---|---|
+| Same machine as the core | Everything, without a token |
+| Paired device (`Authorization: Bearer <token>`) | Everything except managing devices and pairing codes (`403`) |
+| Anyone else | `GET /api/v1/health` and `POST /api/v1/pairing`; the rest answers `401` with code `unpaired` |
+
+`GET /api/v1/health` returns `status`, `version`, `id`, `name`, `local` (the caller is on the machine of the core) and `authorized` (the caller may use the library).
+
 ## Discovery
 
-The core announces `_offscreen._tcp` over mDNS, with TXT records `id`, `name`, `version` and `fp` (certificate fingerprint). Clients can also connect to a manually entered address.
+A shared core announces `_offscreen._tcp` over mDNS, with TXT records `id`, `name`, `version` and `fp` (certificate fingerprint). Clients list the servers that answer, and can also connect to a typed address. Anyone on the network can announce anything, so the announcement only helps to find a server: pairing decides whether to trust it.
 
 ## Pairing
 
-1. The new device asks to pair. The TV shows a six-digit code and a QR code containing the address, the code and the certificate fingerprint.
-2. The device sends the code. Codes expire after two minutes and attempts are rate-limited.
-3. The core returns a device token: 256 random bits, stored hashed on the core.
-4. Every request carries the token. Devices can be renamed or revoked from the TV.
+| Endpoint | Caller | Effect |
+|---|---|---|
+| `POST /api/v1/pairing/code` | this machine | Creates a code, returned with a link and its QR code. Replaces the previous one |
+| `DELETE /api/v1/pairing/code` | this machine | Cancels it |
+| `GET /api/v1/pairing` | this machine | Sharing state, addresses, security code and current code |
+| `POST /api/v1/pairing` with `code`, `name`, `platform` | anyone | Returns `201` with `deviceId` and `token`, or `wrongCode` (`403`), `noCode` (`409`) |
+| `GET /api/v1/devices`, `DELETE /api/v1/devices/{id}` | this machine | Lists and revokes devices |
 
-In all-in-one mode the bundled client receives a local token through a file readable only by the current user, so no pairing is needed.
+A code has six digits, lasts two minutes, works once and is canceled after five wrong guesses. The token has 256 random bits and is stored hashed.
+
+The QR code holds a link for the mobile app:
+
+```text
+offscreen://pair?name=<name>&port=8421&fp=<fingerprint>&code=<code>&host=<address>[&host=<address>]
+```
 
 ## Resources
 
@@ -44,7 +64,7 @@ In all-in-one mode the bundled client receives a local token through a file read
 | Send to TV | play a compatible URL or upload a music file from the phone |
 | Sources | add, test, discover, rescan |
 | Extensions | catalog, install, update, configure, enable, disable, uninstall |
-| Devices | list, rename, revoke |
+| Devices | list, revoke, rename (not implemented yet) |
 
 ## Events
 

@@ -1,34 +1,146 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:offscreen_api/offscreen_api.dart';
+import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import 'src/screens/core_gate.dart';
 import 'src/screens/home_screen.dart';
 import 'src/screens/library_screen.dart';
+import 'src/screens/pairing_screen.dart';
 import 'src/screens/remote_screen.dart';
-
-const _defaultBaseUrl = 'http://localhost:8420';
+import 'src/screens/server_address_screen.dart';
+import 'src/screens/settings_screen.dart';
 
 void main() {
-  final apiClient = OffscreenApiClient(baseUrl: _defaultBaseUrl);
-  runApp(OffscreenMobileApp(apiClient: apiClient));
+  runApp(
+    OffscreenMobileApp(
+      controller: CoreController(
+        store: PreferencesCoreChoiceStore(),
+        clientFor: OffscreenApiClient.new,
+      ),
+    ),
+  );
 }
 
-class OffscreenMobileApp extends StatelessWidget {
-  const OffscreenMobileApp({required this.apiClient, super.key});
+class OffscreenMobileApp extends StatefulWidget {
+  const OffscreenMobileApp({this.apiClient, this.controller, super.key})
+    : assert(apiClient != null || controller != null);
 
-  final OffscreenApiClient apiClient;
+  /// A server that is already there. Ignored when there is a [controller].
+  final OffscreenApiClient? apiClient;
+  final CoreController? controller;
+
+  @override
+  State<OffscreenMobileApp> createState() => _OffscreenMobileAppState();
+}
+
+class _OffscreenMobileAppState extends State<OffscreenMobileApp>
+    with WidgetsBindingObserver {
+  final _navigator = GlobalKey<NavigatorState>();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // Registered before the app, to take pairing links from its navigator.
+    WidgetsBinding.instance.addObserver(this);
+    unawaited(_start());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    final launch = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
+    await widget.controller?.load();
+    final link = PairingLink.tryParse(launch);
+    if (link != null && mounted) await _pairFrom(link);
+  }
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation information) async {
+    final link = PairingLink.tryParse('${information.uri}');
+    if (link == null) return false;
+    unawaited(_pairFrom(link));
+    return true;
+  }
+
+  // Any app or web page can open such a link, so the user confirms it.
+  Future<void> _pairFrom(PairingLink link) async {
+    final controller = widget.controller;
+    final context = _navigator.currentContext;
+    if (controller == null || context == null) return;
+    final l10n = OffscreenLocalizations.of(context);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.pairingConfirmLink(link.name)),
+        content: Text(l10n.securityCode(securityCodeOf(link.fingerprint))),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.sourceCancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.pairingSubmit),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    final failure = await controller.pairFromLink(
+      link,
+      deviceName: defaultDeviceName(l10n),
+      platform: Platform.operatingSystem,
+    );
+    if (failure != null) {
+      _messenger.currentState?.showSnackBar(
+        SnackBar(content: Text(pairingFailureMessage(l10n, failure))),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
+
     return MaterialApp(
+      navigatorKey: _navigator,
+      scaffoldMessengerKey: _messenger,
+      // A link that starts the app is not a route of its own.
+      onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => _home()),
+      onGenerateInitialRoutes: (_) => [
+        MaterialPageRoute<void>(builder: (_) => _home()),
+      ],
       onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
       supportedLocales: OffscreenLocalizations.supportedLocales,
-      home: _Shell(apiClient: apiClient),
+      builder: controller == null
+          ? null
+          : (context, child) => ConnectionScope(
+              controller: controller,
+              changeServer: (context) =>
+                  ServerAddressScreen.change(context, controller),
+              child: child!,
+            ),
     );
   }
+
+  Widget _home() => widget.controller == null
+      ? _Shell(apiClient: widget.apiClient!)
+      : CoreGate(builder: (client) => _Shell(apiClient: client));
 }
 
 class _Shell extends StatefulWidget {
@@ -55,7 +167,7 @@ class _ShellState extends State<_Shell> {
           HomeScreen(apiClient: widget.apiClient),
           LibraryScreen(apiClient: widget.apiClient),
           const RemoteScreen(),
-          const Center(child: Icon(Icons.settings, size: 48)),
+          const SettingsScreen(),
         ],
       ),
       bottomNavigationBar: NavigationBar(
