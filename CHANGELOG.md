@@ -26,7 +26,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Endpoints to test a source without saving it and to list the shares of an SMB server.
 - Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
 - Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, and network access limited to the hosts each extension declares.
-- Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film. Clients cannot browse it yet.
+- Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film.
+- The core loads the extensions bundled with it and serves their collections, items and playable media in the control API.
+- Free films entry on the TV client: collections, then films with poster, credit and license, played from the Internet Archive.
 - Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
 - The TV client starts the bundled core without a window when none runs, and stops it on exit.
 - Error screen with retry and server change when the core cannot be reached or started.
@@ -53,3 +55,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The right arrow no longer sends the focus from the TV navigation rail to an invisible target.
 - A library that cannot be fetched is no longer shown as empty.
 - A core that fails to start exits instead of opening a Windows error dialog.
+- The up and down arrows no longer move the focus from a TV screen to the navigation rail.

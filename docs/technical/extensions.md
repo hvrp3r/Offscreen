@@ -1,6 +1,6 @@
 # Extensions
 
-> Status: draft. The core runs content sources; the other types, the SDK, installation and the catalog are designed but not built.
+> Status: draft. The core runs the content sources bundled with it, and the TV client browses them; the other types, the SDK, installation and the catalog are designed but not built.
 
 An extension adds a capability to Offscreen without changing its code. Anyone can write one, so the core treats every extension as untrusted.
 
@@ -68,6 +68,24 @@ The core does not trust the answer:
 
 An extension reports a failure, such as an unreachable service, by throwing an error. The core passes the message on and keeps the extension loaded.
 
+## Bundled extensions
+
+At start, the core loads the `.offx` packages of the `extensions` folder beside its executable, and offers those of type `source` through the [control API](control-api.md#content-sources). `scripts/extensions.sh build` writes the packages of this repository, and building or publishing the core then copies them there.
+
+Installation and consent are not built, so the configuration says which permissions each package gets:
+
+```json
+"Extensions": {
+  "Grants": { "org.offscreen.internet-archive": ["network"] }
+}
+```
+
+`Extensions:Directory` points the core at another folder. Packages are not signed, so whoever can write in that folder can use a granted id. A package that cannot be loaded, for instance because it needs a permission that is not granted, is logged and left out, and the core starts without it.
+
+On Windows, the native runtime of the extensions, `extism.dll`, needs `vcruntime140.dll`, which the packages install beside the core.
+
+Collection titles and descriptions are shown as the extension writes them: the contract has no translations yet.
+
 ## Permissions
 
 | Permission | Grants |
@@ -114,7 +132,7 @@ A trap, a timeout or a refused memory allocation stops the extension: its instan
 
 The Extism timeout interrupts WebAssembly code only. A module waiting inside a WASI call, such as a sleep, ignores it, so each call runs on its own thread and the core stops waiting one second after the timeout. The abandoned thread and the memory of the module are freed if the call ever returns.
 
-Restarting a stopped extension with a delay, disabling it after repeated failures, the `extension.crashed` and `extensions.changed` events, and installing or removing extensions at runtime are not built yet.
+A stopped extension stays so until the core restarts. Restarting it with a delay, disabling it after repeated failures, the `extension.crashed` and `extensions.changed` events, and installing or removing extensions at runtime are not built yet.
 
 ## UI contributions
 
