@@ -18,6 +18,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Media streaming endpoint with range requests for local and SMB files, limited to the local machine until devices can be paired.
 - SMB source provider: address validation, reachability and credential checks, recursive scan and seekable reads.
 - Share credentials kept in an encrypted secret store, protected by DPAPI on Windows and a user-only key file elsewhere.
+- Movie detail endpoint exposing the file path, and a movie detail screen on TV and mobile.
+- TV player with clickable progress bar, play, seek, mute, volume buttons and a title bar that auto-hide during playback.
+- Inter font bundled with the shared design system.
 
 ### Fixed
 

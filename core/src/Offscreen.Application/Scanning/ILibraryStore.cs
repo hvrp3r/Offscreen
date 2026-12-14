@@ -22,6 +22,7 @@ public interface ILibraryStore
     void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber);
 
     IReadOnlyList<Movie> GetMovies();
+    MovieDetail? GetMovieDetail(long id);
     IReadOnlyList<Series> GetAllSeries();
     IReadOnlyList<Album> GetAlbums();
     IReadOnlyList<RecentItem> GetRecentlyAdded(int limit);

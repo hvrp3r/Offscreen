@@ -32,11 +32,16 @@ class TvShell extends StatefulWidget {
 
 class TvShellState extends State<TvShell> {
   int _selectedIndex = 0;
-  final FocusNode _railFocusNode = FocusNode(debugLabel: 'rail');
+  late final List<FocusNode> _railNodes = List.generate(
+    widget.destinations.length,
+    (index) => FocusNode(debugLabel: 'rail-$index'),
+  );
 
   @override
   void dispose() {
-    _railFocusNode.dispose();
+    for (final node in _railNodes) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -50,8 +55,8 @@ class TvShellState extends State<TvShell> {
     if (event.logicalKey == LogicalKeyboardKey.escape ||
         event.logicalKey == LogicalKeyboardKey.goBack ||
         event.logicalKey == LogicalKeyboardKey.browserBack) {
-      if (!_railFocusNode.hasFocus && !_railHasFocus()) {
-        _railFocusNode.requestFocus();
+      if (!_railHasFocus()) {
+        _railNodes[_selectedIndex].requestFocus();
         return KeyEventResult.handled;
       }
     }
@@ -59,8 +64,7 @@ class TvShellState extends State<TvShell> {
   }
 
   bool _railHasFocus() {
-    return _railFocusNode.hasFocus ||
-        (_railFocusNode.children.any((child) => child.hasPrimaryFocus));
+    return _railNodes.any((node) => node.hasFocus);
   }
 
   @override
@@ -71,7 +75,7 @@ class TvShellState extends State<TvShell> {
         body: Row(
           children: [
             _TvRail(
-              focusNode: _railFocusNode,
+              focusNodes: _railNodes,
               destinations: widget.destinations,
               selectedIndex: _selectedIndex,
               onSelected: _selectIndex,
@@ -91,13 +95,13 @@ class TvShellState extends State<TvShell> {
 
 class _TvRail extends StatelessWidget {
   const _TvRail({
-    required this.focusNode,
+    required this.focusNodes,
     required this.destinations,
     required this.selectedIndex,
     required this.onSelected,
   });
 
-  final FocusNode focusNode;
+  final List<FocusNode> focusNodes;
   final List<TvDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onSelected;
@@ -105,24 +109,16 @@ class _TvRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FocusTraversalGroup(
-      child: Container(
-        width: 72,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withAlpha(200),
-          border: Border(
-            right: BorderSide(
-              color: Colors.white.withAlpha(8),
-            ),
-          ),
-        ),
+      child: SizedBox(
+        width: 104,
         child: Column(
           children: [
             const SizedBox(height: 32),
             for (var i = 0; i < destinations.length; i++)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: _RailItem(
-                  focusNode: i == 0 ? focusNode : null,
+                  focusNode: focusNodes[i],
                   destination: destinations[i],
                   selected: i == selectedIndex,
                   autofocus: i == 0,
@@ -165,6 +161,11 @@ class _RailItemState extends State<_RailItem> {
         ? widget.destination.selectedIcon
         : widget.destination.icon;
     final isActive = widget.selected || _focused;
+    final contentColor = widget.selected
+        ? offscreenPurple
+        : _focused
+            ? Colors.white
+            : colorScheme.onSurface.withAlpha(140);
 
     return Focus(
       focusNode: widget.focusNode,
@@ -182,42 +183,32 @@ class _RailItemState extends State<_RailItem> {
       },
       child: GestureDetector(
         onTap: widget.onSelect,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOutCubic,
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: widget.selected
-                ? offscreenPurple.withAlpha(30)
-                : _focused
-                    ? colorScheme.onSurface.withAlpha(12)
-                    : Colors.transparent,
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                color: isActive
-                    ? offscreenPurple
-                    : colorScheme.onSurface.withAlpha(140),
-                size: 24,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                widget.destination.label,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 9,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.normal,
-                  color: isActive
-                      ? offscreenPurple
-                      : colorScheme.onSurface.withAlpha(140),
+        child: FocusRing(
+          focused: _focused,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: SizedBox(
+            width: 88,
+            height: 88,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  color: contentColor,
+                  size: 36,
                 ),
-              ),
-            ],
+                const SizedBox(height: 4),
+                Text(
+                  widget.destination.label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                    color: contentColor,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

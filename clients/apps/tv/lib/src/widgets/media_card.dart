@@ -88,7 +88,7 @@ class MediaCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 13,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                         height: 1.2,
                       ),
@@ -101,7 +101,7 @@ class MediaCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: Colors.white.withAlpha(160),
-                          fontSize: 11,
+                          fontSize: 13,
                         ),
                       ),
                     ],

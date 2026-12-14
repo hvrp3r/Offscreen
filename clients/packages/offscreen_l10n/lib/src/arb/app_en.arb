@@ -61,5 +61,23 @@
         "example": "Movies"
       }
     }
+  },
+  "detailPlay": "Play",
+  "@detailPlay": {
+    "description": "Label on the play button in the movie detail screen."
+  },
+  "detailRuntime": "{minutes} min",
+  "@detailRuntime": {
+    "description": "Runtime of a movie in the movie detail screen.",
+    "placeholders": {
+      "minutes": {
+        "type": "int",
+        "example": "95"
+      }
+    }
+  },
+  "detailLoadError": "This movie could not be loaded.",
+  "@detailLoadError": {
+    "description": "Shown on the movie detail screen when its details cannot be fetched."
   }
 }

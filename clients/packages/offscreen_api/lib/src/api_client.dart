@@ -15,6 +15,18 @@ class OffscreenApiClient {
     return _fetchList('$baseUrl/api/v1/library/movies', MovieSummary.fromJson);
   }
 
+  Future<MovieDetail?> getMovie(int id) async {
+    try {
+      final response =
+          await _http.get(Uri.parse('$baseUrl/api/v1/library/movies/$id'));
+      if (response.statusCode != 200) return null;
+      return MovieDetail.fromJson(
+          jsonDecode(response.body) as Map<String, dynamic>);
+    } on Exception {
+      return null;
+    }
+  }
+
   Future<List<SeriesSummary>> getSeries() async {
     return _fetchList(
         '$baseUrl/api/v1/library/series', SeriesSummary.fromJson);

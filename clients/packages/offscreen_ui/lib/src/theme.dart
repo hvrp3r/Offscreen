@@ -21,7 +21,10 @@ IconData iconForKind(String kind) => switch (kind) {
       _ => Icons.perm_media_rounded,
     };
 
+const offscreenFontFamily = 'packages/offscreen_ui/Inter';
+
 ThemeData offscreenDarkTheme() => ThemeData(
+      fontFamily: offscreenFontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: offscreenPurple,
         brightness: Brightness.dark,

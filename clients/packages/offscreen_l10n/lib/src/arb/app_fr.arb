@@ -13,5 +13,8 @@
   "categoryMusic": "Musique",
   "navRemote": "Télécommande",
   "remoteNotConnected": "Aucun lecteur connecté.",
-  "libraryEmpty": "Aucun élément dans {category} pour le moment."
+  "libraryEmpty": "Aucun élément dans {category} pour le moment.",
+  "detailPlay": "Lecture",
+  "detailRuntime": "{minutes} min",
+  "detailLoadError": "Impossible de charger ce film."
 }

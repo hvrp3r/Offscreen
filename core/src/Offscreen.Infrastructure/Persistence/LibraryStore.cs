@@ -238,6 +238,33 @@ public sealed class LibraryStore : ILibraryStore
         return items;
     }
 
+    public MovieDetail? GetMovieDetail(long id)
+    {
+        using var connection = _db.OpenConnection();
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = """
+            SELECT m.id, m.title, m.year, m.runtime_minutes, m.poster_path, f.path
+            FROM movies m
+            LEFT JOIN media_files f ON f.id = m.file_id
+            WHERE m.id = $id;
+            """;
+        cmd.Parameters.AddWithValue("$id", id);
+
+        using var reader = cmd.ExecuteReader();
+        if (!reader.Read())
+        {
+            return null;
+        }
+
+        return new MovieDetail(
+            reader.GetInt64(0),
+            reader.GetString(1),
+            reader.IsDBNull(2) ? null : reader.GetInt32(2),
+            reader.IsDBNull(3) ? null : reader.GetInt32(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.IsDBNull(5) ? null : reader.GetString(5));
+    }
+
     public IReadOnlyList<Series> GetAllSeries()
     {
         using var connection = _db.OpenConnection();

@@ -11,3 +11,11 @@ public sealed record Movie(
     string? BackdropPath,
     int? RuntimeMinutes,
     DateTime AddedAt);
+
+public sealed record MovieDetail(
+    long Id,
+    string Title,
+    int? Year,
+    int? RuntimeMinutes,
+    string? PosterPath,
+    string? FilePath);
