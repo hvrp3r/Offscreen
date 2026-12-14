@@ -8,9 +8,9 @@ Playback runs inside a renderer client, never in the core and never in a browser
 
 ## Streaming
 
-The core serves every file through `GET /api/v1/stream/{fileId}` with HTTP range requests. The URL carries a short-lived signed token, so players that cannot add headers can still use it.
+The core serves every file through `GET /api/v1/stream/{fileId}` with HTTP range requests. From the machine of the core it needs no credential. From another machine, the player sends the device token in the `Authorization` header over HTTPS, so the URL carries no secret.
 
-Tokens come with device pairing. Until then the endpoint takes no token and only answers requests from the machine the core runs on.
+libmpv checks the certificate itself: the player gives it the pinned certificate as the only authority, and the name written in that certificate (`offscreen`) as the name to expect.
 
 Streaming through the core in every mode means:
 

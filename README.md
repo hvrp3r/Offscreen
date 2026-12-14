@@ -57,7 +57,7 @@ The full layout planned for the project is described in [docs/technical/reposito
 dotnet run --project core/src/Offscreen.Host
 ```
 
-The core listens on port 8420, on this machine only unless started with `-- --Server:Listen=Network`. Check that it runs with http://localhost:8420/api/v1/health. Settings can be overridden with environment variables or a `.env` file, as described in [.env.example](.env.example).
+The core listens on port 8420, on this machine only unless started with `-- --Server:Listen=Network`. Check that it runs with http://localhost:8420/api/v1/health. A shared core also serves HTTPS on port 8421, to paired devices only: see [pairing](docs/technical/deployment.md#pairing-a-device). Settings can be overridden with environment variables or a `.env` file, as described in [.env.example](.env.example).
 
 ## Tests
 
