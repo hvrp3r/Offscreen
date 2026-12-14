@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -288,26 +289,104 @@ class OffscreenApiClient {
     );
   }
 
-  Future<void> sendCommand(String rendererId, RendererCommand command) async {
+  Future<void> sendCommand(String rendererId, RendererCommand command) =>
+      _remote(
+        () => _post(_rendererUrl(rendererId, '/commands'), command.toJson()),
+      );
+
+  /// Adds an item after the ones waiting on a player.
+  Future<void> addToQueue(String rendererId, PlayItem item) =>
+      _remote(() => _post(_rendererUrl(rendererId, '/queue'), item.toJson()));
+
+  /// [position] counts from 0.
+  Future<void> moveInQueue(String rendererId, String entryId, int position) =>
+      _remote(
+        () => _post(
+          _rendererUrl(
+            rendererId,
+            '/queue/${Uri.encodeComponent(entryId)}/move',
+          ),
+          {'position': position},
+        ),
+      );
+
+  Future<void> removeFromQueue(String rendererId, String entryId) => _remote(
+    () => _http.delete(
+      _rendererUrl(rendererId, '/queue/${Uri.encodeComponent(entryId)}'),
+    ),
+  );
+
+  Future<void> clearQueue(String rendererId) =>
+      _remote(() => _http.delete(_rendererUrl(rendererId, '/queue')));
+
+  /// Uploads a music file for a player to play.
+  Future<SharedMedia> sendMedia(
+    String name,
+    Stream<List<int>> content,
+    int length,
+  ) async {
+    final request = _UploadRequest(
+      Uri.parse('$baseUrl/api/v1/shared-media')
+          .replace(queryParameters: {'name': name}),
+      content,
+    )..contentLength = length;
+
     final http.Response response;
     try {
-      response = await _post(
-        Uri.parse(
-          '$baseUrl/api/v1/renderers/'
-          '${Uri.encodeComponent(rendererId)}/commands',
-        ),
-        command.toJson(),
-      ).timeout(const Duration(seconds: 10));
+      response = await http.Response.fromStream(await _http.send(request))
+          .timeout(const Duration(minutes: 5));
+    } on Exception {
+      throw const RemoteException(RemoteFailure.unreachable);
+    }
+    if (response.statusCode != 201) {
+      throw RemoteException(_remoteFailure(response));
+    }
+    try {
+      final body =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      return SharedMedia(
+        id: body['id'] as String,
+        name: body['name'] as String,
+      );
+    } on Object {
+      throw const RemoteException(RemoteFailure.unknown);
+    }
+  }
+
+  Uri sharedMediaUrl(String id) =>
+      Uri.parse('$baseUrl/api/v1/shared-media/${Uri.encodeComponent(id)}');
+
+  Uri _rendererUrl(String rendererId, String path) => Uri.parse(
+    '$baseUrl/api/v1/renderers/${Uri.encodeComponent(rendererId)}$path',
+  );
+
+  Future<void> _remote(Future<http.Response> Function() send) async {
+    final http.Response response;
+    try {
+      response = await send().timeout(const Duration(seconds: 10));
     } on Exception {
       throw const RemoteException(RemoteFailure.unreachable);
     }
     if (response.statusCode >= 300) {
-      throw RemoteException(
-        response.statusCode == 404
-            ? RemoteFailure.noRenderer
-            : RemoteFailure.unknown,
-      );
+      throw RemoteException(_remoteFailure(response));
     }
+  }
+
+  static RemoteFailure _remoteFailure(http.Response response) {
+    Object? code;
+    try {
+      code = (jsonDecode(response.body) as Map<String, dynamic>)['error'];
+    } on Object {
+      code = null;
+    }
+    return switch (code) {
+      'noRenderer' => RemoteFailure.noRenderer,
+      'unsupportedMedia' => RemoteFailure.unsupported,
+      'tooLarge' => RemoteFailure.tooLarge,
+      'queueFull' => RemoteFailure.queueFull,
+      _ when response.statusCode == 413 => RemoteFailure.tooLarge,
+      _ => RemoteFailure.unknown,
+    };
   }
 
   Uri _sourcesUrl([String path = '']) =>
@@ -388,4 +467,17 @@ class _AuthorizedClient extends http.BaseClient {
 
   @override
   void close() => _inner.close();
+}
+
+/// Sends a file as it is read, without holding it in memory.
+class _UploadRequest extends http.BaseRequest {
+  _UploadRequest(Uri url, this._content) : super('POST', url);
+
+  final Stream<List<int>> _content;
+
+  @override
+  http.ByteStream finalize() {
+    super.finalize();
+    return http.ByteStream(_content);
+  }
 }

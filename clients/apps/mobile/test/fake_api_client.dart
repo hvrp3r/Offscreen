@@ -17,6 +17,7 @@ OffscreenApiClient fakeApiClient({
   final client = http_testing.MockClient((request) async {
     final path = request.url.path;
     if (path.contains('/renderers/')) return fake.answer(request);
+    if (path.endsWith('/shared-media')) return fake.receive(request);
     if (path.endsWith('/library/movies')) {
       return http.Response(jsonEncode(movies), 200);
     }
@@ -54,6 +55,14 @@ class FakeCore {
   /// The answer to commands.
   int commandStatus = 202;
 
+  /// What was asked of the queues, as "METHOD path body".
+  final queueRequests = <String>[];
+
+  /// The files received, with their names.
+  final uploads = <(String, List<int>)>[];
+
+  int uploadStatus = 201;
+
   FakeEventSocket? socket;
 
   FakeEventSocket open() {
@@ -63,7 +72,25 @@ class FakeCore {
     return opened;
   }
 
+  http.Response receive(http.Request request) {
+    final name = request.url.queryParameters['name']!;
+    uploads.add((name, request.bodyBytes));
+    return http.Response(
+      jsonEncode({
+        'id': 'sent',
+        'name': name,
+        'size': request.bodyBytes.length,
+      }),
+      uploadStatus,
+    );
+  }
+
   http.Response answer(http.Request request) {
+    if (!request.url.path.endsWith('/commands')) {
+      final path = request.url.path.split('/renderers/').last;
+      queueRequests.add('${request.method} $path ${request.body}'.trim());
+      return http.Response('', commandStatus);
+    }
     final id = request.url.pathSegments[request.url.pathSegments.length - 2];
     commands.add((id, jsonDecode(request.body) as Map<String, dynamic>));
     return http.Response('', commandStatus);
@@ -100,6 +127,11 @@ Map<String, dynamic> sampleRenderer({
   int positionMs = 61000,
   int durationMs = 888000,
   double volume = 80,
+  List<Map<String, dynamic>> audioTracks = const [],
+  List<Map<String, dynamic>> subtitleTracks = const [],
+  String? audioTrack,
+  String? subtitleTrack,
+  List<Map<String, dynamic>> queue = const [],
 }) => {
   'id': id,
   'name': name,
@@ -109,7 +141,12 @@ Map<String, dynamic> sampleRenderer({
     'positionMs': positionMs,
     'durationMs': durationMs,
     'volume': volume,
+    'audioTracks': audioTracks,
+    'subtitleTracks': subtitleTracks,
+    'audioTrack': ?audioTrack,
+    'subtitleTrack': ?subtitleTrack,
   },
+  'queue': queue,
 };
 
 const sampleMovies = [

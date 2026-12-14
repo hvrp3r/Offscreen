@@ -3,25 +3,36 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import '../remote/remote_controller.dart';
+import '../widgets/play_on_player.dart';
+
 class MovieDetailScreen extends StatefulWidget {
   const MovieDetailScreen({
     required this.apiClient,
     required this.movieId,
+    this.remote,
     super.key,
   });
 
   final OffscreenApiClient apiClient;
   final int movieId;
 
+  /// Offers to play the movie on a player.
+  final RemoteController? remote;
+
   static Future<void> open(
     BuildContext context,
     OffscreenApiClient apiClient,
-    int movieId,
-  ) {
+    int movieId, {
+    RemoteController? remote,
+  }) {
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) =>
-            MovieDetailScreen(apiClient: apiClient, movieId: movieId),
+        builder: (_) => MovieDetailScreen(
+          apiClient: apiClient,
+          movieId: movieId,
+          remote: remote,
+        ),
       ),
     );
   }
@@ -59,7 +70,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
               ),
             );
           }
-          return _MovieDetailBody(movie: movie);
+          return _MovieDetailBody(movie: movie, remote: widget.remote);
         },
       ),
     );
@@ -67,9 +78,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 }
 
 class _MovieDetailBody extends StatelessWidget {
-  const _MovieDetailBody({required this.movie});
+  const _MovieDetailBody({required this.movie, required this.remote});
 
   final MovieDetail movie;
+  final RemoteController? remote;
 
   @override
   Widget build(BuildContext context) {
@@ -109,6 +121,13 @@ class _MovieDetailBody extends StatelessWidget {
               backgroundColor: offscreenPurple,
             ),
           ),
+          if (remote case final remote?) ...[
+            const SizedBox(height: 12),
+            PlayOnPlayer(
+              remote: remote,
+              item: PlayItem.movie(movie.id, title: movie.title),
+            ),
+          ],
         ],
       ),
     );

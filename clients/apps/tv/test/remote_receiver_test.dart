@@ -197,6 +197,113 @@ void main() {
     expect(find.text('Big Buck Bunny'), findsWidgets);
   });
 
+  testWidgets('tells the tracks and changes them on request', (tester) async {
+    final tv = _Tv();
+    await tv.start(tester, media: Uri.parse('https://example.org/a.mkv'));
+    tv.player.emit(
+      const PlaybackState(
+        playing: true,
+        duration: Duration(minutes: 1),
+        audioTracks: [PlayerTrack('1', language: 'eng')],
+        subtitleTracks: [PlayerTrack('1', title: 'Signs', language: 'fre')],
+        audioTrack: '1',
+        subtitleTrack: 'no',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tv.state['audioTracks'], [
+      {'id': '1', 'language': 'eng'},
+    ]);
+    expect(tv.state['subtitleTracks'], [
+      {'id': '1', 'title': 'Signs', 'language': 'fre'},
+    ]);
+    expect(tv.state['subtitleTrack'], 'no');
+
+    tv.player.calls.clear();
+    await tv.receive(tester, const SubtitleTrackCommand('1'));
+    await tv.receive(tester, const AudioTrackCommand('1'));
+
+    expect(tv.player.calls, ['subtitle 1', 'audio 1']);
+  });
+
+  testWidgets('a media that reached its end is finished despite an error', (
+    tester,
+  ) async {
+    final tv = _Tv();
+    await tv.start(tester, media: Uri.parse('https://example.org/a.mkv'));
+
+    tv.player.emit(const PlaybackState(error: 'cannot open'));
+    await tester.pumpAndSettle();
+    expect(tv.state['status'], 'error');
+
+    tv.player.emit(
+      const PlaybackState(
+        completed: true,
+        duration: Duration(minutes: 1),
+        position: Duration(minutes: 1),
+        error: 'a read failed on the way',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(tv.state['status'], 'ended');
+  });
+
+  testWidgets('starts what a remote asks for, in place of what played', (
+    tester,
+  ) async {
+    final tv = _Tv();
+    await tv.start(tester);
+
+    await tv.receive(
+      tester,
+      const OpenCommand(PlayItem.movie(1, title: 'Big Buck Bunny')),
+    );
+
+    expect(tv.player.calls, ['open http://localhost:9090/api/v1/stream/7']);
+    expect(find.text('Big Buck Bunny'), findsOneWidget);
+    expect(tv.state['title'], 'Big Buck Bunny');
+
+    final first = tv.player;
+    await tv.receive(
+      tester,
+      const OpenCommand(
+        PlayItem.link('https://example.org/a.mp4', title: 'A link'),
+      ),
+    );
+
+    expect(first.disposed, isTrue);
+    expect(tv.player.calls, ['open https://example.org/a.mp4']);
+    expect(find.byType(PlayerScreen), findsOneWidget);
+
+    await tv.receive(tester, const OpenCommand(PlayItem.shared('song')));
+
+    expect(tv.player.calls, [
+      'open http://localhost:9090/api/v1/shared-media/song',
+    ]);
+  });
+
+  testWidgets('says when it cannot play what was asked', (tester) async {
+    final tv = _Tv();
+    await tv.start(tester);
+
+    for (final item in const [
+      PlayItem.link('http://example.org/a.mp4', title: 'Not safe'),
+      PlayItem.movie(1, versionId: 99, title: 'Gone'),
+    ]) {
+      await tv.receive(tester, OpenCommand(item));
+
+      expect(tv.players, isEmpty);
+      expect(tv.state['status'], 'error');
+      expect(tv.state['title'], item.title);
+      expect(find.text('This media cannot be played.'), findsOneWidget);
+      tester
+          .state<ScaffoldMessengerState>(find.byType(ScaffoldMessenger).first)
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('registers again after losing the server', (tester) async {
     final tv = _Tv();
     await tv.start(tester);

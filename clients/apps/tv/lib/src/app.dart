@@ -52,6 +52,7 @@ class OffscreenTvApp extends StatefulWidget {
 class _OffscreenTvAppState extends State<OffscreenTvApp> {
   late final AppLifecycleListener _lifecycle;
   final _navigator = GlobalKey<NavigatorState>();
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
   final _playback = ActivePlayback();
 
   @override
@@ -84,6 +85,7 @@ class _OffscreenTvAppState extends State<OffscreenTvApp> {
 
     return MaterialApp(
       navigatorKey: _navigator,
+      scaffoldMessengerKey: _messenger,
       onGenerateTitle: (context) => OffscreenLocalizations.of(context).appTitle,
       theme: offscreenDarkTheme(),
       localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
@@ -96,6 +98,7 @@ class _OffscreenTvAppState extends State<OffscreenTvApp> {
             apiClient: widget.apiClient,
             playback: _playback,
             navigator: _navigator,
+            messenger: _messenger,
             child: child!,
           ),
         );

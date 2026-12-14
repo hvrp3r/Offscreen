@@ -49,6 +49,12 @@ class FakePlayer implements OffscreenPlayer {
   Future<void> setVolume(double volume) async => calls.add('volume $volume');
 
   @override
+  Future<void> setAudioTrack(String id) async => calls.add('audio $id');
+
+  @override
+  Future<void> setSubtitleTrack(String id) async => calls.add('subtitle $id');
+
+  @override
   Future<void> stop() async => calls.add('stop');
 
   @override

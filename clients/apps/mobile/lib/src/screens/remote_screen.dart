@@ -7,6 +7,8 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 
 import '../remote/remote_actions.dart';
 import '../remote/remote_controller.dart';
+import '../widgets/queue_section.dart';
+import '../widgets/track_buttons.dart';
 
 const _skip = Duration(seconds: 10);
 const _volumeStep = 10.0;
@@ -159,8 +161,11 @@ class _Controls extends StatelessWidget {
           enabled: loaded,
           onCommand: (command) => _press(context, command),
         ),
+        if (loaded) TrackButtons(remote: remote, state: state),
         const SizedBox(height: 16),
         _DirectionalPad(onKey: (key) => _press(context, NavigateCommand(key))),
+        if (renderer.queue.isNotEmpty)
+          QueueSection(remote: remote, queue: renderer.queue),
       ],
     );
   }

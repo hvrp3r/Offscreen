@@ -54,15 +54,29 @@ class RemoteController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Sends a command to the chosen player, after the ones sent before it.
-  /// Returns why it failed, or null.
-  Future<RemoteFailure?> send(RendererCommand command) {
+  /// Sends a command to the chosen player. Returns why it failed, or null.
+  Future<RemoteFailure?> send(RendererCommand command) =>
+      _ask((id) => client.sendCommand(id, command));
+
+  Future<RemoteFailure?> enqueue(PlayItem item) =>
+      _ask((id) => client.addToQueue(id, item));
+
+  Future<RemoteFailure?> moveInQueue(String entryId, int position) =>
+      _ask((id) => client.moveInQueue(id, entryId, position));
+
+  Future<RemoteFailure?> removeFromQueue(String entryId) =>
+      _ask((id) => client.removeFromQueue(id, entryId));
+
+  Future<RemoteFailure?> clearQueue() => _ask(client.clearQueue);
+
+  /// Requests reach the player in the order they were made.
+  Future<RemoteFailure?> _ask(Future<void> Function(String id) request) {
     final target = renderer;
     if (target == null) return Future.value(RemoteFailure.noRenderer);
 
     final result = _sending.then((_) async {
       try {
-        await client.sendCommand(target.id, command);
+        await request(target.id);
         return null;
       } on RemoteException catch (exception) {
         return exception.failure;
@@ -80,6 +94,11 @@ class RemoteController extends ChangeNotifier {
         _renderers = [
           for (final renderer in _renderers)
             renderer.id == rendererId ? renderer.withState(state) : renderer,
+        ];
+      case QueueChanged(:final rendererId, :final items):
+        _renderers = [
+          for (final renderer in _renderers)
+            renderer.id == rendererId ? renderer.withQueue(items) : renderer,
         ];
       case RendererRegistered() || CommandReceived():
         return;

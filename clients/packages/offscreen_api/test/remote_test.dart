@@ -39,6 +39,12 @@ void main() {
       VolumeCommand(40),
       VolumeByCommand(-10),
       NavigateCommand(NavigationKey.select),
+      AudioTrackCommand('2'),
+      SubtitleTrackCommand(MediaTrack.none),
+      OpenCommand(PlayItem.movie(3, versionId: 4, title: 'Sintel')),
+      OpenCommand(PlayItem.link('https://example.org/a.mp4')),
+      OpenCommand(PlayItem.shared('a')),
+      NextCommand(),
     ];
 
     for (final command in commands) {
@@ -111,6 +117,52 @@ void main() {
     expect(requests, isEmpty);
   });
 
+  test('reads the tracks and the queue', () {
+    final renderers =
+        CoreEvent.tryParse(
+              '{"type":"renderers","payload":{"renderers":[{"id":"a","name":"TV",'
+              '"state":{"status":"playing","audioTracks":[{"id":"1","language":"fre"}],'
+              '"subtitleTracks":[],"audioTrack":"1"},'
+              '"queue":[{"id":"q","item":{"movieId":3,"title":"Sintel"}},'
+              '{"id":"r","item":{"later":true}}]}]}}',
+            )!
+            as RenderersChanged;
+
+    final renderer = renderers.renderers.single;
+    expect(renderer.state.audioTracks, [
+      const MediaTrack('1', language: 'fre'),
+    ]);
+    expect(renderer.queue.single.item.movieId, 3);
+
+    final changed =
+        CoreEvent.tryParse(
+              '{"type":"queue.changed","payload":{"rendererId":"a","items":[]}}',
+            )!
+            as QueueChanged;
+    expect(changed.items, isEmpty);
+  });
+
+  test('uploads music with its name', () async {
+    late http.Request sent;
+    final client = OffscreenApiClient(
+      baseUrl: 'http://localhost:9090',
+      httpClient: MockClient((request) async {
+        sent = request;
+        return http.Response('{"id":"a","name":"My song.mp3","size":3}', 201);
+      }),
+    );
+
+    final media = await client.sendMedia(
+      'My song.mp3',
+      Stream.value([1, 2, 3]),
+      3,
+    );
+
+    expect(media.id, 'a');
+    expect(sent.url.queryParameters['name'], 'My song.mp3');
+    expect(sent.bodyBytes, [1, 2, 3]);
+  });
+
   test('says why a command was not delivered', () async {
     Future<RemoteFailure?> send(Future<http.Response> Function() answer) async {
       final client = OffscreenApiClient(
@@ -127,7 +179,7 @@ void main() {
 
     expect(await send(() async => http.Response('', 202)), isNull);
     expect(
-      await send(() async => http.Response('', 404)),
+      await send(() async => http.Response('{"error":"noRenderer"}', 404)),
       RemoteFailure.noRenderer,
     );
     expect(

@@ -42,6 +42,12 @@ abstract interface class OffscreenPlayer {
   /// [volume] is between 0 and 100.
   Future<void> setVolume(double volume);
 
+  /// [id] is one of [PlaybackState.audioTracks].
+  Future<void> setAudioTrack(String id);
+
+  /// [id] is one of [PlaybackState.subtitleTracks], or [PlayerTrack.none].
+  Future<void> setSubtitleTrack(String id);
+
   Future<void> stop();
 
   Widget buildView(BuildContext context);

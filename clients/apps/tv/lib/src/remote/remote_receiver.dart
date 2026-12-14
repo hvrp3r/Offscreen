@@ -1,10 +1,16 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
+import 'package:offscreen_player/offscreen_player.dart';
 
+import '../media_access.dart';
+import '../playback_scope.dart';
+import '../player_screen.dart';
+import '../widgets/content_failure.dart';
 import 'active_playback.dart';
 import 'remote_keys.dart';
 
@@ -13,6 +19,7 @@ class RemoteReceiver extends StatefulWidget {
   const RemoteReceiver({
     required this.playback,
     required this.navigator,
+    required this.messenger,
     required this.child,
     this.apiClient,
     super.key,
@@ -25,6 +32,7 @@ class RemoteReceiver extends StatefulWidget {
   final OffscreenApiClient? apiClient;
   final ActivePlayback playback;
   final GlobalKey<NavigatorState> navigator;
+  final GlobalKey<ScaffoldMessengerState> messenger;
   final Widget child;
 
   @override
@@ -37,6 +45,8 @@ class _RemoteReceiverState extends State<RemoteReceiver> {
   RendererState _sent = const RendererState();
   Timer? _positionTimer;
   String _name = '';
+  // What a remote asked for last wins over what is still being looked up.
+  int _asked = 0;
 
   @override
   void initState() {
@@ -92,9 +102,76 @@ class _RemoteReceiverState extends State<RemoteReceiver> {
         if (!_keys.press(key) && key == NavigationKey.back) {
           unawaited(widget.navigator.currentState?.maybePop());
         }
+      case OpenCommand(:final item):
+        unawaited(_open(item));
       case final command:
         widget.playback.target?.handle(command);
     }
+  }
+
+  Future<void> _open(PlayItem item) async {
+    final client = _link?.client;
+    if (client == null) return;
+    final asked = ++_asked;
+    final l10n = OffscreenLocalizations.of(context);
+    final createPlayer = PlaybackScope.playerFactoryOf(context);
+
+    final Uri media;
+    MediaAccess? access;
+    try {
+      if (item.movieId case final movieId?) {
+        final movie = await client.getMovie(movieId);
+        final wanted = item.versionId ?? movie?.preferredVersionId;
+        final version = movie?.versions
+            .where((version) => version.available && version.id == wanted)
+            .firstOrNull;
+        if (version == null) return _fail(item, asked, l10n.playbackError);
+        if (version.file case final file?) {
+          media = client.streamUrl(file.id);
+          access = mediaAccessOf(client);
+        } else {
+          final content = version.content!;
+          media = await client.resolveContent(content.sourceId, content.itemId);
+        }
+        unawaited(client.markVersionUsed(movieId, version.id));
+      } else if (item.url case final url?) {
+        media = Uri.parse(url);
+        if (!media.isScheme('https')) {
+          return _fail(item, asked, l10n.playbackError);
+        }
+      } else {
+        media = client.sharedMediaUrl(item.mediaId!);
+        access = mediaAccessOf(client);
+      }
+    } on ContentException catch (exception) {
+      return _fail(item, asked, contentFailureMessage(l10n, exception.failure));
+    }
+
+    final navigator = widget.navigator.currentState;
+    if (!mounted || asked != _asked || navigator == null) return;
+    widget.playback.target?.handle(const StopCommand());
+    unawaited(
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => PlayerScreen(
+            media: media,
+            player: createPlayer(),
+            title: item.title,
+            access: access,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The remotes are told too: they asked.
+  void _fail(PlayItem item, int asked, String message) {
+    if (!mounted || asked != _asked) return;
+    widget.messenger.currentState?.showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+    _sent = RendererState(status: PlaybackStatus.error, title: item.title);
+    _link?.send('renderer.state', _sent.toJson());
   }
 
   // Positions change many times a second: only the latest one of each interval
@@ -104,7 +181,11 @@ class _RemoteReceiverState extends State<RemoteReceiver> {
     if (state.status != _sent.status ||
         state.title != _sent.title ||
         state.duration != _sent.duration ||
-        state.volume != _sent.volume) {
+        state.volume != _sent.volume ||
+        state.audioTrack != _sent.audioTrack ||
+        state.subtitleTrack != _sent.subtitleTrack ||
+        !listEquals(state.audioTracks, _sent.audioTracks) ||
+        !listEquals(state.subtitleTracks, _sent.subtitleTracks)) {
       _send();
     } else if (state.position != _sent.position) {
       _positionTimer ??= Timer(RemoteReceiver.positionInterval, _send);

@@ -152,6 +152,9 @@ class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
     final state = _player.state;
     return RendererState(
       status: switch (state) {
+        // Played to the end despite an error on the way: the queue goes on.
+        PlaybackState(completed: true, duration: > Duration.zero) =>
+          PlaybackStatus.ended,
         PlaybackState(error: _?) => PlaybackStatus.error,
         PlaybackState(completed: true) => PlaybackStatus.ended,
         PlaybackState(buffering: true) => PlaybackStatus.buffering,
@@ -164,8 +167,17 @@ class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
       position: state.position,
       duration: state.duration,
       volume: state.volume,
+      audioTracks: _tracks(state.audioTracks),
+      subtitleTracks: _tracks(state.subtitleTracks),
+      audioTrack: state.audioTrack,
+      subtitleTrack: state.subtitleTrack,
     );
   }
+
+  static List<MediaTrack> _tracks(List<PlayerTrack> tracks) => [
+    for (final track in tracks)
+      MediaTrack(track.id, title: track.title, language: track.language),
+  ];
 
   @override
   void handle(RendererCommand command) {
@@ -191,7 +203,12 @@ class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
         _setVolume(volume);
       case VolumeByCommand(:final delta):
         _changeVolume(delta);
-      case NavigateCommand():
+      case AudioTrackCommand(:final trackId):
+        unawaited(_player.setAudioTrack(trackId));
+      case SubtitleTrackCommand(:final trackId):
+        unawaited(_player.setSubtitleTrack(trackId));
+      // Not about this player.
+      case NavigateCommand() || OpenCommand() || NextCommand():
         return;
     }
     _revealControls(playing: _player.state.playing);

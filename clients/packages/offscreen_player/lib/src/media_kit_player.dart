@@ -26,6 +26,8 @@ class MediaKitPlayer implements OffscreenPlayer {
       streams.duration.listen((v) => _update(_state.copyWith(duration: v))),
       streams.volume.listen((v) => _update(_state.copyWith(volume: v))),
       streams.error.listen((v) => _update(_state.copyWith(error: v))),
+      streams.tracks.listen(_onTracks),
+      streams.track.listen((_) => unawaited(_readSelection())),
     ]);
   }
 
@@ -55,6 +57,58 @@ class MediaKitPlayer implements OffscreenPlayer {
     }
     _state = next;
     _states.add(next);
+  }
+
+  // media_kit lists the automatic choice and the absence of one among the
+  // tracks: neither is a track of the media.
+  static bool _isTrack(String id) => id != 'auto' && id != PlayerTrack.none;
+
+  void _onTracks(Tracks tracks) {
+    _update(
+      _state.copyWith(
+        audioTracks: [
+          for (final track in tracks.audio)
+            if (_isTrack(track.id))
+              PlayerTrack(
+                track.id,
+                title: track.title,
+                language: track.language,
+              ),
+        ],
+        subtitleTracks: [
+          for (final track in tracks.subtitle)
+            if (_isTrack(track.id))
+              PlayerTrack(
+                track.id,
+                title: track.title,
+                language: track.language,
+              ),
+        ],
+      ),
+    );
+    unawaited(_readSelection());
+  }
+
+  // The selection of media_kit stays "auto" until one is made: libmpv knows
+  // which tracks it chose.
+  Future<void> _readSelection() async {
+    final platform = _player.platform;
+    if (platform is! NativePlayer) return;
+    final String audio;
+    final String subtitle;
+    try {
+      audio = await platform.getProperty('current-tracks/audio/id');
+      subtitle = await platform.getProperty('current-tracks/sub/id');
+    } on Object {
+      return;
+    }
+    if (_states.isClosed) return;
+    _update(
+      _state.copyWith(
+        audioTrack: audio,
+        subtitleTrack: subtitle.isEmpty ? PlayerTrack.none : subtitle,
+      ),
+    );
   }
 
   @override
@@ -117,6 +171,18 @@ class MediaKitPlayer implements OffscreenPlayer {
 
   @override
   Future<void> setVolume(double volume) => _player.setVolume(volume);
+
+  @override
+  Future<void> setAudioTrack(String id) async {
+    final track = _player.state.tracks.audio.where((t) => t.id == id);
+    if (track.isNotEmpty) await _player.setAudioTrack(track.first);
+  }
+
+  @override
+  Future<void> setSubtitleTrack(String id) async {
+    final track = _player.state.tracks.subtitle.where((t) => t.id == id);
+    if (track.isNotEmpty) await _player.setSubtitleTrack(track.first);
+  }
 
   @override
   Future<void> stop() => _player.stop();
