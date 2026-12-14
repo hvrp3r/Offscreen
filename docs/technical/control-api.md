@@ -31,7 +31,7 @@ WebSocket messages share one envelope:
 
 ## Discovery
 
-The core announces `_offscreen._tcp` over mDNS, with TXT records `id`, `name`, `version` and `fp` (certificate fingerprint). Clients can also connect to a manually entered address.
+A shared core announces `_offscreen._tcp` over mDNS, with TXT records `id`, `name`, `version` and `fp` (certificate fingerprint). Clients list the servers that answer, and can also connect to a typed address. Anyone on the network can announce anything, so the announcement only helps to find a server: pairing decides whether to trust it.
 
 ## Pairing
 

@@ -34,6 +34,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - HTTPS for shared cores with a self-signed certificate that clients pin, including during playback.
 - TV screen to let other devices in, pair them and revoke them, off by default.
 - Web page to set up and pair a server that has no screen, protected by an administration password.
+- Shared cores are announced on the network with mDNS, and both apps list the servers they find.
 
 ### Changed
 

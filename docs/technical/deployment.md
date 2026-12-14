@@ -14,7 +14,9 @@ The core and the clients talk over HTTP, so the same binaries serve every setup.
 
 The TV client asks at first launch and keeps the answer. It can be changed from the settings, and from the error screen shown when no core answers. The mobile app cannot run a core, so it only asks for the address of a server.
 
-An address may omit the scheme and the port: `192.168.1.10` means `https://192.168.1.10:8421`, and `localhost` means `http://localhost:8420`. It is saved only once `GET /api/v1/health` answers there. A server on another machine is then [paired](#pairing-a-device).
+Both list the servers [announced on the network](control-api.md#discovery), and accept a typed address. An address may omit the scheme and the port: `192.168.1.10` means `https://192.168.1.10:8421`, and `localhost` means `http://localhost:8420`. It is saved only once `GET /api/v1/health` answers there. A server on another machine is then [paired](#pairing-a-device).
+
+The saved address does not follow the server: after it changes, choose the server again. The pairing is kept.
 
 ## This computer
 
@@ -46,9 +48,10 @@ A core listens on loopback by default, in plain HTTP. Sharing it on the network 
 | `Server:SecurePort`, HTTPS on the network | `OFFSCREEN_SERVER__SECUREPORT` | `8421` |
 | `Server:Name`, shown to clients | `OFFSCREEN_SERVER__NAME` | name of the machine |
 | `Server:WebAdmin`, the web page of a shared core | `OFFSCREEN_SERVER__WEBADMIN` | `true` |
+| `Server:Discovery`, announcement on the network | `OFFSCREEN_SERVER__DISCOVERY` | `true` |
 | `DataDir` | `OFFSCREEN_DATADIR` | `offscreen` in the local application data of the user |
 
-In the firewall of the server, allow incoming TCP connections on `8421`. Never expose port `8420`. Check from another machine with `https://<server>:8421/api/v1/health`.
+In the firewall of the server, allow incoming TCP connections on `8421` and, for the announcement, UDP on `5353`. Never expose port `8420`. Check from another machine with `https://<server>:8421/api/v1/health`.
 
 To share the library of a machine that also has the TV client, either turn on **Allow other devices** in the client (below), or start the server before the client and choose **This computer**: the client uses the running core.
 
