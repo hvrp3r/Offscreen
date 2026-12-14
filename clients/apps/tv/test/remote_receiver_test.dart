@@ -280,7 +280,10 @@ void main() {
     expect(tv.player.calls, ['pause', 'seek 10', 'volume 40.0']);
 
     final statuses = tv.socket.payloads('renderer.state').length;
-    tv.player.emit(const PlaybackState(completed: true, duration: minute));
+    tv.player.emitLate(
+      const PlaybackState(duration: minute, position: minute),
+      const PlaybackState(completed: true, duration: minute),
+    );
     await tester.pumpAndSettle();
     tv.player.emit(const PlaybackState(playing: true, duration: minute));
     await tester.pumpAndSettle();

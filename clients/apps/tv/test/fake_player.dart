@@ -14,6 +14,14 @@ class FakePlayer implements OffscreenPlayer {
     _states.add(next);
   }
 
+  /// Reports [earlier] when the player is already at [latest], as a real one
+  /// does when both change at once.
+  void emitLate(PlaybackState earlier, PlaybackState latest) {
+    _state = latest;
+    _states.add(earlier);
+    _states.add(latest);
+  }
+
   @override
   PlaybackState get state => _state;
 
@@ -30,6 +38,7 @@ class FakePlayer implements OffscreenPlayer {
   }) async {
     this.access = access;
     calls.add('open $media');
+    _state = PlaybackState(volume: _state.volume);
   }
 
   @override

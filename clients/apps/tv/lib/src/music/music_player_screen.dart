@@ -103,9 +103,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
     );
   }
 
-  void _onState(PlaybackState state) {
-    final ended = state.completed && !_completed;
-    _completed = state.completed;
+  // Events arrive late: only the player knows where it is now. An older one
+  // would tell the remotes of an end before the queue has moved on.
+  void _onState(PlaybackState _) {
+    final completed = _player.state.completed;
+    final ended = completed && !_completed;
+    _completed = completed;
     // Between two tracks of this queue nothing has ended: the core would start
     // what a remote queued over the next one.
     if (ended && _queue.advance()) {
