@@ -42,6 +42,7 @@ class FakeSetup implements CoreChoiceStore {
   bool libraryDown = false;
 
   String? pairingCode;
+  final found = <DiscoveredServer>[];
   final devices = <Map<String, Object?>>[];
 
   @override
@@ -136,6 +137,7 @@ class FakeSetup implements CoreChoiceStore {
   CoreController controller() => CoreController(
     store: this,
     clientFor: client,
+    discover: () async => found,
     certificateOf: (address) async =>
         hosts.containsKey(address.host) ? _certificate(address.host) : null,
     localCore: LocalCore(
@@ -395,6 +397,29 @@ void main() {
     expect(find.text('Scan'), findsOneWidget);
     await _select(tester, 'Settings');
     expect(find.text('Devices'), findsNothing);
+  });
+
+  testWidgets('a server of the network is chosen without typing', (
+    tester,
+  ) async {
+    final setup = FakeSetup()
+      ..hosts['nas'] = false
+      ..found.add(
+        DiscoveredServer(
+          id: '1',
+          name: 'Attic',
+          fingerprint: _fingerprint('nas'),
+          hosts: const ['unreachable', 'nas'],
+          port: 8421,
+        ),
+      );
+    await _pump(tester, setup);
+    await _select(tester, 'A server on the network');
+
+    await _select(tester, 'Attic  ·  unreachable');
+
+    expect(setup.choice, _nas);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   testWidgets('a new server is paired with its code', (tester) async {

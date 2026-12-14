@@ -43,6 +43,36 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
   );
   bool _busy = false;
   String? _error;
+  List<DiscoveredServer>? _found;
+
+  @override
+  void initState() {
+    super.initState();
+    _search();
+  }
+
+  Future<void> _search() async {
+    setState(() => _found = null);
+    final found = await widget.controller.discover();
+    if (mounted) setState(() => _found = found);
+  }
+
+  Future<void> _choose(DiscoveredServer server) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final address = await widget.controller.locate(server);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _error = address == null
+          ? OffscreenLocalizations.of(context).serverNoAnswer
+          : null;
+    });
+    if (address != null) widget.onChosen(address);
+  }
 
   @override
   void dispose() {
@@ -75,6 +105,7 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
+    final found = _found;
 
     return Scaffold(
       appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
@@ -88,7 +119,37 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
                 l10n.connectionNetwork,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.serversFound),
+                subtitle: found == null
+                    ? Text(l10n.serversSearching)
+                    : found.isEmpty
+                    ? Text(l10n.serversNone)
+                    : null,
+                trailing: found == null
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : IconButton(
+                        tooltip: l10n.serversSearchAgain,
+                        onPressed: _search,
+                        icon: const Icon(Icons.refresh),
+                      ),
+              ),
+              for (final server in found ?? const <DiscoveredServer>[])
+                Card(
+                  key: ValueKey(server.id),
+                  child: ListTile(
+                    leading: const Icon(Icons.dns_outlined),
+                    title: Text(server.name),
+                    subtitle: Text(server.hosts.first),
+                    onTap: () => _choose(server),
+                  ),
+                ),
+              const SizedBox(height: 16),
               TextField(
                 controller: _address,
                 keyboardType: TextInputType.url,

@@ -17,6 +17,7 @@ ServerCertificate _certificate(String host) =>
 class FakeSetup implements CoreChoiceStore {
   CoreChoice? choice;
   final hosts = <String>{};
+  final found = <DiscoveredServer>[];
 
   /// Already paired with the servers the tests connect to.
   final pairings = <String, Pairing>{
@@ -49,6 +50,7 @@ class FakeSetup implements CoreChoiceStore {
 
   CoreController controller() => CoreController(
     store: this,
+    discover: () async => found,
     certificateOf: (address) async =>
         hosts.contains(address.host) ? _certificate(address.host) : null,
     clientFor: ({required baseUrl, certificate, token}) => OffscreenApiClient(
@@ -145,6 +147,28 @@ void main() {
 
     expect(setup.choice, _server('attic'));
     expect(find.byType(TextField), findsNothing);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
+  testWidgets('a server of the network is chosen without typing', (
+    tester,
+  ) async {
+    final setup = FakeSetup()
+      ..hosts.add('nas')
+      ..found.add(
+        DiscoveredServer(
+          id: '1',
+          name: 'Attic',
+          fingerprint: _fingerprint('nas'),
+          hosts: const ['nas'],
+          port: 8421,
+        ),
+      );
+    await _pump(tester, setup);
+
+    await _select(tester, 'Attic');
+
+    expect(setup.choice, _server('nas'));
     expect(find.text('Home'), findsOneWidget);
   });
 

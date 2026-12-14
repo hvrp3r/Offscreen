@@ -22,6 +22,37 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
   );
   bool _busy = false;
   String? _error;
+  List<DiscoveredServer>? _found;
+
+  @override
+  void initState() {
+    super.initState();
+    _search();
+  }
+
+  Future<void> _search() async {
+    setState(() => _found = null);
+    final found = await widget.controller.discover();
+    if (mounted) setState(() => _found = found);
+  }
+
+  Future<void> _choose(DiscoveredServer server) async {
+    if (_busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final address = await widget.controller.locate(server);
+    if (!mounted) return;
+    if (address != null) {
+      Navigator.of(context).pop(address);
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _error = OffscreenLocalizations.of(context).serverNoAnswer;
+    });
+  }
 
   @override
   void dispose() {
@@ -58,11 +89,32 @@ class _ServerAddressScreenState extends State<ServerAddressScreen> {
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
     final error = _error;
+    final found = _found;
 
     return SourceFormPage(
       title: l10n.connectionNetwork,
       subtitle: l10n.serverAddressExample,
       children: [
+        Text(l10n.serversFound, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        if (found == null)
+          SourceStatus(l10n.serversSearching, busy: true)
+        else ...[
+          if (found.isEmpty) SourceStatus(l10n.serversNone),
+          for (final server in found)
+            Padding(
+              key: ValueKey(server.id),
+              padding: const EdgeInsets.only(bottom: 10),
+              child: TvButton(
+                label: '${server.name}  ·  ${server.hosts.first}',
+                icon: Icons.dns_rounded,
+                onSelect: () => _choose(server),
+              ),
+            ),
+          const SizedBox(height: 4),
+          TvButton(label: l10n.serversSearchAgain, onSelect: _search),
+        ],
+        const SizedBox(height: 28),
         TvTextField(
           controller: _address,
           label: l10n.serverAddress,

@@ -376,5 +376,9 @@
       }
     }
   },
-  "deviceDefaultName": "My device"
+  "deviceDefaultName": "My device",
+  "serversFound": "Servers on this network",
+  "serversSearching": "Searching the network…",
+  "serversNone": "No server found. Type its address below.",
+  "serversSearchAgain": "Search again"
 }

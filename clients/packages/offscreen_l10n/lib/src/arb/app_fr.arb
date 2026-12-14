@@ -95,5 +95,9 @@
   "pairingFailed": "L’appairage a échoué.",
   "pairingIdentityChanged": "L’identité de ce serveur a changé. Appairez de nouveau seulement si vous vous y attendez, par exemple après une réinstallation.",
   "pairingConfirmLink": "Appairer cet appareil avec {server} ?",
-  "deviceDefaultName": "Mon appareil"
+  "deviceDefaultName": "Mon appareil",
+  "serversFound": "Serveurs sur ce réseau",
+  "serversSearching": "Recherche sur le réseau…",
+  "serversNone": "Aucun serveur trouvé. Saisissez son adresse ci-dessous.",
+  "serversSearchAgain": "Chercher à nouveau"
 }

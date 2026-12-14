@@ -3,6 +3,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 
 import 'core_choice.dart';
 import 'local_core.dart';
+import 'server_discovery.dart';
 
 enum CoreStatus { loading, unset, connecting, needsPairing, connected, failed }
 
@@ -39,6 +40,7 @@ class CoreController extends ChangeNotifier {
     required this.clientFor,
     this.localCore,
     this.certificateOf = fetchServerCertificate,
+    this.discover = discoverServers,
   });
 
   final CoreChoiceStore store;
@@ -48,6 +50,7 @@ class CoreController extends ChangeNotifier {
   final LocalCore? localCore;
 
   final CertificateFetcher certificateOf;
+  final ServerDiscovery discover;
 
   CoreStatus _status = CoreStatus.loading;
   CoreChoice? _choice;
@@ -263,6 +266,17 @@ class CoreController extends ChangeNotifier {
     }
     final client = clientFor(baseUrl: '$address', certificate: certificate);
     return await client.checkHealth() != null;
+  }
+
+  /// The first address of a discovered server that answers with the
+  /// certificate it announced, or null.
+  Future<Uri?> locate(DiscoveredServer server) async {
+    for (final host in server.hosts) {
+      final address = Uri(scheme: 'https', host: host, port: server.port);
+      final certificate = await certificateOf(address);
+      if (certificate?.fingerprint == server.fingerprint) return address;
+    }
+    return null;
   }
 
   Future<void> shutDown() async => localCore?.stop();
