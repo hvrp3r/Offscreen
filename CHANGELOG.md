@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, and network access limited to the hosts each extension declares.
 - Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film.
 - The core loads the extensions bundled with it and serves their collections, items and playable media in the control API.
+- Extension developer guide in the documentation, in English and French, with a tutorial that builds a content source.
 - The films of the content sources are listed in the library with their poster and license, and played from the Internet Archive.
 - The TV client verifies the certificate of a film's server before it plays from an external HTTPS address.
 - A film can have several versions, listed on its title page with their source: one press plays the preferred one.

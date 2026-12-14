@@ -97,6 +97,7 @@ scripts/docs.sh serve
 
 - [Architecture](docs/src/architecture.md)
 - [Architecture decisions](docs/src/adr/README.md)
+- [Writing extensions](docs/src/extensions/README.md)
 - [Technical reference](docs/technical/)
 
 ## Contributing

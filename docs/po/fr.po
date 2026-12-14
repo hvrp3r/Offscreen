@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Offscreen\n"
-"POT-Creation-Date: 2026-10-21T23:54:27Z\n"
+"POT-Creation-Date: 2026-12-14T05:28:33Z\n"
 "PO-Revision-Date: 2026-10-21T22:24:14Z\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -50,6 +50,34 @@ msgstr "ADR-0004 Extensions WebAssembly"
 #: src/SUMMARY.md:13 src/adr/0005-network-protocols.md:1
 msgid "ADR-0005 Network protocols"
 msgstr "ADR-0005 Protocoles réseau"
+
+#: src/SUMMARY.md:15
+msgid "Extension development"
+msgstr "Développement d'extensions"
+
+#: src/SUMMARY.md:17 src/extensions/index.md:1
+msgid "Writing extensions"
+msgstr "Écrire une extension"
+
+#: src/SUMMARY.md:18 src/extensions/tutorial.md:1
+msgid "Tutorial: a content source"
+msgstr "Tutoriel : une source de contenu"
+
+#: src/SUMMARY.md:19 src/extensions/package.md:1
+msgid "Package and manifest"
+msgstr "Paquet et manifeste"
+
+#: src/SUMMARY.md:20 src/extensions/api.md:1
+msgid "API"
+msgstr "API"
+
+#: src/SUMMARY.md:21 src/extensions/runtime.md:1
+msgid "Isolation, limits and lifecycle"
+msgstr "Isolation, limites et cycle de vie"
+
+#: src/SUMMARY.md:22 src/extensions/publishing.md:1
+msgid "Publishing"
+msgstr "Publier"
 
 #: src/introduction.md:1
 msgid "Offscreen"
@@ -397,3 +425,1462 @@ msgstr "**Décision.** Plusieurs protocoles derrière un même contrat de source
 #: src/adr/0005-network-protocols.md:13
 msgid "**Consequences.** Most homes work from the first release. NFS needs a read-only NFSv3 client written in the project and, on Linux, permission to use a privileged port, granted at install. When an NFS connection is refused, the user is offered SMB with a clear message."
 msgstr "**Conséquences.** La plupart des foyers fonctionnent dès la première version. NFS demande un client NFSv3 en lecture seule développé dans le projet et, sous Linux, la permission d'utiliser un port privilégié, accordée à l'installation. Quand une connexion NFS est refusée, SMB est proposé à l'utilisateur avec un message clair."
+
+#: src/extensions/index.md:3
+msgid "An extension adds content to Offscreen without changing the core. It is a single `.offx` file that holds a manifest and a WebAssembly module. The core runs the module in a sandbox and treats it as untrusted: an extension reaches only what its manifest asks for and the person running the core grants."
+msgstr "Une extension ajoute du contenu à Offscreen sans modifier le core. C'est un seul fichier `.offx` qui contient un manifeste et un module WebAssembly. Le core exécute le module dans une sandbox et le considère comme non fiable : une extension n'atteint que ce que son manifeste demande et que la personne qui fait tourner le core accorde."
+
+#: src/extensions/index.md:5
+msgid "This guide describes what the core does today. Extension API 1.0 runs one kind of extension, the **content source**: a catalog of films that are listed in the library and streamed over HTTPS."
+msgstr "Ce guide décrit ce que le core fait aujourd'hui. La version 1.0 de l'API des extensions exécute un seul genre d'extension, la **source de contenu** : un catalogue de films listés dans la médiathèque et diffusés en HTTPS."
+
+#: src/extensions/index.md:7
+msgid "Page"
+msgstr "Page"
+
+#: src/extensions/index.md:7 src/extensions/package.md:7
+msgid "Content"
+msgstr "Contenu"
+
+#: src/extensions/index.md:9
+msgid "[Tutorial](tutorial.md)"
+msgstr "[Tutoriel](tutorial.md)"
+
+#: src/extensions/index.md:9
+msgid "Build a content source from an empty folder, then run it"
+msgstr "Construire une source de contenu depuis un dossier vide, puis l'exécuter"
+
+#: src/extensions/index.md:10
+msgid "[Package and manifest](package.md)"
+msgstr "[Paquet et manifeste](package.md)"
+
+#: src/extensions/index.md:10
+msgid "Files of a package, manifest fields, permissions, building"
+msgstr "Fichiers d'un paquet, champs du manifeste, permissions, construction"
+
+#: src/extensions/index.md:11
+msgid "[API](api.md)"
+msgstr "[API](api.md)"
+
+#: src/extensions/index.md:11
+msgid "Functions to export, host functions, JavaScript runtime"
+msgstr "Fonctions à exporter, fonctions de l'hôte, runtime JavaScript"
+
+#: src/extensions/index.md:12
+msgid "[Isolation, limits and lifecycle](runtime.md)"
+msgstr "[Isolation, limites et cycle de vie](runtime.md)"
+
+#: src/extensions/index.md:12
+msgid "Sandbox, limits, loading, errors, debugging"
+msgstr "Sandbox, limites, chargement, erreurs, débogage"
+
+#: src/extensions/index.md:13
+msgid "[Publishing](publishing.md)"
+msgstr "[Publier](publishing.md)"
+
+#: src/extensions/index.md:13
+msgid "Handing a package to people, or contributing it"
+msgstr "Transmettre un paquet à d'autres, ou le proposer au projet"
+
+#: src/extensions/index.md:15
+msgid "Offscreen ships one extension, [Free films](https://github.com/hvrp3r/Offscreen/tree/main/extensions/internet-archive), which is a complete example."
+msgstr "Offscreen est livré avec une extension, [Films libres](https://github.com/hvrp3r/Offscreen/tree/main/extensions/internet-archive), qui constitue un exemple complet."
+
+#: src/extensions/index.md:17
+msgid "Not built yet"
+msgstr "Pas encore développé"
+
+#: src/extensions/index.md:19
+msgid "The design of Offscreen includes the following. None of it exists today, so an extension cannot rely on it."
+msgstr "La conception d'Offscreen prévoit les éléments suivants. Aucun n'existe aujourd'hui : une extension ne peut pas compter dessus."
+
+#: src/extensions/index.md:21
+msgid "Planned"
+msgstr "Prévu"
+
+#: src/extensions/index.md:21
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#: src/extensions/index.md:23
+msgid "Installing, updating and removing extensions from the interface"
+msgstr "Installer, mettre à jour et retirer des extensions depuis l'interface"
+
+#: src/extensions/index.md:23
+msgid "Files are copied by hand and read when the core starts"
+msgstr "Les fichiers sont copiés à la main et lus au démarrage du core"
+
+#: src/extensions/index.md:24
+msgid "A screen showing the requested permissions for consent"
+msgstr "Un écran présentant les permissions demandées pour obtenir le consentement"
+
+#: src/extensions/index.md:24
+msgid "Grants are written in the configuration of the core"
+msgstr "Les permissions accordées sont écrites dans la configuration du core"
+
+#: src/extensions/index.md:25
+msgid "A catalog of extensions and signed packages"
+msgstr "Un catalogue d'extensions et des paquets signés"
+
+#: src/extensions/index.md:25
+msgid "A package is a plain file without a signature"
+msgstr "Un paquet est un simple fichier sans signature"
+
+#: src/extensions/index.md:26
+msgid "`metadata`, `widget`, `service` and `theme` extensions"
+msgstr "Les extensions `metadata`, `widget`, `service` et `theme`"
+
+#: src/extensions/index.md:26
+msgid "The manifest accepts these types, and the core loads none of them"
+msgstr "Le manifeste accepte ces types, et le core n'en charge aucun"
+
+#: src/extensions/index.md:27
+msgid "The `library.read`, `library.write`, `playback.read`, `playback.control`, `profile.read`, `storage`, `ui.home` and `notifications` permissions"
+msgstr "Les permissions `library.read`, `library.write`, `playback.read`, `playback.control`, `profile.read`, `storage`, `ui.home` et `notifications`"
+
+#: src/extensions/index.md:27
+msgid "The manifest accepts `network` only"
+msgstr "Le manifeste n'accepte que `network`"
+
+#: src/extensions/index.md:28
+msgid "Settings chosen by the user, such as an API key, and event subscriptions"
+msgstr "Des réglages choisis par l'utilisateur, comme une clé d'API, et des abonnements aux événements"
+
+#: src/extensions/index.md:28
+msgid "No manifest field and no host function"
+msgstr "Aucun champ de manifeste ni fonction de l'hôte"
+
+#: src/extensions/index.md:29
+msgid "Translations and icons shipped in a package"
+msgstr "Des traductions et des icônes livrées dans un paquet"
+
+#: src/extensions/index.md:29
+msgid "Ignored: titles and descriptions are shown as the extension writes them"
+msgstr "Ignorées : les titres et les descriptions sont affichés tels que l'extension les écrit"
+
+#: src/extensions/index.md:30
+msgid "The `@offscreen/sdk` package and the `npx offscreen build`, `dev` and `test` commands"
+msgstr "Le paquet `@offscreen/sdk` et les commandes `npx offscreen build`, `dev` et `test`"
+
+#: src/extensions/index.md:30
+msgid "Extensions use the Extism JavaScript PDK directly, without a development mode or source maps"
+msgstr "Les extensions utilisent directement le PDK JavaScript d'Extism, sans mode développement ni source maps"
+
+#: src/extensions/index.md:31
+msgid "Restarting a stopped extension, disabling one that keeps failing, and telling clients"
+msgstr "Redémarrer une extension arrêtée, désactiver celle qui échoue sans cesse et prévenir les clients"
+
+#: src/extensions/index.md:31
+msgid "A stopped extension stays stopped until the core restarts"
+msgstr "Une extension arrêtée le reste jusqu'au redémarrage du core"
+
+#: src/extensions/index.md:32
+msgid "Recognizing that a film of a source and a local file are the same film"
+msgstr "Reconnaître qu'un film d'une source et un fichier local sont le même film"
+
+#: src/extensions/index.md:32
+msgid "Each item of a source is listed as a film of its own"
+msgstr "Chaque élément d'une source est listé comme un film à part entière"
+
+#: src/extensions/tutorial.md:3
+msgid "This tutorial builds **Commons videos**, an extension that lists freely licensed videos of [Wikimedia Commons](https://commons.wikimedia.org) in the Offscreen library. It starts with one hard-coded film, then asks the Wikimedia API for more."
+msgstr "Ce tutoriel construit **Commons videos**, une extension qui liste dans la médiathèque d'Offscreen des vidéos sous licence libre de [Wikimedia Commons](https://commons.wikimedia.org). Elle commence avec un seul film écrit en dur, puis en demande d'autres à l'API de Wikimedia."
+
+#: src/extensions/tutorial.md:5
+msgid "What you need"
+msgstr "Ce qu'il faut"
+
+#: src/extensions/tutorial.md:7
+msgid "An x86-64 computer running Linux or Windows. The extension compilers are not provided for other systems."
+msgstr "Un ordinateur x86-64 sous Linux ou Windows. Les compilateurs d'extensions ne sont pas fournis pour les autres systèmes."
+
+#: src/extensions/tutorial.md:8
+msgid "Git, the [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) with npm, and Python 3."
+msgstr "Git, le [SDK .NET 10](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) avec npm, et Python 3."
+
+#: src/extensions/tutorial.md:9
+msgid "On Windows, the [Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). Run the commands in Git Bash, which comes with Git."
+msgstr "Sous Windows, le [redistribuable Visual C++](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist). Lancez les commandes dans Git Bash, fourni avec Git."
+
+#: src/extensions/tutorial.md:10
+msgid "Internet access, for the compilers, the packages and Wikimedia Commons."
+msgstr "Un accès à internet, pour les compilateurs, les paquets et Wikimedia Commons."
+
+#: src/extensions/tutorial.md:12
+msgid "1. Get the repository"
+msgstr "1. Récupérer le dépôt"
+
+#: src/extensions/tutorial.md:14
+msgid "The repository holds the build script and the core that runs your extension."
+msgstr "Le dépôt contient le script de construction et le core qui exécute votre extension."
+
+#: src/extensions/tutorial.md:21
+msgid "Every command below runs from this folder."
+msgstr "Toutes les commandes qui suivent se lancent depuis ce dossier."
+
+#: src/extensions/tutorial.md:23
+msgid "2. Describe the extension"
+msgstr "2. Décrire l'extension"
+
+#: src/extensions/tutorial.md:25
+msgid "Each folder of `extensions/` that has a `manifest.json` is one extension."
+msgstr "Chaque dossier de `extensions/` qui contient un `manifest.json` est une extension."
+
+#: src/extensions/tutorial.md:31
+msgid "Create `extensions/commons-videos/manifest.json`:"
+msgstr "Créez `extensions/commons-videos/manifest.json` :"
+
+#: src/extensions/tutorial.md:35
+msgid "\"$schema\""
+msgstr "\"$schema\""
+
+#: src/extensions/tutorial.md:35
+msgid "\"../../sdk/schemas/manifest.schema.json\""
+msgstr "\"../../sdk/schemas/manifest.schema.json\""
+
+#: src/extensions/tutorial.md:36 src/extensions/package.md:20
+msgid "\"id\""
+msgstr "\"id\""
+
+#: src/extensions/tutorial.md:36 src/extensions/package.md:20
+#: src/extensions/package.md:66
+msgid "\"org.example.commons-videos\""
+msgstr "\"org.example.commons-videos\""
+
+#: src/extensions/tutorial.md:37 src/extensions/tutorial.md:57
+#: src/extensions/package.md:21
+msgid "\"name\""
+msgstr "\"name\""
+
+#: src/extensions/tutorial.md:37 src/extensions/package.md:21
+msgid "\"Commons videos\""
+msgstr "\"Commons videos\""
+
+#: src/extensions/tutorial.md:38 src/extensions/package.md:22
+msgid "\"version\""
+msgstr "\"version\""
+
+#: src/extensions/tutorial.md:38 src/extensions/package.md:22
+msgid "\"1.0.0\""
+msgstr "\"1.0.0\""
+
+#: src/extensions/tutorial.md:39 src/extensions/package.md:23
+msgid "\"apiVersion\""
+msgstr "\"apiVersion\""
+
+#: src/extensions/tutorial.md:39 src/extensions/package.md:23
+msgid "\"^1.0\""
+msgstr "\"^1.0\""
+
+#: src/extensions/tutorial.md:40 src/extensions/package.md:24
+msgid "\"author\""
+msgstr "\"author\""
+
+#: src/extensions/tutorial.md:40 src/extensions/package.md:24
+msgid "\"Your name\""
+msgstr "\"Your name\""
+
+#: src/extensions/tutorial.md:41 src/extensions/package.md:25
+msgid "\"description\""
+msgstr "\"description\""
+
+#: src/extensions/tutorial.md:41 src/extensions/package.md:25
+msgid "\"Freely licensed videos from Wikimedia Commons.\""
+msgstr "\"Freely licensed videos from Wikimedia Commons.\""
+
+#: src/extensions/tutorial.md:42 src/extensions/tutorial.md:59
+#: src/extensions/package.md:26
+msgid "\"license\""
+msgstr "\"license\""
+
+#: src/extensions/tutorial.md:42 src/extensions/tutorial.md:59
+#: src/extensions/package.md:26
+msgid "\"AGPL-3.0-or-later\""
+msgstr "\"AGPL-3.0-or-later\""
+
+#: src/extensions/tutorial.md:43 src/extensions/tutorial.md:76
+#: src/extensions/package.md:27
+msgid "\"types\""
+msgstr "\"types\""
+
+#: src/extensions/tutorial.md:43 src/extensions/package.md:27
+msgid "\"source\""
+msgstr "\"source\""
+
+#: src/extensions/tutorial.md:44 src/extensions/package.md:28
+msgid "\"permissions\""
+msgstr "\"permissions\""
+
+#: src/extensions/tutorial.md:44 src/extensions/package.md:28
+#: src/extensions/package.md:66
+msgid "\"network\""
+msgstr "\"network\""
+
+#: src/extensions/tutorial.md:45 src/extensions/package.md:29
+msgid "\"hosts\""
+msgstr "\"hosts\""
+
+#: src/extensions/tutorial.md:45 src/extensions/package.md:29
+msgid "\"commons.wikimedia.org\""
+msgstr "\"commons.wikimedia.org\""
+
+#: src/extensions/tutorial.md:45 src/extensions/package.md:29
+msgid "\"upload.wikimedia.org\""
+msgstr "\"upload.wikimedia.org\""
+
+#: src/extensions/tutorial.md:45 src/extensions/package.md:29
+msgid "\"thumb.wikimedia.org\""
+msgstr "\"thumb.wikimedia.org\""
+
+#: src/extensions/tutorial.md:49
+msgid "Use a domain you own in place of `org.example`. The `hosts` are the only places the extension may contact, and the only places its videos and posters may come from. See [Package and manifest](package.md) for every field."
+msgstr "Remplacez `org.example` par un domaine qui vous appartient. Les `hosts` sont les seuls endroits que l'extension peut contacter, et les seuls d'où peuvent venir ses vidéos et ses affiches. Voir [Paquet et manifeste](package.md) pour chaque champ."
+
+#: src/extensions/tutorial.md:51
+msgid "3. Set up TypeScript"
+msgstr "3. Mettre en place TypeScript"
+
+#: src/extensions/tutorial.md:53
+msgid "Create `extensions/commons-videos/package.json`:"
+msgstr "Créez `extensions/commons-videos/package.json` :"
+
+#: src/extensions/tutorial.md:57
+msgid "\"offscreen-extension-commons-videos\""
+msgstr "\"offscreen-extension-commons-videos\""
+
+#: src/extensions/tutorial.md:58
+msgid "\"private\""
+msgstr "\"private\""
+
+#: src/extensions/tutorial.md:60
+msgid "\"devDependencies\""
+msgstr "\"devDependencies\""
+
+#: src/extensions/tutorial.md:61
+msgid "\"esbuild\""
+msgstr "\"esbuild\""
+
+#: src/extensions/tutorial.md:61
+msgid "\"0.28.2\""
+msgstr "\"0.28.2\""
+
+#: src/extensions/tutorial.md:62
+msgid "\"typescript\""
+msgstr "\"typescript\""
+
+#: src/extensions/tutorial.md:62
+msgid "\"7.0.2\""
+msgstr "\"7.0.2\""
+
+#: src/extensions/tutorial.md:67
+msgid "Create `extensions/commons-videos/tsconfig.json`:"
+msgstr "Créez `extensions/commons-videos/tsconfig.json` :"
+
+#: src/extensions/tutorial.md:71
+msgid "\"compilerOptions\""
+msgstr "\"compilerOptions\""
+
+#: src/extensions/tutorial.md:72
+msgid "\"target\""
+msgstr "\"target\""
+
+#: src/extensions/tutorial.md:72 src/extensions/tutorial.md:75
+msgid "\"es2020\""
+msgstr "\"es2020\""
+
+#: src/extensions/tutorial.md:73
+msgid "\"module\""
+msgstr "\"module\""
+
+#: src/extensions/tutorial.md:73
+msgid "\"esnext\""
+msgstr "\"esnext\""
+
+#: src/extensions/tutorial.md:74
+msgid "\"moduleResolution\""
+msgstr "\"moduleResolution\""
+
+#: src/extensions/tutorial.md:74
+msgid "\"bundler\""
+msgstr "\"bundler\""
+
+#: src/extensions/tutorial.md:75
+msgid "\"lib\""
+msgstr "\"lib\""
+
+#: src/extensions/tutorial.md:77
+msgid "\"strict\""
+msgstr "\"strict\""
+
+#: src/extensions/tutorial.md:78
+msgid "\"noEmit\""
+msgstr "\"noEmit\""
+
+#: src/extensions/tutorial.md:80
+msgid "\"include\""
+msgstr "\"include\""
+
+#: src/extensions/tutorial.md:80
+msgid "\"src\""
+msgstr "\"src\""
+
+#: src/extensions/tutorial.md:81
+msgid "\"exclude\""
+msgstr "\"exclude\""
+
+#: src/extensions/tutorial.md:81
+msgid "\"src/interface.d.ts\""
+msgstr "\"src/interface.d.ts\""
+
+#: src/extensions/tutorial.md:85
+msgid "Install the packages. This writes `package-lock.json`, which the build script requires. npm may warn that it skipped the install script of esbuild; the build does not need it."
+msgstr "Installez les paquets. Cette commande écrit `package-lock.json`, que le script de construction exige. npm peut avertir qu'il n'a pas lancé le script d'installation d'esbuild ; la construction n'en a pas besoin."
+
+#: src/extensions/tutorial.md:91
+msgid "4. Write a first version"
+msgstr "4. Écrire une première version"
+
+#: src/extensions/tutorial.md:93
+msgid "Create `src/interface.d.ts` in the extension folder. It tells the compiler which functions the module exports:"
+msgstr "Créez `src/interface.d.ts` dans le dossier de l'extension. Il indique au compilateur les fonctions que le module exporte :"
+
+#: src/extensions/tutorial.md:95
+msgid "```ts\ndeclare module \"main\" {\n  export function source_collections(): I32;\n  export function source_items(): I32;\n  export function source_resolve(): I32;\n}\n```"
+msgstr "```ts\ndeclare module \"main\" {\n  export function source_collections(): I32;\n  export function source_items(): I32;\n  export function source_resolve(): I32;\n}\n```"
+
+#: src/extensions/tutorial.md:103
+msgid "Create `src/runtime.d.ts`, which gives TypeScript the parts of the runtime that the extension uses:"
+msgstr "Créez `src/runtime.d.ts`, qui donne à TypeScript les parties du runtime que l'extension utilise :"
+
+#: src/extensions/tutorial.md:114
+msgid "Create `src/index.ts`:"
+msgstr "Créez `src/index.ts` :"
+
+#: src/extensions/tutorial.md:116
+msgid "```ts\nconst MOONWALK = {\n  id: \"moonwalk\",\n  title: \"Apollo 11 moonwalk\",\n  license: { name: \"Public domain\", url: \"https://creativecommons.org/publicdomain/mark/1.0/\" },\n  year: 1969,\n  credit: \"NASA\",\n};\n\nconst MOONWALK_FILE =\n  \"https://upload.wikimedia.org/wikipedia/commons/8/83/\" +\n  \"Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm\";\n\nfunction reply(value: unknown): void {\n  Host.outputString(JSON.stringify(value));\n}\n\nfunction source_collections(): void {\n  reply({ collections: [{ id: \"space\", title: \"Space\" }] });\n}\n\nfunction source_items(): void {\n  reply({ items: [MOONWALK] });\n}\n\nfunction source_resolve(): void {\n  reply({ url: MOONWALK_FILE, mimeType: \"video/webm\" });\n}\n\nmodule.exports = { source_collections, source_items, source_resolve };\n```"
+msgstr "```ts\nconst MOONWALK = {\n  id: \"moonwalk\",\n  title: \"Apollo 11 moonwalk\",\n  license: { name: \"Public domain\", url: \"https://creativecommons.org/publicdomain/mark/1.0/\" },\n  year: 1969,\n  credit: \"NASA\",\n};\n\nconst MOONWALK_FILE =\n  \"https://upload.wikimedia.org/wikipedia/commons/8/83/\" +\n  \"Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm\";\n\nfunction reply(value: unknown): void {\n  Host.outputString(JSON.stringify(value));\n}\n\nfunction source_collections(): void {\n  reply({ collections: [{ id: \"space\", title: \"Space\" }] });\n}\n\nfunction source_items(): void {\n  reply({ items: [MOONWALK] });\n}\n\nfunction source_resolve(): void {\n  reply({ url: MOONWALK_FILE, mimeType: \"video/webm\" });\n}\n\nmodule.exports = { source_collections, source_items, source_resolve };\n```"
+
+#: src/extensions/tutorial.md:148
+msgid "A content source answers three questions: which collections it has, which films a collection holds, and where the video of a film is. Each function reads one JSON value and writes one. A film without a title or a license is not listed."
+msgstr "Une source de contenu répond à trois questions : quelles collections elle propose, quels films contient une collection, et où se trouve la vidéo d'un film. Chaque fonction lit une valeur JSON et en écrit une. Un film sans titre ou sans licence n'est pas listé."
+
+#: src/extensions/tutorial.md:150
+msgid "5. Build"
+msgstr "5. Construire"
+
+#: src/extensions/tutorial.md:156
+msgid "The first run downloads the compilers into `extensions/.tools` and checks them. The script then type-checks, compiles and packages every extension. Yours is written to `extensions/commons-videos/dist/commons-videos.offx`."
+msgstr "La première exécution télécharge les compilateurs dans `extensions/.tools` et les vérifie. Le script vérifie ensuite les types, compile et empaquette chaque extension. La vôtre est écrite dans `extensions/commons-videos/dist/commons-videos.offx`."
+
+#: src/extensions/tutorial.md:158
+msgid "6. Run it"
+msgstr "6. L'exécuter"
+
+#: src/extensions/tutorial.md:160
+msgid "Start a core with its own empty data folder, so that your library is left alone. Building the core copies the packages beside it."
+msgstr "Démarrez un core avec son propre dossier de données vide, pour ne pas toucher à votre médiathèque. Construire le core copie les paquets à côté de lui."
+
+#: src/extensions/tutorial.md:169
+msgid "The last line grants the `network` permission to your extension. Nothing is granted by default to an extension you wrote. If a core already uses port 8420 on this computer, add `--Server:Port=8499` and use that port below."
+msgstr "La dernière ligne accorde la permission `network` à votre extension. Rien n'est accordé par défaut à une extension que vous avez écrite. Si un core utilise déjà le port 8420 sur cet ordinateur, ajoutez `--Server:Port=8499` et utilisez ce port dans la suite."
+
+#: src/extensions/tutorial.md:171
+msgid "In a second terminal, call the extension through the core:"
+msgstr "Dans un second terminal, appelez l'extension à travers le core :"
+
+#: src/extensions/tutorial.md:180
+msgid "The last command answers:"
+msgstr "La dernière commande répond :"
+
+#: src/extensions/tutorial.md:183
+msgid "\"url\""
+msgstr "\"url\""
+
+#: src/extensions/tutorial.md:183
+msgid "\"https://upload.wikimedia.org/wikipedia/commons/8/83/Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm\""
+msgstr "\"https://upload.wikimedia.org/wikipedia/commons/8/83/Restored_Apollo_11_Moonwalk_-_Original_NASA_EVA_Mission_Video_-_Walking_on_the_Moon.webm\""
+
+#: src/extensions/tutorial.md:183
+msgid "\"mimeType\""
+msgstr "\"mimeType\""
+
+#: src/extensions/tutorial.md:183
+msgid "\"video/webm\""
+msgstr "\"video/webm\""
+
+#: src/extensions/tutorial.md:186
+msgid "Stop the core with `Ctrl+C`."
+msgstr "Arrêtez le core avec `Ctrl+C`."
+
+#: src/extensions/tutorial.md:188
+msgid "7. Ask Wikimedia Commons"
+msgstr "7. Interroger Wikimedia Commons"
+
+#: src/extensions/tutorial.md:190
+msgid "The sandbox has no network of its own. The core makes requests for the extension through a host function, `http_get`, which the `network` permission provides."
+msgstr "La sandbox n'a aucun accès réseau propre. Le core fait les requêtes à la place de l'extension au moyen d'une fonction de l'hôte, `http_get`, fournie par la permission `network`."
+
+#: src/extensions/tutorial.md:192
+msgid "Add this block at the end of `src/interface.d.ts`:"
+msgstr "Ajoutez ce bloc à la fin de `src/interface.d.ts` :"
+
+#: src/extensions/tutorial.md:194 src/extensions/api.md:71
+msgid "```ts\ndeclare module \"extism:host\" {\n  interface user {\n    http_get(ptr: I64): I64;\n  }\n}\n```"
+msgstr "```ts\ndeclare module \"extism:host\" {\n  interface user {\n    http_get(ptr: I64): I64;\n  }\n}\n```"
+
+#: src/extensions/tutorial.md:202
+msgid "Replace `src/runtime.d.ts`:"
+msgstr "Remplacez `src/runtime.d.ts` :"
+
+#: src/extensions/tutorial.md:219
+msgid "Create `src/http.ts`. The function takes and returns JSON placed in the memory of the extension:"
+msgstr "Créez `src/http.ts`. La fonction reçoit et renvoie du JSON placé dans la mémoire de l'extension :"
+
+#: src/extensions/tutorial.md:242
+msgid "Replace `src/index.ts`:"
+msgstr "Remplacez `src/index.ts` :"
+
+#: src/extensions/tutorial.md:244
+msgid "```ts\nimport { getJson } from \"./http\";\n\nconst API = \"https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2\";\nconst DETAILS =\n  \"&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=480\" +\n  \"&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CObjectName\";\nconst PAGE_SIZE = 20;\nconst LAST_OFFSET = 80;\n\nconst COLLECTIONS = [\n  { id: \"apollo\", title: \"Apollo program\", search: \"Apollo 11\" },\n  { id: \"aurora\", title: \"Auroras\", search: \"aurora borealis\" },\n];\n\ninterface Page {\n  pageid: number;\n  title: string;\n  imageinfo?: {\n    url: string;\n    mime: string;\n    duration?: number;\n    thumburl?: string;\n    descriptionurl?: string;\n    extmetadata?: Record<string, { value: string } | undefined>;\n  }[];\n}\n\ninterface Answer {\n  continue?: { gsroffset?: number };\n  query?: { pages: Page[] };\n}\n\nfunction reply(value: unknown): void {\n  Host.outputString(JSON.stringify(value));\n}\n\nfunction plainText(html: string | undefined) {\n  return html?.replace(/<[^>]*>/g, \" \").replace(/\\s+/g, \" \").trim() || undefined;\n}\n\nfunction license(metadata: Record<string, { value: string } | undefined> | undefined) {\n  const name = plainText(metadata?.LicenseShortName?.value);\n  if (name === \"Public domain\") {\n    return { name, url: \"https://creativecommons.org/publicdomain/mark/1.0/\" };\n  }\n  const url = metadata?.LicenseUrl?.value.replace(/^http:/, \"https:\");\n  return name && url && /^(CC0|CC BY(-SA)?( |$))/.test(name) ? { name, url } : undefined;\n}\n\nfunction toItem(page: Page) {\n  const file = page.imageinfo?.[0];\n  const terms = license(file?.extmetadata);\n  if (!file || file.mime !== \"video/webm\" || !terms) {\n    return undefined;\n  }\n  return {\n    id: String(page.pageid),\n    title: plainText(file.extmetadata?.ObjectName?.value) ?? page.title,\n    license: terms,\n    credit: plainText(file.extmetadata?.Artist?.value),\n    durationSeconds: file.duration === undefined ? undefined : Math.round(file.duration),\n    posterUrl: file.thumburl,\n    pageUrl: file.descriptionurl,\n  };\n}\n\nfunction source_collections(): void {\n  reply({ collections: COLLECTIONS });\n}\n\nfunction source_items(): void {\n  const { collectionId, cursor } = JSON.parse(Host.inputString());\n  const collection = COLLECTIONS.find((candidate) => candidate.id === collectionId);\n  if (!collection) {\n    throw new Error(\"Unknown collection.\");\n  }\n  const offset = cursor === undefined ? 0 : Number(cursor);\n  if (!Number.isInteger(offset) || offset < 0 || offset > LAST_OFFSET) {\n    throw new Error(\"Unknown page.\");\n  }\n\n  const search = encodeURIComponent(`filetype:video ${collection.search}`);\n  const answer = getJson<Answer>(\n    `${API}&generator=search&gsrnamespace=6&gsrlimit=${PAGE_SIZE}` +\n      `&gsroffset=${offset}&gsrsearch=${search}${DETAILS}`,\n  );\n  const next = answer.continue?.gsroffset;\n  reply({\n    items: (answer.query?.pages ?? []).map(toItem).filter(Boolean),\n    nextCursor: next !== undefined && next <= LAST_OFFSET ? String(next) : undefined,\n  });\n}\n\nfunction source_resolve(): void {\n  const { itemId } = JSON.parse(Host.inputString());\n  if (typeof itemId !== \"string\" || !/^[0-9]{1,12}$/.test(itemId)) {\n    throw new Error(\"Unknown video.\");\n  }\n  const page = getJson<Answer>(`${API}&pageids=${itemId}${DETAILS}`).query?.pages[0];\n  if (!page || !toItem(page)) {\n    throw new Error(\"This video is not part of the catalog.\");\n  }\n  reply({ url: page.imageinfo![0].url, mimeType: \"video/webm\" });\n}\n\nmodule.exports = { source_collections, source_items, source_resolve };\n```"
+msgstr "```ts\nimport { getJson } from \"./http\";\n\nconst API = \"https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2\";\nconst DETAILS =\n  \"&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=480\" +\n  \"&iiextmetadatafilter=LicenseShortName%7CLicenseUrl%7CArtist%7CObjectName\";\nconst PAGE_SIZE = 20;\nconst LAST_OFFSET = 80;\n\nconst COLLECTIONS = [\n  { id: \"apollo\", title: \"Apollo program\", search: \"Apollo 11\" },\n  { id: \"aurora\", title: \"Auroras\", search: \"aurora borealis\" },\n];\n\ninterface Page {\n  pageid: number;\n  title: string;\n  imageinfo?: {\n    url: string;\n    mime: string;\n    duration?: number;\n    thumburl?: string;\n    descriptionurl?: string;\n    extmetadata?: Record<string, { value: string } | undefined>;\n  }[];\n}\n\ninterface Answer {\n  continue?: { gsroffset?: number };\n  query?: { pages: Page[] };\n}\n\nfunction reply(value: unknown): void {\n  Host.outputString(JSON.stringify(value));\n}\n\nfunction plainText(html: string | undefined) {\n  return html?.replace(/<[^>]*>/g, \" \").replace(/\\s+/g, \" \").trim() || undefined;\n}\n\nfunction license(metadata: Record<string, { value: string } | undefined> | undefined) {\n  const name = plainText(metadata?.LicenseShortName?.value);\n  if (name === \"Public domain\") {\n    return { name, url: \"https://creativecommons.org/publicdomain/mark/1.0/\" };\n  }\n  const url = metadata?.LicenseUrl?.value.replace(/^http:/, \"https:\");\n  return name && url && /^(CC0|CC BY(-SA)?( |$))/.test(name) ? { name, url } : undefined;\n}\n\nfunction toItem(page: Page) {\n  const file = page.imageinfo?.[0];\n  const terms = license(file?.extmetadata);\n  if (!file || file.mime !== \"video/webm\" || !terms) {\n    return undefined;\n  }\n  return {\n    id: String(page.pageid),\n    title: plainText(file.extmetadata?.ObjectName?.value) ?? page.title,\n    license: terms,\n    credit: plainText(file.extmetadata?.Artist?.value),\n    durationSeconds: file.duration === undefined ? undefined : Math.round(file.duration),\n    posterUrl: file.thumburl,\n    pageUrl: file.descriptionurl,\n  };\n}\n\nfunction source_collections(): void {\n  reply({ collections: COLLECTIONS });\n}\n\nfunction source_items(): void {\n  const { collectionId, cursor } = JSON.parse(Host.inputString());\n  const collection = COLLECTIONS.find((candidate) => candidate.id === collectionId);\n  if (!collection) {\n    throw new Error(\"Unknown collection.\");\n  }\n  const offset = cursor === undefined ? 0 : Number(cursor);\n  if (!Number.isInteger(offset) || offset < 0 || offset > LAST_OFFSET) {\n    throw new Error(\"Unknown page.\");\n  }\n\n  const search = encodeURIComponent(`filetype:video ${collection.search}`);\n  const answer = getJson<Answer>(\n    `${API}&generator=search&gsrnamespace=6&gsrlimit=${PAGE_SIZE}` +\n      `&gsroffset=${offset}&gsrsearch=${search}${DETAILS}`,\n  );\n  const next = answer.continue?.gsroffset;\n  reply({\n    items: (answer.query?.pages ?? []).map(toItem).filter(Boolean),\n    nextCursor: next !== undefined && next <= LAST_OFFSET ? String(next) : undefined,\n  });\n}\n\nfunction source_resolve(): void {\n  const { itemId } = JSON.parse(Host.inputString());\n  if (typeof itemId !== \"string\" || !/^[0-9]{1,12}$/.test(itemId)) {\n    throw new Error(\"Unknown video.\");\n  }\n  const page = getJson<Answer>(`${API}&pageids=${itemId}${DETAILS}`).query?.pages[0];\n  if (!page || !toItem(page)) {\n    throw new Error(\"This video is not part of the catalog.\");\n  }\n  reply({ url: page.imageinfo![0].url, mimeType: \"video/webm\" });\n}\n\nmodule.exports = { source_collections, source_items, source_resolve };\n```"
+
+#: src/extensions/tutorial.md:353
+msgid "Points to copy in your own extensions:"
+msgstr "À reprendre dans vos propres extensions :"
+
+#: src/extensions/tutorial.md:355
+msgid "**Licenses.** Only public domain, CC0, CC BY and CC BY-SA videos are listed. List what may legally be shown, and nothing else."
+msgstr "**Licences.** Seules les vidéos du domaine public, CC0, CC BY et CC BY-SA sont listées. Listez ce qui peut légalement être montré, et rien d'autre."
+
+#: src/extensions/tutorial.md:356
+msgid "**Types.** The core expects whole numbers for `year` and `durationSeconds`, hence `Math.round`."
+msgstr "**Types.** Le core attend des nombres entiers pour `year` et `durationSeconds`, d'où le `Math.round`."
+
+#: src/extensions/tutorial.md:357
+msgid "**Pages.** `nextCursor` asks for one more page and `cursor` receives it. The search stops after five pages."
+msgstr "**Pages.** `nextCursor` demande une page de plus et `cursor` la reçoit. La recherche s'arrête après cinq pages."
+
+#: src/extensions/tutorial.md:358
+msgid "**Caller input.** `source_resolve` receives an identifier from a client, so it checks the identifier and the license again."
+msgstr "**Entrée de l'appelant.** `source_resolve` reçoit un identifiant venant d'un client : elle vérifie donc à nouveau l'identifiant et la licence."
+
+#: src/extensions/tutorial.md:359
+msgid "**Synchronous code.** The exported functions do not use `async`: the runtime has no event loop."
+msgstr "**Code synchrone.** Les fonctions exportées n'utilisent pas `async` : le runtime n'a pas de boucle d'événements."
+
+#: src/extensions/tutorial.md:361
+msgid "Build and start the core again:"
+msgstr "Reconstruisez et redémarrez le core :"
+
+#: src/extensions/tutorial.md:370
+msgid "8. See the films in the library"
+msgstr "8. Voir les films dans la médiathèque"
+
+#: src/extensions/tutorial.md:372
+msgid "Without `--Extensions:Index=false`, the core reads every collection when it starts and adds the films to its library, one page per second. After a few seconds, your films are in the answer to:"
+msgstr "Sans `--Extensions:Index=false`, le core lit toutes les collections à son démarrage et ajoute les films à sa médiathèque, à raison d'une page par seconde. Après quelques secondes, vos films figurent dans la réponse de :"
+
+#: src/extensions/tutorial.md:378
+msgid "A TV client connected to this core shows them with the other films, and plays them from Wikimedia Commons."
+msgstr "Un client TV connecté à ce core les affiche avec les autres films, et les lit depuis Wikimedia Commons."
+
+#: src/extensions/tutorial.md:380
+msgid "When it does not work"
+msgstr "Quand cela ne fonctionne pas"
+
+#: src/extensions/tutorial.md:382
+msgid "The core logs why a package is left out, and keeps running."
+msgstr "Le core consigne la raison pour laquelle un paquet est écarté, et continue de tourner."
+
+#: src/extensions/tutorial.md:384
+msgid "Log or answer"
+msgstr "Journal ou réponse"
+
+#: src/extensions/tutorial.md:384
+msgid "Cause"
+msgstr "Cause"
+
+#: src/extensions/tutorial.md:386
+msgid "`needs the network permission`"
+msgstr "`needs the network permission`"
+
+#: src/extensions/tutorial.md:386
+msgid "The grant is missing from the command line, or `permissions` lacks `network`"
+msgstr "La permission n'est pas accordée sur la ligne de commande, ou `permissions` ne contient pas `network`"
+
+#: src/extensions/tutorial.md:387
+msgid "`The manifest is not valid JSON.`"
+msgstr "`The manifest is not valid JSON.`"
+
+#: src/extensions/tutorial.md:387
+msgid "A syntax error, or a byte order mark at the start of the file"
+msgstr "Une erreur de syntaxe, ou une marque d'ordre des octets (BOM) au début du fichier"
+
+#: src/extensions/tutorial.md:388
+msgid "`is not a manifest field`"
+msgstr "`is not a manifest field`"
+
+#: src/extensions/tutorial.md:388
+msgid "A misspelled or unsupported field"
+msgstr "Un champ mal orthographié ou non pris en charge"
+
+#: src/extensions/tutorial.md:389
+msgid "`is not a new content source`"
+msgstr "`is not a new content source`"
+
+#: src/extensions/tutorial.md:389
+msgid "`types` lacks `source`, or another package has the same `id`"
+msgstr "`types` ne contient pas `source`, ou un autre paquet a le même `id`"
+
+#: src/extensions/tutorial.md:390
+msgid "`is not a content source`"
+msgstr "`is not a content source`"
+
+#: src/extensions/tutorial.md:390
+msgid "One of the three functions is not exported"
+msgstr "L'une des trois fonctions n'est pas exportée"
+
+#: src/extensions/tutorial.md:391
+msgid "`sourceFailed` with `not an allowed host`"
+msgstr "`sourceFailed` avec `not an allowed host`"
+
+#: src/extensions/tutorial.md:391
+msgid "A request to a host that the manifest does not list"
+msgstr "Une requête vers un hôte que le manifeste ne liste pas"
+
+#: src/extensions/tutorial.md:392
+msgid "`sourceInvalid`"
+msgstr "`sourceInvalid`"
+
+#: src/extensions/tutorial.md:392
+msgid "An answer that does not follow the contract, such as a year written as text"
+msgstr "Une réponse qui ne respecte pas le contrat, comme une année écrite en texte"
+
+#: src/extensions/tutorial.md:393
+msgid "`sourceStopped`"
+msgstr "`sourceStopped`"
+
+#: src/extensions/tutorial.md:393
+msgid "The extension crashed or exceeded a limit. Restart the core"
+msgstr "L'extension a planté ou dépassé une limite. Redémarrez le core"
+
+#: src/extensions/tutorial.md:395
+msgid "The core does not show what an extension writes with `console.log`. To inspect a value, throw an error that contains it: the message comes back in the answer of the core. See [Debugging](runtime.md) for more."
+msgstr "Le core n'affiche pas ce qu'une extension écrit avec `console.log`. Pour examiner une valeur, levez une erreur qui la contient : le message revient dans la réponse du core. Voir [Débogage](runtime.md) pour en savoir plus."
+
+#: src/extensions/package.md:3
+msgid "Package"
+msgstr "Paquet"
+
+#: src/extensions/package.md:5
+msgid "A package is a zip archive whose name ends in `.offx`, with these entries at its root:"
+msgstr "Un paquet est une archive zip dont le nom se termine par `.offx`, avec ces entrées à sa racine :"
+
+#: src/extensions/package.md:7
+msgid "Entry"
+msgstr "Entrée"
+
+#: src/extensions/package.md:7 src/extensions/runtime.md:11
+msgid "Limit"
+msgstr "Limite"
+
+#: src/extensions/package.md:9
+msgid "`manifest.json`"
+msgstr "`manifest.json`"
+
+#: src/extensions/package.md:9
+msgid "What the extension is and what it asks for"
+msgstr "Ce qu'est l'extension et ce qu'elle demande"
+
+#: src/extensions/package.md:9
+msgid "64 KiB"
+msgstr "64 Kio"
+
+#: src/extensions/package.md:10
+msgid "`plugin.wasm`"
+msgstr "`plugin.wasm`"
+
+#: src/extensions/package.md:10
+msgid "The WebAssembly module"
+msgstr "Le module WebAssembly"
+
+#: src/extensions/package.md:10
+msgid "16 MiB"
+msgstr "16 Mio"
+
+#: src/extensions/package.md:12
+msgid "Both are required. The core reads them in memory, never writes the package to disk and ignores any other entry. Put the license of your extension in a `LICENSE` entry."
+msgstr "Les deux sont obligatoires. Le core les lit en mémoire, n'écrit jamais le paquet sur le disque et ignore toute autre entrée. Placez la licence de votre extension dans une entrée `LICENSE`."
+
+#: src/extensions/package.md:14
+msgid "Manifest"
+msgstr "Manifeste"
+
+#: src/extensions/package.md:16
+msgid "`manifest.json` is a JSON object encoded in UTF-8 **without** a byte order mark, which some Windows editors and Windows PowerShell add."
+msgstr "`manifest.json` est un objet JSON encodé en UTF-8 **sans** marque d'ordre des octets (BOM), que certains éditeurs Windows et Windows PowerShell ajoutent."
+
+#: src/extensions/package.md:33 src/extensions/api.md:21
+#: src/extensions/api.md:31
+msgid "Field"
+msgstr "Champ"
+
+#: src/extensions/package.md:33 src/extensions/api.md:23
+#: src/extensions/api.md:24 src/extensions/api.md:34
+msgid "Required"
+msgstr "Obligatoire"
+
+#: src/extensions/package.md:33
+msgid "Rule"
+msgstr "Règle"
+
+#: src/extensions/package.md:35 src/extensions/api.md:23
+#: src/extensions/api.md:33
+msgid "`id`"
+msgstr "`id`"
+
+#: src/extensions/package.md:35 src/extensions/package.md:36
+#: src/extensions/package.md:37 src/extensions/package.md:38
+#: src/extensions/package.md:39 src/extensions/package.md:40
+#: src/extensions/package.md:42 src/extensions/package.md:43
+msgid "Yes"
+msgstr "Oui"
+
+#: src/extensions/package.md:35
+msgid "Reverse domain name in lowercase letters, digits and hyphens, such as `org.example.videos`. 100 characters at most. It identifies the extension in the configuration and in the library, so never change it"
+msgstr "Nom de domaine inversé en minuscules, chiffres et traits d'union, comme `org.example.videos`. 100 caractères au plus. Il identifie l'extension dans la configuration et dans la médiathèque : ne le changez jamais"
+
+#: src/extensions/package.md:36
+msgid "`name`"
+msgstr "`name`"
+
+#: src/extensions/package.md:36
+msgid "1 to 60 characters, shown to the user"
+msgstr "1 à 60 caractères, affichés à l'utilisateur"
+
+#: src/extensions/package.md:37
+msgid "`version`"
+msgstr "`version`"
+
+#: src/extensions/package.md:37
+msgid "`major.minor.patch`, with an optional suffix such as `-beta.1`. 40 characters at most"
+msgstr "`major.minor.patch`, avec un suffixe facultatif comme `-beta.1`. 40 caractères au plus"
+
+#: src/extensions/package.md:38
+msgid "`apiVersion`"
+msgstr "`apiVersion`"
+
+#: src/extensions/package.md:38
+msgid "`^major.minor`, the lowest extension API the package works with"
+msgstr "`^major.minor`, la plus ancienne version de l'API des extensions avec laquelle le paquet fonctionne"
+
+#: src/extensions/package.md:39
+msgid "`author`"
+msgstr "`author`"
+
+#: src/extensions/package.md:39
+msgid "1 to 100 characters"
+msgstr "1 à 100 caractères"
+
+#: src/extensions/package.md:40 src/extensions/api.md:25
+msgid "`description`"
+msgstr "`description`"
+
+#: src/extensions/package.md:40
+msgid "1 to 300 characters"
+msgstr "1 à 300 caractères"
+
+#: src/extensions/package.md:41 src/extensions/api.md:35
+msgid "`license`"
+msgstr "`license`"
+
+#: src/extensions/package.md:41
+msgid "No"
+msgstr "Non"
+
+#: src/extensions/package.md:41
+msgid "SPDX expression, 100 characters at most"
+msgstr "Expression SPDX, 100 caractères au plus"
+
+#: src/extensions/package.md:42
+msgid "`types`"
+msgstr "`types`"
+
+#: src/extensions/package.md:42
+msgid "At least one of `source`, `metadata`, `widget`, `service` and `theme`. The core loads a package only if it includes `source`"
+msgstr "Au moins un parmi `source`, `metadata`, `widget`, `service` et `theme`. Le core ne charge un paquet que s'il contient `source`"
+
+#: src/extensions/package.md:43
+msgid "`permissions`"
+msgstr "`permissions`"
+
+#: src/extensions/package.md:43
+msgid "`[]` or `[\"network\"]`"
+msgstr "`[]` ou `[\"network\"]`"
+
+#: src/extensions/package.md:44
+msgid "`hosts`"
+msgstr "`hosts`"
+
+#: src/extensions/package.md:44
+msgid "With `network`"
+msgstr "Avec `network`"
+
+#: src/extensions/package.md:44
+msgid "1 to 20 public host names"
+msgstr "1 à 20 noms d'hôtes publics"
+
+#: src/extensions/package.md:46
+msgid "An unknown field or a duplicate key is an error. The only other accepted key is `$schema`, which lets an editor check the file against [the schema](https://github.com/hvrp3r/Offscreen/blob/main/sdk/schemas/manifest.schema.json) that the core itself applies."
+msgstr "Un champ inconnu ou une clé en double est une erreur. La seule autre clé acceptée est `$schema`, qui permet à un éditeur de vérifier le fichier avec [le schéma](https://github.com/hvrp3r/Offscreen/blob/main/sdk/schemas/manifest.schema.json) que le core applique lui-même."
+
+#: src/extensions/package.md:48
+msgid "The core provides API 1.0. It loads a package that asks for the same major version and at most the same minor version."
+msgstr "Le core fournit l'API 1.0. Il charge un paquet qui demande la même version majeure et au plus la même version mineure."
+
+#: src/extensions/package.md:50
+msgid "Permissions"
+msgstr "Permissions"
+
+#: src/extensions/package.md:52
+msgid "A permission is a group of functions of the core. There is one today:"
+msgstr "Une permission est un groupe de fonctions du core. Il en existe une aujourd'hui :"
+
+#: src/extensions/package.md:54
+msgid "Permission"
+msgstr "Permission"
+
+#: src/extensions/package.md:54
+msgid "Grants"
+msgstr "Donne accès à"
+
+#: src/extensions/package.md:56
+msgid "`network`"
+msgstr "`network`"
+
+#: src/extensions/package.md:56
+msgid "`http_get`: outgoing HTTPS requests to the hosts of the manifest"
+msgstr "`http_get` : des requêtes HTTPS sortantes vers les hôtes du manifeste"
+
+#: src/extensions/package.md:58
+msgid "A permission applies only if the manifest requests it **and** the person running the core grants it. A module that imports a function without the permission does not load."
+msgstr "Une permission ne s'applique que si le manifeste la demande **et** si la personne qui fait tourner le core l'accorde. Un module qui importe une fonction sans en avoir la permission ne se charge pas."
+
+#: src/extensions/package.md:60
+msgid "Grants are part of the configuration of the core, by extension id. In `appsettings.json`:"
+msgstr "Les permissions accordées font partie de la configuration du core, par identifiant d'extension. Dans `appsettings.json` :"
+
+#: src/extensions/package.md:64
+msgid "\"Extensions\""
+msgstr "\"Extensions\""
+
+#: src/extensions/package.md:65
+msgid "\"Grants\""
+msgstr "\"Grants\""
+
+#: src/extensions/package.md:72
+msgid "The same grant on the command line is `--Extensions:Grants:org.example.commons-videos:0=network`."
+msgstr "La même permission s'accorde sur la ligne de commande avec `--Extensions:Grants:org.example.commons-videos:0=network`."
+
+#: src/extensions/package.md:74
+msgid "Hosts"
+msgstr "Hôtes"
+
+#: src/extensions/package.md:76
+msgid "`hosts` lists the only places the extension may reach. It applies to the requests the extension makes and to the addresses it returns: videos, posters and pages."
+msgstr "`hosts` liste les seuls endroits que l'extension peut atteindre. La liste s'applique aux requêtes que fait l'extension et aux adresses qu'elle renvoie : vidéos, affiches et pages."
+
+#: src/extensions/package.md:78
+msgid "A host is a public DNS name, such as `archive.org`. IP addresses and names without a dot are refused."
+msgstr "Un hôte est un nom DNS public, comme `archive.org`. Les adresses IP et les noms sans point sont refusés."
+
+#: src/extensions/package.md:79
+msgid "`*.example.org` covers every subdomain of `example.org`, but not `example.org` itself."
+msgstr "`*.example.org` couvre tous les sous-domaines de `example.org`, mais pas `example.org` lui-même."
+
+#: src/extensions/package.md:80
+msgid "Only `https` on its default port is allowed, without a user name in the address."
+msgstr "Seul `https` sur son port par défaut est autorisé, sans nom d'utilisateur dans l'adresse."
+
+#: src/extensions/package.md:82
+msgid "A content source without hosts cannot play anything, so it needs the `network` permission even if it makes no request. List as few hosts as possible: the user will be asked to accept them."
+msgstr "Une source de contenu sans hôtes ne peut rien faire lire : elle a donc besoin de la permission `network` même si elle ne fait aucune requête. Listez le moins d'hôtes possible : il sera demandé à l'utilisateur de les accepter."
+
+#: src/extensions/package.md:84
+msgid "Building a package"
+msgstr "Construire un paquet"
+
+#: src/extensions/package.md:86
+msgid "`scripts/extensions.sh build` packages every extension of the repository. It runs `npm ci`, type-checks with `tsc`, and puts the `LICENSE` of the repository in the package."
+msgstr "`scripts/extensions.sh build` empaquette toutes les extensions du dépôt. Il lance `npm ci`, vérifie les types avec `tsc` et place la `LICENSE` du dépôt dans le paquet."
+
+#: src/extensions/package.md:88
+msgid "To build outside the repository, or with another license, you need [`extism-js`](https://github.com/extism/js-pdk/releases) 1.7.0 and [Binaryen](https://github.com/WebAssembly/binaryen/releases) 125 on your `PATH`. From a folder laid out as in the [tutorial](tutorial.md), with your `LICENSE` file, after `npm install`:"
+msgstr "Pour construire en dehors du dépôt, ou avec une autre licence, il faut [`extism-js`](https://github.com/extism/js-pdk/releases) 1.7.0 et [Binaryen](https://github.com/WebAssembly/binaryen/releases) 125 dans votre `PATH`. Depuis un dossier organisé comme dans le [tutoriel](tutorial.md), avec votre fichier `LICENSE`, après `npm install` :"
+
+#: src/extensions/package.md:99
+msgid "Any language that compiles to WebAssembly with the [Extism plugin conventions](https://extism.org/docs/concepts/pdk) should work, since the core only sees the module. Only TypeScript is used and tested in this repository."
+msgstr "Tout langage compilable en WebAssembly selon les [conventions des plugins Extism](https://extism.org/docs/concepts/pdk) devrait fonctionner, puisque le core ne voit que le module. Seul TypeScript est utilisé et testé dans ce dépôt."
+
+#: src/extensions/api.md:3
+msgid "The core calls functions that the extension exports, and the extension calls functions that the core provides. Both ways, data is JSON."
+msgstr "Le core appelle des fonctions que l'extension exporte, et l'extension appelle des fonctions que le core fournit. Dans les deux sens, les données sont du JSON."
+
+#: src/extensions/api.md:5
+msgid "Exported functions"
+msgstr "Fonctions exportées"
+
+#: src/extensions/api.md:7
+msgid "An exported function reads its input with `Host.inputString()` and writes its answer with `Host.outputString()`. In TypeScript, list it in `src/interface.d.ts` and assign it to `module.exports`."
+msgstr "Une fonction exportée lit son entrée avec `Host.inputString()` et écrit sa réponse avec `Host.outputString()`. En TypeScript, déclarez-la dans `src/interface.d.ts` et affectez-la à `module.exports`."
+
+#: src/extensions/api.md:9
+msgid "A content source exports these three:"
+msgstr "Une source de contenu exporte ces trois fonctions :"
+
+#: src/extensions/api.md:11
+msgid "Function"
+msgstr "Fonction"
+
+#: src/extensions/api.md:11
+msgid "Input"
+msgstr "Entrée"
+
+#: src/extensions/api.md:11
+msgid "Answer"
+msgstr "Réponse"
+
+#: src/extensions/api.md:13
+msgid "`source_collections`"
+msgstr "`source_collections`"
+
+#: src/extensions/api.md:13
+msgid "`{}`"
+msgstr "`{}`"
+
+#: src/extensions/api.md:13
+msgid "`{\"collections\": [...]}`"
+msgstr "`{\"collections\": [...]}`"
+
+#: src/extensions/api.md:14
+msgid "`source_items`"
+msgstr "`source_items`"
+
+#: src/extensions/api.md:14
+msgid "`{\"collectionId\", \"cursor\"}`"
+msgstr "`{\"collectionId\", \"cursor\"}`"
+
+#: src/extensions/api.md:14
+msgid "`{\"items\": [...], \"nextCursor\"}`"
+msgstr "`{\"items\": [...], \"nextCursor\"}`"
+
+#: src/extensions/api.md:15
+msgid "`source_resolve`"
+msgstr "`source_resolve`"
+
+#: src/extensions/api.md:15
+msgid "`{\"itemId\"}`"
+msgstr "`{\"itemId\"}`"
+
+#: src/extensions/api.md:15
+msgid "`{\"url\", \"mimeType\"}`"
+msgstr "`{\"url\", \"mimeType\"}`"
+
+#: src/extensions/api.md:17
+msgid "To report a failure, throw an error. The core passes the message on and keeps the extension loaded."
+msgstr "Pour signaler un échec, levez une erreur. Le core transmet le message et garde l'extension chargée."
+
+#: src/extensions/api.md:19
+msgid "Collections"
+msgstr "Collections"
+
+#: src/extensions/api.md:21 src/extensions/api.md:31
+msgid "Type"
+msgstr "Type"
+
+#: src/extensions/api.md:23 src/extensions/api.md:24 src/extensions/api.md:25
+#: src/extensions/api.md:33 src/extensions/api.md:34 src/extensions/api.md:38
+#: src/extensions/api.md:39
+msgid "text"
+msgstr "texte"
+
+#: src/extensions/api.md:24 src/extensions/api.md:34
+msgid "`title`"
+msgstr "`title`"
+
+#: src/extensions/api.md:25 src/extensions/api.md:36 src/extensions/api.md:37
+#: src/extensions/api.md:40
+msgid "Optional"
+msgstr "Facultatif"
+
+#: src/extensions/api.md:27
+msgid "A collection without an `id` or a `title` is left out."
+msgstr "Une collection sans `id` ou sans `title` est écartée."
+
+#: src/extensions/api.md:29
+msgid "Items"
+msgstr "Éléments"
+
+#: src/extensions/api.md:33
+msgid "Required. Unique within the source and stable over time"
+msgstr "Obligatoire. Unique dans la source et stable dans le temps"
+
+#: src/extensions/api.md:35
+msgid "`{\"name\", \"url\"}`"
+msgstr "`{\"name\", \"url\"}`"
+
+#: src/extensions/api.md:35
+msgid "Required. The `url` is an `https` address"
+msgstr "Obligatoire. L'`url` est une adresse `https`"
+
+#: src/extensions/api.md:36
+msgid "`year`"
+msgstr "`year`"
+
+#: src/extensions/api.md:36 src/extensions/api.md:37
+msgid "whole number"
+msgstr "nombre entier"
+
+#: src/extensions/api.md:37
+msgid "`durationSeconds`"
+msgstr "`durationSeconds`"
+
+#: src/extensions/api.md:38
+msgid "`credit`"
+msgstr "`credit`"
+
+#: src/extensions/api.md:38
+msgid "Optional, the person or group to attribute"
+msgstr "Facultatif, la personne ou le groupe à créditer"
+
+#: src/extensions/api.md:39
+msgid "`overview`"
+msgstr "`overview`"
+
+#: src/extensions/api.md:39
+msgid "Optional. Returned by the content API, not kept in the library"
+msgstr "Facultatif. Renvoyé par l'API des contenus, pas conservé dans la médiathèque"
+
+#: src/extensions/api.md:40
+msgid "`posterUrl`"
+msgstr "`posterUrl`"
+
+#: src/extensions/api.md:40 src/extensions/api.md:41
+msgid "address on a manifest host"
+msgstr "adresse sur un hôte du manifeste"
+
+#: src/extensions/api.md:41
+msgid "`pageUrl`"
+msgstr "`pageUrl`"
+
+#: src/extensions/api.md:41
+msgid "Optional, the page of the film"
+msgstr "Facultatif, la page du film"
+
+#: src/extensions/api.md:43
+msgid "An item without an `id`, a title or a valid license is left out. A poster or page address outside the manifest hosts is removed from its item. A value of the wrong type, such as `\"year\": \"2008\"`, makes the whole answer invalid."
+msgstr "Un élément sans `id`, sans titre ou sans licence valide est écarté. Une adresse d'affiche ou de page hors des hôtes du manifeste est retirée de son élément. Une valeur du mauvais type, comme `\"year\": \"2008\"`, rend toute la réponse invalide."
+
+#: src/extensions/api.md:45
+msgid "Keep identifiers short and without `/`, because they appear in the addresses of the control API."
+msgstr "Gardez des identifiants courts et sans `/`, car ils apparaissent dans les adresses de l'API de contrôle."
+
+#: src/extensions/api.md:47
+msgid "`cursor` is absent for the first page. Set `nextCursor` to any text you can read back to ask for another page, and leave it out on the last page."
+msgstr "`cursor` est absent pour la première page. Donnez à `nextCursor` n'importe quel texte que vous saurez relire pour demander une autre page, et omettez-le à la dernière page."
+
+#: src/extensions/api.md:49
+msgid "Playing a film"
+msgstr "Lire un film"
+
+#: src/extensions/api.md:51
+msgid "`source_resolve` returns the address of the video and, optionally, its media type. The address must be an `https` address on a manifest host, or the call fails. The player then fetches the video itself, without any header of the extension."
+msgstr "`source_resolve` renvoie l'adresse de la vidéo et, facultativement, son type de média. L'adresse doit être une adresse `https` sur un hôte du manifeste, sinon l'appel échoue. Le lecteur récupère ensuite la vidéo lui-même, sans aucun en-tête de l'extension."
+
+#: src/extensions/api.md:53
+msgid "The identifier comes from a client of the core, so check it before using it in a request."
+msgstr "L'identifiant vient d'un client du core : vérifiez-le avant de l'utiliser dans une requête."
+
+#: src/extensions/api.md:55
+msgid "Films in the library"
+msgstr "Les films dans la médiathèque"
+
+#: src/extensions/api.md:57
+msgid "The core reads the sources to fill its library:"
+msgstr "Le core lit les sources pour remplir sa médiathèque :"
+
+#: src/extensions/api.md:59
+msgid "When it starts, then once a day. After a failure, it tries again 15 minutes later."
+msgstr "À son démarrage, puis une fois par jour. Après un échec, il réessaie 15 minutes plus tard."
+
+#: src/extensions/api.md:60
+msgid "Every collection, one page of each in turn, with one second between pages."
+msgstr "Toutes les collections, une page de chacune à tour de rôle, avec une seconde entre les pages."
+
+#: src/extensions/api.md:61
+msgid "Up to 500 films per source, set by `Extensions:EntriesPerSource`, and 200 pages per reading."
+msgstr "Jusqu'à 500 films par source, réglable avec `Extensions:EntriesPerSource`, et 200 pages par lecture."
+
+#: src/extensions/api.md:63
+msgid "Each item becomes a film of the library, known by the extension id and the item id. A film that the source no longer lists is removed after seven days. `--Extensions:Index=false` turns this reading off."
+msgstr "Chaque élément devient un film de la médiathèque, reconnu par l'identifiant de l'extension et celui de l'élément. Un film que la source ne liste plus est retiré au bout de sept jours. `--Extensions:Index=false` désactive cette lecture."
+
+#: src/extensions/api.md:65
+msgid "Host functions"
+msgstr "Fonctions de l'hôte"
+
+#: src/extensions/api.md:67
+msgid "`http_get`"
+msgstr "`http_get`"
+
+#: src/extensions/api.md:69
+msgid "Provided by the `network` permission, in the `extism:host/user` namespace. Declare it in `src/interface.d.ts`:"
+msgstr "Fournie par la permission `network`, dans l'espace de noms `extism:host/user`. Déclarez-la dans `src/interface.d.ts` :"
+
+#: src/extensions/api.md:79
+msgid "It receives the memory offset of a request and returns the offset of the response:"
+msgstr "Elle reçoit la position en mémoire d'une requête et renvoie celle de la réponse :"
+
+#: src/extensions/api.md:81
+msgid "JSON"
+msgstr "JSON"
+
+#: src/extensions/api.md:83
+msgid "Request"
+msgstr "Requête"
+
+#: src/extensions/api.md:83
+msgid "`{\"url\": \"https://...\"}`, 8 KiB at most"
+msgstr "`{\"url\": \"https://...\"}`, 8 Kio au plus"
+
+#: src/extensions/api.md:84
+msgid "Response"
+msgstr "Réponse"
+
+#: src/extensions/api.md:84
+msgid "`{\"status\": 200, \"body\": \"...\"}`"
+msgstr "`{\"status\": 200, \"body\": \"...\"}`"
+
+#: src/extensions/api.md:85
+msgid "Failure"
+msgstr "Échec"
+
+#: src/extensions/api.md:85
+msgid "`{\"status\": 0, \"error\": \"...\"}`"
+msgstr "`{\"status\": 0, \"error\": \"...\"}`"
+
+#: src/extensions/api.md:87
+msgid "The [tutorial](tutorial.md) shows the code that calls it."
+msgstr "Le [tutoriel](tutorial.md) montre le code qui l'appelle."
+
+#: src/extensions/api.md:89
+msgid "`GET` only, without headers or cookies chosen by the extension. The core sends `User-Agent: Offscreen/<version>`."
+msgstr "`GET` uniquement, sans en-têtes ni cookies choisis par l'extension. Le core envoie `User-Agent: Offscreen/<version>`."
+
+#: src/extensions/api.md:90
+msgid "The response headers are not given. The body is read as UTF-8 text, so binary content cannot be fetched."
+msgstr "Les en-têtes de la réponse ne sont pas transmis. Le corps est lu comme du texte UTF-8 : un contenu binaire ne peut pas être récupéré."
+
+#: src/extensions/api.md:91
+msgid "A status such as 404 or 500 is a response, not a failure."
+msgstr "Un statut comme 404 ou 500 est une réponse, pas un échec."
+
+#: src/extensions/api.md:92
+msgid "At most five redirects are followed, and each target must be a manifest host."
+msgstr "Au plus cinq redirections sont suivies, et chaque cible doit être un hôte du manifeste."
+
+#: src/extensions/api.md:93
+msgid "A name that resolves to a loopback, private, link-local or reserved address is refused, and the proxy settings of the system are ignored."
+msgstr "Un nom qui désigne une adresse de boucle locale, privée, de lien local ou réservée est refusé, et les réglages de proxy du système sont ignorés."
+
+#: src/extensions/api.md:95
+msgid "JavaScript runtime"
+msgstr "Runtime JavaScript"
+
+#: src/extensions/api.md:97
+msgid "The module runs JavaScript on QuickJS, through the [Extism JavaScript PDK](https://github.com/extism/js-pdk). It is neither Node nor a browser."
+msgstr "Le module exécute du JavaScript sur QuickJS, au moyen du [PDK JavaScript d'Extism](https://github.com/extism/js-pdk). Ce n'est ni Node ni un navigateur."
+
+#: src/extensions/api.md:99
+msgid "The standard objects of the language are available, as well as `URL`, `URLSearchParams`, `TextEncoder` and `Buffer`."
+msgstr "Les objets standard du langage sont disponibles, ainsi que `URL`, `URLSearchParams`, `TextEncoder` et `Buffer`."
+
+#: src/extensions/api.md:100
+msgid "`require`, `process`, `setTimeout` and `Intl` are not. Bundle your dependencies with esbuild, and check that they need none of these."
+msgstr "`require`, `process`, `setTimeout` et `Intl` ne le sont pas. Regroupez vos dépendances avec esbuild, et vérifiez qu'elles n'ont besoin d'aucun de ceux-là."
+
+#: src/extensions/api.md:101
+msgid "There is no event loop: keep the exported functions synchronous. A promise callback does not run before the function returns."
+msgstr "Il n'y a pas de boucle d'événements : gardez les fonctions exportées synchrones. La fonction de rappel d'une promesse ne s'exécute pas avant le retour de la fonction."
+
+#: src/extensions/api.md:102
+msgid "What `console.log` and `console.error` write is not shown."
+msgstr "Ce que `console.log` et `console.error` écrivent n'est pas affiché."
+
+#: src/extensions/api.md:103
+msgid "`Config.get` returns nothing: the core passes no setting."
+msgstr "`Config.get` ne renvoie rien : le core ne transmet aucun réglage."
+
+#: src/extensions/api.md:104
+msgid "**Do not call `fetch`, `Http.request` or `Var.set`.** The runtime offers them, but the core allows none of them, and calling one stops the extension. Use `http_get` for requests."
+msgstr "**N'appelez pas `fetch`, `Http.request` ni `Var.set`.** Le runtime les propose, mais le core n'en autorise aucun, et en appeler un arrête l'extension. Utilisez `http_get` pour les requêtes."
+
+#: src/extensions/api.md:106
+msgid "Global variables keep their value from one call to the next while the extension stays loaded. They are lost when the core restarts, and there is no other storage."
+msgstr "Les variables globales gardent leur valeur d'un appel à l'autre tant que l'extension reste chargée. Elles sont perdues au redémarrage du core, et il n'existe aucun autre stockage."
+
+#: src/extensions/runtime.md:3
+msgid "Isolation"
+msgstr "Isolation"
+
+#: src/extensions/runtime.md:5
+msgid "Each extension has its own WebAssembly instance, hosted by the core with [Extism](https://extism.org)."
+msgstr "Chaque extension a sa propre instance WebAssembly, hébergée par le core avec [Extism](https://extism.org)."
+
+#: src/extensions/runtime.md:6
+msgid "The module gets no directory, no environment variable and no socket. It reaches the outside only through the [host functions](api.md) of its permissions."
+msgstr "Le module ne reçoit ni répertoire, ni variable d'environnement, ni socket. Il n'atteint l'extérieur que par les [fonctions de l'hôte](api.md) de ses permissions."
+
+#: src/extensions/runtime.md:7
+msgid "The core checks every answer before using it."
+msgstr "Le core vérifie chaque réponse avant de l'utiliser."
+
+#: src/extensions/runtime.md:9
+msgid "Limits"
+msgstr "Limites"
+
+#: src/extensions/runtime.md:11
+msgid "Value"
+msgstr "Valeur"
+
+#: src/extensions/runtime.md:13
+msgid "Duration of a call"
+msgstr "Durée d'un appel"
+
+#: src/extensions/runtime.md:13
+msgid "30 seconds"
+msgstr "30 secondes"
+
+#: src/extensions/runtime.md:14
+msgid "Memory of an extension"
+msgstr "Mémoire d'une extension"
+
+#: src/extensions/runtime.md:14
+msgid "64 MiB"
+msgstr "64 Mio"
+
+#: src/extensions/runtime.md:15
+msgid "HTTP requests in one call"
+msgstr "Requêtes HTTP par appel"
+
+#: src/extensions/runtime.md:15
+msgid "10"
+msgstr "10"
+
+#: src/extensions/runtime.md:16
+msgid "Duration of one request"
+msgstr "Durée d'une requête"
+
+#: src/extensions/runtime.md:16
+msgid "10 seconds, and it ends before the call does"
+msgstr "10 secondes, et elle se termine avant l'appel"
+
+#: src/extensions/runtime.md:17
+msgid "Size of one response"
+msgstr "Taille d'une réponse"
+
+#: src/extensions/runtime.md:17
+msgid "4 MiB"
+msgstr "4 Mio"
+
+#: src/extensions/runtime.md:18
+msgid "Size of one request"
+msgstr "Taille d'une requête"
+
+#: src/extensions/runtime.md:18
+msgid "8 KiB"
+msgstr "8 Kio"
+
+#: src/extensions/runtime.md:20
+msgid "These limits cannot be configured. A request beyond one of the last four gets an `error` in its response, and the extension keeps running."
+msgstr "Ces limites ne sont pas configurables. Une requête qui dépasse l'une des quatre dernières reçoit une `error` dans sa réponse, et l'extension continue de tourner."
+
+#: src/extensions/runtime.md:22
+msgid "Calls to one extension run one at a time. A slow call delays those that follow, including the ones a user is waiting for."
+msgstr "Les appels à une extension s'exécutent un par un. Un appel lent retarde les suivants, y compris ceux qu'un utilisateur attend."
+
+#: src/extensions/runtime.md:24
+msgid "Lifecycle"
+msgstr "Cycle de vie"
+
+#: src/extensions/runtime.md:26
+msgid "**Start.** The core reads the `*.offx` files of the `extensions` folder beside its executable, in the order of their names. `Extensions:Directory` points it at another folder."
+msgstr "**Démarrage.** Le core lit les fichiers `*.offx` du dossier `extensions` situé à côté de son exécutable, dans l'ordre de leurs noms. `Extensions:Directory` le fait pointer vers un autre dossier."
+
+#: src/extensions/runtime.md:27
+msgid "**Selection.** A package whose `types` lacks `source` is ignored, as is a second package with the same `id`."
+msgstr "**Sélection.** Un paquet dont les `types` ne contiennent pas `source` est ignoré, tout comme un second paquet ayant le même `id`."
+
+#: src/extensions/runtime.md:28
+msgid "**Loading.** The core checks the manifest, links the granted functions, then checks that the three functions of a content source are exported. A package that fails is logged and left out; the core starts without it."
+msgstr "**Chargement.** Le core vérifie le manifeste, lie les fonctions accordées, puis vérifie que les trois fonctions d'une source de contenu sont exportées. Un paquet en échec est consigné et écarté ; le core démarre sans lui."
+
+#: src/extensions/runtime.md:29
+msgid "**Calls.** The core calls the functions to fill the library and to answer its clients."
+msgstr "**Appels.** Le core appelle les fonctions pour remplir la médiathèque et répondre à ses clients."
+
+#: src/extensions/runtime.md:30
+msgid "**Stop.** The extension is unloaded when it crashes or exceeds a limit, and when the core stops."
+msgstr "**Arrêt.** L'extension est déchargée quand elle plante ou dépasse une limite, et quand le core s'arrête."
+
+#: src/extensions/runtime.md:32
+msgid "The folder is read at start only. To update an extension, replace its file and restart the core. To remove it, delete the file and restart: the films already listed stay in the library, marked unavailable."
+msgstr "Le dossier n'est lu qu'au démarrage. Pour mettre à jour une extension, remplacez son fichier et redémarrez le core. Pour la retirer, supprimez le fichier et redémarrez : les films déjà listés restent dans la médiathèque, marqués indisponibles."
+
+#: src/extensions/runtime.md:34
+msgid "Errors"
+msgstr "Erreurs"
+
+#: src/extensions/runtime.md:36
+msgid "What happens"
+msgstr "Ce qui se passe"
+
+#: src/extensions/runtime.md:36
+msgid "Effect"
+msgstr "Effet"
+
+#: src/extensions/runtime.md:36
+msgid "Error of the control API"
+msgstr "Erreur de l'API de contrôle"
+
+#: src/extensions/runtime.md:38
+msgid "The extension throws an error"
+msgstr "L'extension lève une erreur"
+
+#: src/extensions/runtime.md:38
+msgid "The call fails, the extension stays loaded"
+msgstr "L'appel échoue, l'extension reste chargée"
+
+#: src/extensions/runtime.md:38
+msgid "`sourceFailed`, HTTP 502"
+msgstr "`sourceFailed`, HTTP 502"
+
+#: src/extensions/runtime.md:39
+msgid "The answer does not follow the contract"
+msgstr "La réponse ne respecte pas le contrat"
+
+#: src/extensions/runtime.md:39
+msgid "The answer is rejected, the extension stays loaded"
+msgstr "La réponse est rejetée, l'extension reste chargée"
+
+#: src/extensions/runtime.md:39
+msgid "`sourceInvalid`, HTTP 502"
+msgstr "`sourceInvalid`, HTTP 502"
+
+#: src/extensions/runtime.md:40
+msgid "A crash of the module, such as a too deep recursion"
+msgstr "Un plantage du module, par exemple une récursion trop profonde"
+
+#: src/extensions/runtime.md:40 src/extensions/runtime.md:41
+msgid "The extension is stopped"
+msgstr "L'extension est arrêtée"
+
+#: src/extensions/runtime.md:40 src/extensions/runtime.md:41
+msgid "`sourceStopped`, HTTP 503"
+msgstr "`sourceStopped`, HTTP 503"
+
+#: src/extensions/runtime.md:41
+msgid "A call lasts too long or memory runs out"
+msgstr "Un appel dure trop longtemps ou la mémoire est épuisée"
+
+#: src/extensions/runtime.md:43
+msgid "A stopped extension answers nothing until the core restarts. The core and the other extensions keep running."
+msgstr "Une extension arrêtée ne répond plus jusqu'au redémarrage du core. Le core et les autres extensions continuent de tourner."
+
+#: src/extensions/runtime.md:45
+msgid "Debugging"
+msgstr "Débogage"
+
+#: src/extensions/runtime.md:47
+msgid "There is no development mode or debugger yet."
+msgstr "Il n'existe pas encore de mode développement ni de débogueur."
+
+#: src/extensions/runtime.md:49
+msgid "Read the log of the core. It names the extension and the function: `Extension org.example.commons-videos failed in source_items` or `was stopped in`."
+msgstr "Lisez le journal du core. Il nomme l'extension et la fonction : `Extension org.example.commons-videos failed in source_items` ou `was stopped in`."
+
+#: src/extensions/runtime.md:50
+msgid "Call the extension through the control API, as in the [tutorial](tutorial.md). The message of a thrown error is in the `detail` of the answer, with the functions it went through. The line numbers point into the bundled file, `dist/index.js`, one line below the statement."
+msgstr "Appelez l'extension par l'API de contrôle, comme dans le [tutoriel](tutorial.md). Le message d'une erreur levée se trouve dans le `detail` de la réponse, avec les fonctions traversées. Les numéros de ligne renvoient au fichier regroupé, `dist/index.js`, une ligne sous l'instruction."
+
+#: src/extensions/runtime.md:51
+msgid "`console.log` leads nowhere. To inspect a value, put it in the message of an error for the time of the investigation."
+msgstr "`console.log` ne mène nulle part. Pour examiner une valeur, placez-la dans le message d'une erreur le temps de l'enquête."
+
+#: src/extensions/runtime.md:52
+msgid "To start from an empty library, give the core a new `DataDir`."
+msgstr "Pour repartir d'une médiathèque vide, donnez au core un nouveau `DataDir`."
+
+#: src/extensions/publishing.md:3
+msgid "There is no catalog and no installation from the interface yet. A package reaches people in one of two ways."
+msgstr "Il n'y a pas encore de catalogue ni d'installation depuis l'interface. Un paquet parvient aux utilisateurs de l'une de ces deux façons."
+
+#: src/extensions/publishing.md:5
+msgid "Share the file"
+msgstr "Partager le fichier"
+
+#: src/extensions/publishing.md:7
+msgid "Publish the `.offx` file, for instance on the releases page of your repository, with its checksum, its license, the permissions it requests and the hosts it contacts."
+msgstr "Publiez le fichier `.offx`, par exemple sur la page des versions de votre dépôt, avec sa somme de contrôle, sa licence, les permissions qu'il demande et les hôtes qu'il contacte."
+
+#: src/extensions/publishing.md:9
+msgid "To install it, the person running the core:"
+msgstr "Pour l'installer, la personne qui fait tourner le core :"
+
+#: src/extensions/publishing.md:11
+msgid "Copies the file into the `extensions` folder beside the core executable."
+msgstr "Copie le fichier dans le dossier `extensions` situé à côté de l'exécutable du core."
+
+#: src/extensions/publishing.md:12
+msgid "Adds the grant for its id to the `appsettings.json` beside the executable, as shown in [Permissions](package.md)."
+msgstr "Accorde la permission à son identifiant dans le fichier `appsettings.json` situé à côté de l'exécutable, comme indiqué dans [Permissions](package.md)."
+
+#: src/extensions/publishing.md:13
+msgid "Restarts the core, from its own folder so that it reads that file."
+msgstr "Redémarre le core, depuis son propre dossier pour qu'il lise ce fichier."
+
+#: src/extensions/publishing.md:15
+msgid "Packages are not signed. Whoever can write in the `extensions` folder can replace a package and use its grants, so a package should only come from a source its user trusts."
+msgstr "Les paquets ne sont pas signés. Quiconque peut écrire dans le dossier `extensions` peut remplacer un paquet et profiter de ses permissions : un paquet ne devrait donc venir que d'une source à laquelle son utilisateur fait confiance."
+
+#: src/extensions/publishing.md:17
+msgid "To release an update, raise `version` and keep the same `id`. The core does not compare versions: the new file replaces the old one."
+msgstr "Pour publier une mise à jour, augmentez `version` et gardez le même `id`. Le core ne compare pas les versions : le nouveau fichier remplace l'ancien."
+
+#: src/extensions/publishing.md:19
+msgid "Contribute it to Offscreen"
+msgstr "Le proposer à Offscreen"
+
+#: src/extensions/publishing.md:21
+msgid "An extension of the repository is built with the packages of Offscreen and shipped with the core. Open an issue first, then follow [the contribution guide](https://github.com/hvrp3r/Offscreen/blob/main/CONTRIBUTING.md). A pull request brings:"
+msgstr "Une extension du dépôt est construite avec les paquets d'Offscreen et livrée avec le core. Ouvrez d'abord une issue, puis suivez [le guide de contribution](https://github.com/hvrp3r/Offscreen/blob/main/CONTRIBUTING.md). Une pull request apporte :"
+
+#: src/extensions/publishing.md:23
+msgid "The folder `extensions/<name>`, with its `package-lock.json` and a README that says where the content comes from and why it may be shown."
+msgstr "Le dossier `extensions/<name>`, avec son `package-lock.json` et un README qui dit d'où vient le contenu et pourquoi il peut être montré."
+
+#: src/extensions/publishing.md:24
+msgid "Tests in `core/tests/Offscreen.Extensions.Tests` that answer in place of the services it calls, since tests never reach the network."
+msgstr "Des tests dans `core/tests/Offscreen.Extensions.Tests` qui répondent à la place des services appelés, car les tests n'accèdent jamais au réseau."
+
+#: src/extensions/publishing.md:25
+msgid "Its default grant in the `appsettings.json` of the core, if it needs one."
+msgstr "Sa permission accordée par défaut dans l'`appsettings.json` du core, si elle en a besoin."
+
+#: src/extensions/publishing.md:26
+msgid "Dependencies whose licenses are compatible with AGPL-3.0."
+msgstr "Des dépendances dont les licences sont compatibles avec l'AGPL-3.0."
+
+#: src/extensions/publishing.md:28
+msgid "Only content that may legally be shown is accepted."
+msgstr "Seul un contenu qui peut légalement être montré est accepté."
