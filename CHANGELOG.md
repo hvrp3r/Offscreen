@@ -29,6 +29,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film.
 - The core loads the extensions bundled with it and serves their collections, items and playable media in the control API.
 - The films of the content sources are listed in the library with their poster and license, and played from the Internet Archive.
+- The TV client verifies the certificate of a film's server before it plays from an external HTTPS address.
 - A film can have several versions, listed on its title page with their source: one press plays the preferred one.
 - Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
 - The TV client starts the bundled core without a window when none runs, and stops it on exit.
@@ -59,3 +60,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - A library that cannot be fetched is no longer shown as empty.
 - A core that fails to start exits instead of opening a Windows error dialog.
 - The up and down arrows no longer move the focus from a TV screen to the navigation rail.
+- On Windows, the TV client can play from a shared core when the user name has accented letters.

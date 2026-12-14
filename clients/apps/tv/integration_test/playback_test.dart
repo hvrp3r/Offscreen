@@ -57,9 +57,51 @@ void main() {
   }
 
   // The key of this certificate belongs to the tests of offscreen_api.
-  const certificate = '../../packages/offscreen_api/test/certificate';
+  const core = '../../packages/offscreen_api/test/certificate';
+  const localhost = 'integration_test/localhost';
+
+  Future<(int, List<String?>)> serve(String certificate) async {
+    final sent = <String?>[];
+    final server = await HttpServer.bindSecure(
+      InternetAddress.loopbackIPv4,
+      0,
+      SecurityContext()
+        ..useCertificateChain('$certificate.pem')
+        ..usePrivateKey('$certificate.key'),
+    );
+    addTearDown(() => server.close(force: true));
+    final media = File('integration_test/media/sample.mkv');
+    server.listen((request) {
+      sent.add(request.headers.value('authorization'));
+      serveWithRanges(request, media);
+    }, onError: (_) {});
+    return (server.port, sent);
+  }
+
+  Future<PlaybackState> open(
+    OffscreenPlayer player,
+    String address, {
+    MediaAccess? access,
+  }) async {
+    final outcome = player.stateChanges
+        .firstWhere(
+          (state) =>
+              state.error != null ||
+              state.position >= const Duration(milliseconds: 500),
+        )
+        .timeout(const Duration(seconds: 15));
+    await player.open(Uri.parse(address), access: access);
+    return outcome;
+  }
+
+  MediaAccess pinned(String certificate) => MediaAccess(
+    headers: const {'authorization': 'Bearer token'},
+    certificate: File(certificate).readAsStringSync(),
+    certificateName: 'offscreen',
+  );
+
   for (final (trusted, outcome) in [
-    ('$certificate.pem', 'plays over HTTPS with the pinned certificate'),
+    ('$core.pem', 'plays over HTTPS with the pinned certificate'),
     ('integration_test/other_certificate.pem', 'refuses another certificate'),
   ]) {
     testWidgets(outcome, (tester) async {
@@ -67,39 +109,14 @@ void main() {
       addTearDown(player.dispose);
 
       await tester.runAsync(() async {
-        final sent = <String?>[];
-        final server = await HttpServer.bindSecure(
-          InternetAddress.loopbackIPv4,
-          0,
-          SecurityContext()
-            ..useCertificateChain('$certificate.pem')
-            ..usePrivateKey('$certificate.key'),
+        final (port, sent) = await serve(core);
+        final state = await open(
+          player,
+          'https://127.0.0.1:$port/sample.mkv',
+          access: pinned(trusted),
         );
-        addTearDown(() => server.close(force: true));
-        final media = File('integration_test/media/sample.mkv');
-        server.listen((request) {
-          sent.add(request.headers.value('authorization'));
-          serveWithRanges(request, media);
-        }, onError: (_) {});
 
-        final outcome = player.stateChanges
-            .firstWhere(
-              (state) =>
-                  state.error != null ||
-                  state.position >= const Duration(milliseconds: 500),
-            )
-            .timeout(const Duration(seconds: 15));
-        await player.open(
-          Uri.parse('https://127.0.0.1:${server.port}/sample.mkv'),
-          access: MediaAccess(
-            headers: const {'authorization': 'Bearer token'},
-            certificate: File(trusted).readAsStringSync(),
-            certificateName: 'offscreen',
-          ),
-        );
-        final state = await outcome;
-
-        if (trusted.startsWith(certificate)) {
+        if (trusted.startsWith(core)) {
           expect(state.error, isNull);
           expect(sent, contains('Bearer token'));
         } else {
@@ -109,4 +126,63 @@ void main() {
       });
     });
   }
+
+  // A server that is not the core, such as the host of a free film. Without a
+  // trusted certificate here, the authorities of the system apply.
+  for (final (outcome, served, trusted, host) in [
+    (
+      'plays from a server with a trusted certificate',
+      localhost,
+      localhost,
+      'localhost',
+    ),
+    ('refuses a self-signed certificate', localhost, null, 'localhost'),
+    ('refuses the certificate of another name', core, core, 'localhost'),
+    (
+      'refuses a server named by an IP address',
+      localhost,
+      localhost,
+      '127.0.0.1',
+    ),
+  ]) {
+    testWidgets(outcome, (tester) async {
+      final player = MediaKitPlayer(
+        authorities: trusted == null ? null : File('$trusted.pem').absolute,
+      );
+      addTearDown(player.dispose);
+
+      await tester.runAsync(() async {
+        final (port, sent) = await serve(served);
+        final state = await open(player, 'https://$host:$port/sample.mkv');
+
+        if (outcome.startsWith('plays')) {
+          expect(state.error, isNull);
+          expect(sent, isNotEmpty);
+        } else {
+          expect(state.error, isNotNull);
+          expect(sent, isEmpty);
+        }
+      });
+    });
+  }
+
+  testWidgets('forgets the core before another server', (tester) async {
+    final player = MediaKitPlayer(authorities: File('$localhost.pem').absolute);
+    addTearDown(player.dispose);
+
+    await tester.runAsync(() async {
+      final (corePort, _) = await serve(core);
+      final (port, sent) = await serve(localhost);
+      await open(
+        player,
+        'https://127.0.0.1:$corePort/sample.mkv',
+        access: pinned('$core.pem'),
+      );
+      final state = await open(player, 'https://localhost:$port/sample.mkv');
+
+      expect(state.error, isNull);
+      expect(sent, isNotEmpty);
+      expect(sent, everyElement(isNull));
+    });
+  });
 }
