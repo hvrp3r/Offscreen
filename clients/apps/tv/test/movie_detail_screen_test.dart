@@ -30,6 +30,29 @@ Widget _detail({
   );
 }
 
+bool _playHasFocus(WidgetTester tester) =>
+    Focus.of(tester.element(find.text('Play'))).hasPrimaryFocus;
+
+Future<void> _openDetailFromHome(WidgetTester tester) async {
+  await tester.pumpWidget(
+    OffscreenTvApp(
+      apiClient: fakeApiClient(
+        recent: sampleRecent,
+        movieDetail: sampleMovieDetail,
+      ),
+      playerFactory: () => FakePlayer(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(MediaCard).first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> _press(WidgetTester tester, LogicalKeyboardKey key) async {
+  await tester.sendKeyEvent(key);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('shows title, year, runtime and play button', (tester) async {
     await tester.pumpWidget(_detail(player: FakePlayer()));
@@ -52,6 +75,69 @@ void main() {
 
     expect(player.calls, ['open $_streamUrl']);
     expect(find.byType(PlayerScreen), findsOneWidget);
+  });
+
+  testWidgets('leaving the player focuses play, then back leaves', (
+    tester,
+  ) async {
+    await _openDetailFromHome(tester);
+
+    await _press(tester, LogicalKeyboardKey.enter);
+    await _press(tester, LogicalKeyboardKey.escape);
+
+    expect(find.byType(PlayerScreen), findsNothing);
+    expect(_playHasFocus(tester), isTrue);
+
+    await _press(tester, LogicalKeyboardKey.escape);
+
+    expect(find.text('2008  ·  10 min'), findsNothing);
+  });
+
+  testWidgets('leaving the player focuses play when focus was lost', (
+    tester,
+  ) async {
+    await _openDetailFromHome(tester);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Play'));
+    await tester.pumpAndSettle();
+    await _press(tester, LogicalKeyboardKey.escape);
+
+    expect(_playHasFocus(tester), isTrue);
+  });
+
+  testWidgets('arrows cannot take focus away from play', (tester) async {
+    await _openDetailFromHome(tester);
+
+    for (final key in [
+      LogicalKeyboardKey.arrowUp,
+      LogicalKeyboardKey.arrowDown,
+      LogicalKeyboardKey.arrowLeft,
+      LogicalKeyboardKey.arrowRight,
+    ]) {
+      await _press(tester, key);
+      expect(_playHasFocus(tester), isTrue, reason: key.keyLabel);
+    }
+  });
+
+  testWidgets('escape leaves a movie that has no file', (tester) async {
+    await tester.pumpWidget(
+      OffscreenTvApp(
+        apiClient: fakeApiClient(
+          recent: sampleRecent,
+          movieDetail: {...sampleMovieDetail, 'fileId': null},
+        ),
+        playerFactory: () => FakePlayer(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(MediaCard).first);
+    await tester.pumpAndSettle();
+
+    await _press(tester, LogicalKeyboardKey.escape);
+
+    expect(find.text('2008  ·  10 min'), findsNothing);
   });
 
   testWidgets('escape returns from the detail screen', (tester) async {

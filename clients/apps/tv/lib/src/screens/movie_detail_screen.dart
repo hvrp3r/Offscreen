@@ -51,12 +51,13 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
 
   Widget _keyScope({
     required Key key,
-    required bool autofocus,
     required Widget child,
+    bool takesFocus = true,
   }) {
     return Focus(
       key: key,
-      autofocus: autofocus,
+      autofocus: takesFocus,
+      canRequestFocus: takesFocus,
       onKeyEvent: _onKey,
       child: child,
     );
@@ -73,7 +74,6 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return _keyScope(
               key: const ValueKey('loading'),
-              autofocus: true,
               child: const Center(
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
@@ -83,7 +83,6 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           if (movie == null) {
             return _keyScope(
               key: const ValueKey('error'),
-              autofocus: true,
               child: Center(
                 child: Text(
                   l10n.detailLoadError,
@@ -95,7 +94,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
           final fileId = movie.fileId;
           return _keyScope(
             key: const ValueKey('detail'),
-            autofocus: false,
+            takesFocus: fileId == null,
             child: _MovieDetailBody(
               movie: movie,
               media: fileId == null ? null : widget.apiClient.streamUrl(fileId),
@@ -107,29 +106,46 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   }
 }
 
-class _MovieDetailBody extends StatelessWidget {
+class _MovieDetailBody extends StatefulWidget {
   const _MovieDetailBody({required this.movie, required this.media});
 
   final MovieDetail movie;
   final Uri? media;
 
-  void _play(BuildContext context, Uri media) {
+  @override
+  State<_MovieDetailBody> createState() => _MovieDetailBodyState();
+}
+
+class _MovieDetailBodyState extends State<_MovieDetailBody> {
+  final _playFocus = FocusNode(debugLabel: 'play');
+
+  @override
+  void dispose() {
+    _playFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _play(Uri media) async {
     final player = PlaybackScope.playerFactoryOf(context)();
-    Navigator.of(context).push(
+    await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => PlayerScreen(
           media: media,
           player: player,
-          title: movie.title,
+          title: widget.movie.title,
         ),
       ),
     );
+    if (mounted) {
+      _playFocus.requestFocus();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
-    final media = this.media;
+    final movie = widget.movie;
+    final media = widget.media;
     final details = [
       if (movie.year != null) movie.year.toString(),
       if (movie.runtimeMinutes != null)
@@ -167,8 +183,9 @@ class _MovieDetailBody extends StatelessWidget {
                 if (media != null) ...[
                   const SizedBox(height: 32),
                   _PlayButton(
+                    focusNode: _playFocus,
                     label: l10n.detailPlay,
-                    onSelect: () => _play(context, media),
+                    onSelect: () => _play(media),
                   ),
                 ],
               ],
@@ -214,8 +231,13 @@ class _Poster extends StatelessWidget {
 }
 
 class _PlayButton extends StatelessWidget {
-  const _PlayButton({required this.label, required this.onSelect});
+  const _PlayButton({
+    required this.focusNode,
+    required this.label,
+    required this.onSelect,
+  });
 
+  final FocusNode focusNode;
   final String label;
   final VoidCallback onSelect;
 
@@ -223,6 +245,7 @@ class _PlayButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return FocusableItem(
       autofocus: true,
+      focusNode: focusNode,
       onSelect: onSelect,
       borderRadius: const BorderRadius.all(Radius.circular(8)),
       child: Padding(
