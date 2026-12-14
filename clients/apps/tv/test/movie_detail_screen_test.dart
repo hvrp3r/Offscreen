@@ -10,7 +10,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 import 'fake_api_client.dart';
 import 'fake_player.dart';
 
-const _filePath = '/media/movies/Big Buck Bunny (2008).mkv';
+const _streamUrl = 'http://localhost:9090/api/v1/stream/7';
 
 Widget _detail({
   required FakePlayer player,
@@ -40,7 +40,7 @@ void main() {
     expect(find.text('Play'), findsOneWidget);
   });
 
-  testWidgets('enter on play opens the player with the file path', (
+  testWidgets('enter on play opens the player with the stream URL', (
     tester,
   ) async {
     final player = FakePlayer();
@@ -50,7 +50,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(player.calls, ['open ${Uri.file(_filePath)}']);
+    expect(player.calls, ['open $_streamUrl']);
     expect(find.byType(PlayerScreen), findsOneWidget);
   });
 
@@ -82,7 +82,7 @@ void main() {
     await tester.pumpWidget(
       _detail(
         player: FakePlayer(),
-        movieDetail: {...sampleMovieDetail, 'filePath': null},
+        movieDetail: {...sampleMovieDetail, 'fileId': null},
       ),
     );
     await tester.pumpAndSettle();
@@ -123,7 +123,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    expect(player.calls, ['open ${Uri.file(_filePath)}']);
+    expect(player.calls, ['open $_streamUrl']);
   });
 
   testWidgets('selecting a recent movie on home opens its detail', (

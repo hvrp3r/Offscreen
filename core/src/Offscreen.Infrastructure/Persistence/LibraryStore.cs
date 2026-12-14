@@ -243,10 +243,9 @@ public sealed class LibraryStore : ILibraryStore
         using var connection = _db.OpenConnection();
         using var cmd = connection.CreateCommand();
         cmd.CommandText = """
-            SELECT m.id, m.title, m.year, m.runtime_minutes, m.poster_path, f.path
-            FROM movies m
-            LEFT JOIN media_files f ON f.id = m.file_id
-            WHERE m.id = $id;
+            SELECT id, title, year, runtime_minutes, poster_path, file_id
+            FROM movies
+            WHERE id = $id;
             """;
         cmd.Parameters.AddWithValue("$id", id);
 
@@ -262,7 +261,7 @@ public sealed class LibraryStore : ILibraryStore
             reader.IsDBNull(2) ? null : reader.GetInt32(2),
             reader.IsDBNull(3) ? null : reader.GetInt32(3),
             reader.IsDBNull(4) ? null : reader.GetString(4),
-            reader.IsDBNull(5) ? null : reader.GetString(5));
+            reader.IsDBNull(5) ? null : reader.GetInt64(5));
     }
 
     public IReadOnlyList<Series> GetAllSeries()

@@ -29,7 +29,7 @@ class MovieDetail {
     this.year,
     this.runtimeMinutes,
     this.posterPath,
-    this.filePath,
+    this.fileId,
   });
 
   factory MovieDetail.fromJson(Map<String, dynamic> json) => MovieDetail(
@@ -38,7 +38,7 @@ class MovieDetail {
         year: json['year'] as int?,
         runtimeMinutes: json['runtimeMinutes'] as int?,
         posterPath: json['posterPath'] as String?,
-        filePath: json['filePath'] as String?,
+        fileId: json['fileId'] as int?,
       );
 
   final int id;
@@ -46,7 +46,7 @@ class MovieDetail {
   final int? year;
   final int? runtimeMinutes;
   final String? posterPath;
-  final String? filePath;
+  final int? fileId;
 }
 
 class SeriesSummary {
