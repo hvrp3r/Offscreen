@@ -3,6 +3,7 @@ using Offscreen.Api;
 using Offscreen.Application.Catalog;
 using Offscreen.Application.Content;
 using Offscreen.Application.Pairing;
+using Offscreen.Application.Remote;
 using Offscreen.Application.Scanning;
 using Offscreen.Application.Secrets;
 using Offscreen.Application.Sources;
@@ -112,6 +113,7 @@ if (extensions.Index)
     builder.Services.AddHostedService<ContentIndexingService>();
 }
 
+builder.Services.AddSingleton(new SharedMediaStore(Path.Combine(dataDir, "shared")));
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();
@@ -123,12 +125,20 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePages();
 app.UseOffscreenAccess();
+app.UseWebSockets(new WebSocketOptions
+{
+    // Notices a phone or a TV that left the network without closing.
+    KeepAliveInterval = TimeSpan.FromSeconds(10),
+    KeepAliveTimeout = TimeSpan.FromSeconds(10),
+});
 app.MapOffscreenApi();
 
 // Loaded now rather than on the first request.
 app.Services.GetRequiredService<ContentSources>();
 // Started now, so that the time to set the administrator password counts from the start.
 app.Services.GetRequiredService<AdminAccess>();
+// Open connections would otherwise hold the shutdown back.
+app.Lifetime.ApplicationStopping.Register(app.Services.GetRequiredService<RemoteHub>().CloseAll);
 if (certificate is not null)
 {
     app.Lifetime.ApplicationStopped.Register(certificate.Dispose);

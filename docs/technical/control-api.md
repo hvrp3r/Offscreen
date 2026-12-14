@@ -8,16 +8,10 @@
 |---|---|
 | `http://localhost:8420/api/v1/...` | Commands and queries (REST, JSON) from the machine of the core |
 | `https://<host>:8421/api/v1/...` | The same from other machines, when the core is [shared](deployment.md) |
-| `wss://<host>:8421/api/v1/events` | Real-time events and renderer commands (not implemented yet) |
+| `ws://localhost:8420/api/v1/events`, `wss://<host>:8421/api/v1/events` | WebSocket of the [players and remotes](#players-and-remotes) |
 | `GET /api/v1/stream/{fileId}` | Media streaming with range requests |
 
 The certificate is self-signed, generated at the first shared start. Clients pin its SHA-256 fingerprint during pairing.
-
-WebSocket messages share one envelope:
-
-```json
-{ "type": "playback.state", "id": "0192f6e4-…", "payload": { } }
-```
 
 ## Access
 
@@ -99,7 +93,159 @@ A version has an `id`, the name of its `source`, `available`, and either `file` 
 
 A track has an `id`, a `title`, `discNumber`, `trackNumber`, `durationMs`, `fileId`, and the names of its `artist` and `album`. `fileId` is what to [stream](playback.md#streaming). Only what has a file is listed, and an unknown `id` answers `404`. Seasons come in watching order, with the specials (season 0) last.
 
+## Players and remotes
+
+A player, such as the TV client, keeps a WebSocket open on `/api/v1/events` and registers as a renderer. A remote, such as the mobile app, sends commands with `POST` requests and follows the players on the same WebSocket. The core relays between them: a phone never talks to the TV directly, so both only need to reach the core.
+
+Both paths follow the [access rules](#access). Revoking a device closes its connections.
+
+### Messages
+
+WebSocket messages are JSON text with one envelope. The core gives each message an `id`; clients may leave it out.
+
+```json
+{ "type": "playback.state", "id": "0192f6e4-…", "payload": { } }
+```
+
+Sent by a player:
+
+| Type | Payload | Effect |
+|---|---|---|
+| `renderer.register` | `name` | The connection is a renderer until it closes |
+| `renderer.state` | The [state](#state) | Relayed to the remotes. A change to `ended` starts the next item of the queue |
+
+Sent by the core:
+
+| Type | To | Payload |
+|---|---|---|
+| `renderers` | Remotes, on connection and when a player comes or goes | `renderers`: each with `id`, `name`, `state` and `queue` |
+| `renderer.registered` | The player that registered | `rendererId` |
+| `playback.state` | Remotes | `rendererId`, `state` |
+| `queue.changed` | Remotes | `rendererId`, `items`: the whole queue |
+| `command` | One player | A [command](#commands) |
+
+A message of an unknown type is ignored, on both sides. The core accepts 32 connections and messages of 64 KiB, and closes a connection that does not keep up.
+
+A player registers, then reports what it does:
+
+```json
+{ "type": "renderer.register", "payload": { "name": "Living room TV" } }
+```
+
+```json
+{
+  "type": "renderer.state",
+  "payload": {
+    "status": "playing",
+    "title": "Sintel",
+    "positionMs": 61000,
+    "durationMs": 888000,
+    "volume": 80,
+    "audioTracks": [{ "id": "1", "language": "eng" }],
+    "subtitleTracks": [{ "id": "1", "title": "Signs", "language": "fre" }],
+    "audioTrack": "1",
+    "subtitleTrack": "no"
+  }
+}
+```
+
+### State
+
+| Field | Value |
+|---|---|
+| `status` | `idle`, `playing`, `paused`, `buffering`, `ended` or `error` |
+| `title` | What plays, absent when idle |
+| `positionMs`, `durationMs` | Milliseconds |
+| `volume` | From 0 to 100 |
+| `audioTracks`, `subtitleTracks` | Each with `id`, and `title` and `language` when the file names them |
+| `audioTrack`, `subtitleTrack` | Ids of the tracks in use; `no` for no subtitles |
+
+The TV client sends its state when something changes, and the position at most once per second.
+
+### Commands
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/renderers` | The players, as in the `renderers` message |
+| `POST /api/v1/renderers/{id}/commands` | `202` once the command is passed to the player |
+
+The player receives the same object in a `command` message.
+
+| Command | Fields | Effect |
+|---|---|---|
+| `play`, `pause`, `playPause`, `stop` | | Controls what plays |
+| `seek` | `positionMs` | Goes to a position |
+| `seekBy` | `offsetMs`, negative to go back | Moves from the current position |
+| `volume` | `volume`, from 0 to 100 | Sets the volume |
+| `volumeBy` | `volume`, from -100 to 100 | Raises or lowers it |
+| `navigate` | `key`: `up`, `down`, `left`, `right`, `select` or `back` | Moves in the interface, as the keys of a TV remote |
+| `audioTrack` | `trackId` | Changes the audio track |
+| `subtitleTrack` | `trackId`, `no` for none | Changes the subtitles |
+| `open` | `item` | Plays an [item](#items) now |
+| `next` | | Plays the first item of the queue. The core answers it itself, so the player only receives an `open` |
+
+```json
+{ "command": "seekBy", "offsetMs": -10000 }
+```
+
+```json
+{ "command": "open", "item": { "movieId": 1 } }
+```
+
+### Items
+
+An item names exactly one thing to play:
+
+| Field | Item |
+|---|---|
+| `movieId`, and optionally `versionId` | A [film](#films) of the library. Without a version, the player takes the preferred one |
+| `url` | A video file or stream on the web, `https` only, 2048 characters at most. A web page that embeds a video does not play |
+| `mediaId` | A file [sent by a device](#send-to-tv) |
+
+The core sets the `title` of what it passes on: the title of the film, or the name of the sent file. A link keeps the `title` given with it, and takes the end of its address otherwise. A player accepts no other address scheme, since the playback engine also opens local files.
+
+### Queue
+
+The core keeps one queue per player, of 100 items at most, for as long as the player stays connected. Its next item starts when the player reports `ended`, in place of the next episode the TV client would offer.
+
+| Endpoint | Effect |
+|---|---|
+| `POST /api/v1/renderers/{id}/queue` with an item | Adds it at the end. `201` with the entry, `id` and `item` |
+| `POST /api/v1/renderers/{id}/queue/{entryId}/move` with `position` | Moves an entry to a place counted from 0 |
+| `DELETE /api/v1/renderers/{id}/queue/{entryId}` | Removes it |
+| `DELETE /api/v1/renderers/{id}/queue` | Empties the queue |
+
+### Send to TV
+
+The mobile app is a target of the Android share menu, for a video link or a piece of music. It sends nothing before the user confirms.
+
+| Endpoint | Effect |
+|---|---|
+| `POST /api/v1/shared-media?name=Song.mp3` with the file as body | Keeps a music file. `201` with `id`, `name` and `size` |
+| `GET /api/v1/shared-media/{id}` | Streams it, with range requests |
+
+The name must have the extension of an audio format, and the file is 200 MiB at most. The core keeps the last ten files, until its next start.
+
+```json
+{ "command": "open", "item": { "url": "https://example.org/film.mp4" } }
+```
+
+### Errors
+
+| Code | Status | Meaning |
+|---|---|---|
+| `invalidCommand` | 400 | A command, field or item is missing or out of range |
+| `noRenderer` | 404 | This player is not connected |
+| `unknownItem` | 404 | No film, version or sent file has this id |
+| `noEntry` | 404 | The queue no longer holds this entry |
+| `queueEmpty` | 409 | `next` with nothing waiting |
+| `queueFull` | 409 | The queue holds 100 items |
+| `unsupportedMedia` | 415 | The sent file is not music |
+| `tooLarge` | 413 | The sent file is too large |
+
 ## Resources
+
+The areas the API is meant to cover. Profiles, shuffle, repeat, `previous`, `home`, `menu` and subtitle style are not part of the API yet, nor is renaming a device.
 
 | Area | Examples |
 |---|---|
@@ -113,8 +259,8 @@ A track has an `id`, a `title`, `discNumber`, `trackNumber`, `durationMs`, `file
 | Sources | add, test, discover, rescan |
 | Content sources | list sources, collections and items, resolve a playable URL |
 | Extensions | catalog, install, update, configure, enable, disable, uninstall |
-| Devices | list, revoke, rename (not implemented yet) |
+| Devices | list, revoke, rename |
 
 ## Events
 
-`playback.state`, `playback.progress`, `queue.changed`, `library.changed`, `source.availability`, `extensions.changed`, `extension.crashed`, `profile.changed`, `notification`.
+The events of the players are [listed above](#messages). `library.changed`, `source.availability`, `extensions.changed`, `extension.crashed`, `profile.changed` and `notification` are not implemented yet.

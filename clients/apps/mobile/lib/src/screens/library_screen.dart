@@ -3,6 +3,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import '../remote/remote_controller.dart';
 import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
@@ -10,9 +11,14 @@ import 'movie_detail_screen.dart';
 enum LibraryCategory { movies, series, music }
 
 class LibraryScreen extends StatefulWidget {
-  const LibraryScreen({required this.apiClient, super.key});
+  const LibraryScreen({
+    required this.apiClient,
+    required this.remote,
+    super.key,
+  });
 
   final OffscreenApiClient apiClient;
+  final RemoteController remote;
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -71,6 +77,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         future: _moviesFuture,
         kind: _kindForCategory(),
         apiClient: widget.apiClient,
+        remote: widget.remote,
       ),
       LibraryCategory.series => _SeriesGrid(
         key: const ValueKey('series'),
@@ -96,20 +103,19 @@ class _CategoryBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
 
-    return Row(
+    return Wrap(
+      spacing: 8,
       children: [
         _CategoryChip(
           label: l10n.categoryMovies,
           selected: selected == LibraryCategory.movies,
           onTap: () => onChanged(LibraryCategory.movies),
         ),
-        const SizedBox(width: 8),
         _CategoryChip(
           label: l10n.categorySeries,
           selected: selected == LibraryCategory.series,
           onTap: () => onChanged(LibraryCategory.series),
         ),
-        const SizedBox(width: 8),
         _CategoryChip(
           label: l10n.categoryMusic,
           selected: selected == LibraryCategory.music,
@@ -133,22 +139,34 @@ class _CategoryChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? offscreenPurple : Colors.white.withAlpha(8),
-          borderRadius: const BorderRadius.all(Radius.circular(20)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.white.withAlpha(160),
-            fontSize: 13,
-            fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: selected ? offscreenPurple : Colors.white.withAlpha(8),
+                borderRadius: const BorderRadius.all(Radius.circular(20)),
+              ),
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: selected ? Colors.white : Colors.white.withAlpha(160),
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -161,12 +179,14 @@ class _MovieGrid extends StatelessWidget {
     required this.future,
     required this.kind,
     required this.apiClient,
+    required this.remote,
     super.key,
   });
 
   final Future<List<MovieSummary>> future;
   final String kind;
   final OffscreenApiClient apiClient;
+  final RemoteController remote;
 
   static String? _subtitle(MovieSummary movie) {
     final parts = [movie.year?.toString(), movie.license].nonNulls;
@@ -193,8 +213,12 @@ class _MovieGrid extends StatelessWidget {
             title: items[index].title,
             subtitle: _subtitle(items[index]),
             kind: kind,
-            onTap: () =>
-                MovieDetailScreen.open(context, apiClient, items[index].id),
+            onTap: () => MovieDetailScreen.open(
+              context,
+              apiClient,
+              items[index].id,
+              remote: remote,
+            ),
           ),
         );
       },

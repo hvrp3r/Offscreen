@@ -8,6 +8,8 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_mobile/main.dart';
 
+import 'fake_api_client.dart';
+
 String _fingerprint(String host) => host.codeUnitAt(0).toRadixString(16) * 32;
 
 ServerCertificate _certificate(String host) =>
@@ -57,6 +59,7 @@ class FakeSetup implements CoreChoiceStore {
       baseUrl: baseUrl,
       certificate: certificate,
       token: token,
+      eventConnector: (_, _, _) async => FakeEventSocket(),
       httpClient: MockClient((request) async {
         final host = request.url.host;
         if (!hosts.contains(host)) throw http.ClientException('refused');

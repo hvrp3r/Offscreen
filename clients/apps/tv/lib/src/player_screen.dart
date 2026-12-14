@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
+
+import 'playback_scope.dart';
+import 'remote/active_playback.dart';
 
 class PlayerScreen extends StatefulWidget {
   const PlayerScreen({
@@ -31,18 +35,7 @@ class PlayerScreen extends StatefulWidget {
   State<PlayerScreen> createState() => _PlayerScreenState();
 }
 
-String formatPlaybackTime(Duration value) {
-  final total = value.isNegative ? 0 : value.inSeconds;
-  final hours = total ~/ 3600;
-  final minutes = (total % 3600) ~/ 60;
-  final seconds = total % 60;
-  String two(int n) => n.toString().padLeft(2, '0');
-  return hours > 0
-      ? '$hours:${two(minutes)}:${two(seconds)}'
-      : '${two(minutes)}:${two(seconds)}';
-}
-
-class _PlayerScreenState extends State<PlayerScreen> {
+class _PlayerScreenState extends State<PlayerScreen> implements PlaybackTarget {
   OffscreenPlayer get _player => widget.player;
 
   bool _controlsVisible = true;
@@ -52,6 +45,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   Timer? _hideTimer;
   Timer? _volumeIndicatorTimer;
   StreamSubscription<PlaybackState>? _stateSubscription;
+  ActivePlayback? _remote;
 
   @override
   void initState() {
@@ -61,7 +55,17 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_remote == null) {
+      _remote = PlaybackScope.activeOf(context);
+      _remote?.attach(this);
+    }
+  }
+
+  @override
   void dispose() {
+    _remote?.detach(this);
     _hideTimer?.cancel();
     _volumeIndicatorTimer?.cancel();
     unawaited(_stateSubscription?.cancel());
@@ -70,6 +74,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _onStateChanged(PlaybackState state) {
+    _remote?.changed(this);
     if (state.playing == _wasPlaying) {
       return;
     }
@@ -111,8 +116,10 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   void _togglePlayback() => unawaited(_player.playOrPause());
 
-  void _changeVolume(double delta) {
-    final next = (_player.state.volume + delta).clamp(0.0, 100.0).toDouble();
+  void _changeVolume(double delta) => _setVolume(_player.state.volume + delta);
+
+  void _setVolume(double volume) {
+    final next = volume.clamp(0.0, 100.0).toDouble();
     if (next > 0) {
       _volumeBeforeMute = next;
     }
@@ -139,6 +146,40 @@ class _PlayerScreenState extends State<PlayerScreen> {
   }
 
   void _close() => unawaited(Navigator.of(context).maybePop());
+
+  @override
+  RendererState get remoteState =>
+      rendererStateOf(_player.state, title: widget.title);
+
+  @override
+  void handle(RendererCommand command) {
+    switch (command) {
+      case PlayCommand():
+        unawaited(_player.play());
+      case PauseCommand():
+        unawaited(_player.pause());
+      case PlayPauseCommand():
+        _togglePlayback();
+      case StopCommand():
+        closePlayer(context);
+      case SeekCommand(:final position):
+        _seekTo(position);
+      case SeekByCommand(:final offset):
+        _seekBy(offset);
+      case VolumeCommand(:final volume):
+        _setVolume(volume);
+      case VolumeByCommand(:final delta):
+        _changeVolume(delta);
+      case AudioTrackCommand(:final trackId):
+        unawaited(_player.setAudioTrack(trackId));
+      case SubtitleTrackCommand(:final trackId):
+        unawaited(_player.setSubtitleTrack(trackId));
+      // Not about this player.
+      case NavigateCommand() || OpenCommand() || NextCommand():
+        return;
+    }
+    _revealControls(playing: _player.state.playing);
+  }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent) {

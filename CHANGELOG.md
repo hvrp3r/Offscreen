@@ -47,6 +47,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Series with their seasons and episodes, albums with their tracks, and artists, in the control API and on the TV client.
 - The TV client plays episodes, and offers the next one after a countdown that can be canceled.
 - Music player on TV with a queue, shuffle and repeat.
+- Control API for players and remotes: paired devices follow the TV over a WebSocket and send it commands.
+- Phone remote with a directional pad, OK and Back, play and pause, seek, volume, the title playing with its progress, and audio and subtitle tracks.
+- Films of the library started on the TV from the phone, with a queue to reorder, and links and music sent to the TV from the share menu of Android.
 
 ### Changed
 

@@ -7,6 +7,7 @@ import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import 'src/remote/remote_controller.dart';
 import 'src/screens/core_gate.dart';
 import 'src/screens/home_screen.dart';
 import 'src/screens/library_screen.dart';
@@ -14,6 +15,8 @@ import 'src/screens/pairing_screen.dart';
 import 'src/screens/remote_screen.dart';
 import 'src/screens/server_address_screen.dart';
 import 'src/screens/settings_screen.dart';
+import 'src/share/send_sheet.dart';
+import 'src/share/shared_content.dart';
 
 void main() {
   runApp(
@@ -67,8 +70,9 @@ class _OffscreenMobileAppState extends State<OffscreenMobileApp>
   @override
   Future<bool> didPushRouteInformation(RouteInformation information) async {
     final link = PairingLink.tryParse('${information.uri}');
-    if (link == null) return false;
-    unawaited(_pairFrom(link));
+    if (link != null) unawaited(_pairFrom(link));
+    // No page has an address. Android passes on the one of a shared file, which
+    // must not open a second home over the app.
     return true;
   }
 
@@ -154,6 +158,30 @@ class _Shell extends StatefulWidget {
 
 class _ShellState extends State<_Shell> {
   int _index = 0;
+  late final _remote = RemoteController(widget.apiClient)..start();
+  late final AppLifecycleListener _lifecycle;
+  late final _shares = ShareInbox(
+    (content) => unawaited(SendSheet.show(context, _remote, content)),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // No connection is held while the app is in the background.
+    _lifecycle = AppLifecycleListener(
+      onHide: _remote.stop,
+      onShow: _remote.start,
+    );
+    _shares.open();
+  }
+
+  @override
+  void dispose() {
+    _shares.close();
+    _lifecycle.dispose();
+    _remote.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -164,9 +192,9 @@ class _ShellState extends State<_Shell> {
       body: IndexedStack(
         index: _index,
         children: [
-          HomeScreen(apiClient: widget.apiClient),
-          LibraryScreen(apiClient: widget.apiClient),
-          const RemoteScreen(),
+          HomeScreen(apiClient: widget.apiClient, remote: _remote),
+          LibraryScreen(apiClient: widget.apiClient, remote: _remote),
+          RemoteScreen(remote: _remote),
           const SettingsScreen(),
         ],
       ),

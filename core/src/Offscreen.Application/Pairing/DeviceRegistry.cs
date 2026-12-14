@@ -33,7 +33,15 @@ public sealed class DeviceRegistry(IDeviceStore store, TimeProvider time)
 
     public IReadOnlyList<Device> GetAll() => store.GetAll();
 
-    public bool Remove(string id) => store.Remove(id);
+    /// <summary>Raised with the id of a device that was revoked.</summary>
+    public event Action<string>? Removed;
+
+    public bool Remove(string id)
+    {
+        if (!store.Remove(id)) return false;
+        Removed?.Invoke(id);
+        return true;
+    }
 
     private DateTime Now() => time.GetUtcNow().UtcDateTime;
 

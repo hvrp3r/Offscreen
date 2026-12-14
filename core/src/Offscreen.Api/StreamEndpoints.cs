@@ -8,7 +8,7 @@ namespace Offscreen.Api;
 
 public static class StreamEndpoints
 {
-    private static readonly Dictionary<string, string> ContentTypes = new(StringComparer.OrdinalIgnoreCase)
+    internal static readonly Dictionary<string, string> ContentTypes = new(StringComparer.OrdinalIgnoreCase)
     {
         [".mp4"] = "video/mp4",
         [".m4v"] = "video/mp4",

@@ -55,7 +55,11 @@ Future<ServerCertificate?> fetchServerCertificate(
 }
 
 /// A client that only talks to the server holding the pinned certificate.
-http.Client pinnedHttpClient(String fingerprint) {
+http.Client pinnedHttpClient(String fingerprint) =>
+    IOClient(pinnedDartClient(fingerprint));
+
+/// The `dart:io` client behind [pinnedHttpClient].
+HttpClient pinnedDartClient(String fingerprint) {
   final client = HttpClient()
     ..connectionTimeout = const Duration(seconds: 10)
     ..findProxy = ((_) => 'DIRECT');
@@ -84,5 +88,5 @@ http.Client pinnedHttpClient(String fingerprint) {
     });
     return ConnectionTask.fromSocket<Socket>(socket, task.cancel);
   };
-  return IOClient(client);
+  return client;
 }

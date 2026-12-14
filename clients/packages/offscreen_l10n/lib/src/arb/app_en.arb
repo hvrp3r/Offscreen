@@ -532,5 +532,215 @@
   "playbackPosition": "Position",
   "@playbackPosition": {
     "description": "Label of the bar that shows and changes the playback position."
+  },
+  "remoteHint": "Open Offscreen on the TV, connected to the same server.",
+  "@remoteHint": {
+    "description": "Shown on the remote screen under the message that no player is connected."
+  },
+  "remotePlayer": "Player",
+  "@remotePlayer": {
+    "description": "Label of the choice of the player to drive."
+  },
+  "remoteNothingPlaying": "Nothing is playing.",
+  "@remoteNothingPlaying": {
+    "description": "State of the player on the remote."
+  },
+  "remotePlaying": "Playing",
+  "@remotePlaying": {
+    "description": "State of the player on the remote."
+  },
+  "remotePaused": "Paused",
+  "@remotePaused": {
+    "description": "State of the player on the remote."
+  },
+  "remoteBuffering": "Loading…",
+  "@remoteBuffering": {
+    "description": "State of the player on the remote."
+  },
+  "remoteEnded": "Finished",
+  "@remoteEnded": {
+    "description": "State of the player on the remote."
+  },
+  "remotePlay": "Play",
+  "@remotePlay": {
+    "description": "Spoken label of the play button of the remote."
+  },
+  "remotePause": "Pause",
+  "@remotePause": {
+    "description": "Spoken label of the pause button of the remote."
+  },
+  "remoteStop": "Stop",
+  "@remoteStop": {
+    "description": "Spoken label of the stop button of the remote."
+  },
+  "remoteRewind": "Back 10 seconds",
+  "@remoteRewind": {
+    "description": "Spoken label of a button of the remote."
+  },
+  "remoteForward": "Forward 10 seconds",
+  "@remoteForward": {
+    "description": "Spoken label of a button of the remote."
+  },
+  "remotePosition": "Position",
+  "@remotePosition": {
+    "description": "Spoken label of the progress slider of the remote."
+  },
+  "remoteVolume": "Volume",
+  "@remoteVolume": {
+    "description": "Spoken label of the volume slider of the remote."
+  },
+  "remoteVolumeDown": "Volume down",
+  "@remoteVolumeDown": {
+    "description": "Spoken label of a button of the remote."
+  },
+  "remoteVolumeUp": "Volume up",
+  "@remoteVolumeUp": {
+    "description": "Spoken label of a button of the remote."
+  },
+  "remoteUp": "Up",
+  "@remoteUp": {
+    "description": "Spoken label of an arrow of the remote."
+  },
+  "remoteDown": "Down",
+  "@remoteDown": {
+    "description": "Spoken label of an arrow of the remote."
+  },
+  "remoteLeft": "Left",
+  "@remoteLeft": {
+    "description": "Spoken label of an arrow of the remote."
+  },
+  "remoteRight": "Right",
+  "@remoteRight": {
+    "description": "Spoken label of an arrow of the remote."
+  },
+  "remoteOk": "OK",
+  "@remoteOk": {
+    "description": "Button of the remote that selects."
+  },
+  "remoteBack": "Back",
+  "@remoteBack": {
+    "description": "Button of the remote that goes back."
+  },
+  "remoteFailed": "The TV did not receive the command.",
+  "@remoteFailed": {
+    "description": "Shown when a command of the remote could not be delivered."
+  },
+  "remotePlayOn": "Play on {player}",
+  "@remotePlayOn": {
+    "description": "Button that starts a title on the TV.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteAddToQueue": "Add to queue",
+  "@remoteAddToQueue": {
+    "description": "Button that adds an item after the ones waiting."
+  },
+  "remoteSent": "Sent to {player}.",
+  "@remoteSent": {
+    "description": "Shown once a player was asked to play something.",
+    "placeholders": {
+      "player": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteQueued": "Added to the queue.",
+  "@remoteQueued": {
+    "description": "Shown once an item waits for its turn."
+  },
+  "remoteQueueFull": "The queue is full.",
+  "@remoteQueueFull": {
+    "description": "Shown when nothing can be added to the queue."
+  },
+  "remoteAudio": "Audio",
+  "@remoteAudio": {
+    "description": "Button and title of the audio track choice."
+  },
+  "remoteSubtitles": "Subtitles",
+  "@remoteSubtitles": {
+    "description": "Button and title of the subtitle choice."
+  },
+  "remoteSubtitlesOff": "Off",
+  "@remoteSubtitlesOff": {
+    "description": "Choice that shows no subtitles."
+  },
+  "remoteTrack": "Track {number}",
+  "@remoteTrack": {
+    "description": "Name of a track that has none.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "remoteQueue": "Up next",
+  "@remoteQueue": {
+    "description": "Heading of the queue of the TV."
+  },
+  "remoteNext": "Play next",
+  "@remoteNext": {
+    "description": "Button that plays the first item of the queue."
+  },
+  "remoteClearQueue": "Clear queue",
+  "@remoteClearQueue": {
+    "description": "Button that removes everything waiting."
+  },
+  "remoteMoveUp": "Move {title} up",
+  "@remoteMoveUp": {
+    "description": "Spoken label of a button of the queue.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteMoveDown": "Move {title} down",
+  "@remoteMoveDown": {
+    "description": "Spoken label of a button of the queue.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteRemove": "Remove {title}",
+  "@remoteRemove": {
+    "description": "Spoken label of a button of the queue.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "shareTitle": "Send to the TV",
+  "@shareTitle": {
+    "description": "Title of the confirmation of something shared with the app."
+  },
+  "shareSending": "Sending…",
+  "@shareSending": {
+    "description": "Shown while something is being sent."
+  },
+  "shareNoLink": "There is no https link in what was shared.",
+  "@shareNoLink": {
+    "description": "Shown when shared text holds nothing to play."
+  },
+  "shareLinkHint": "Only a link to a video file or stream can be played.",
+  "@shareLinkHint": {
+    "description": "Explains which links work."
+  },
+  "shareUnsupported": "This file is not a music format the TV accepts.",
+  "@shareUnsupported": {
+    "description": "Shown when a shared file is refused."
+  },
+  "shareTooLarge": "This file is too large to send.",
+  "@shareTooLarge": {
+    "description": "Shown when a shared file is refused."
+  },
+  "shareUnreadable": "This file could not be read.",
+  "@shareUnreadable": {
+    "description": "Shown when a shared file cannot be opened."
   }
 }

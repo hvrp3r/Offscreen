@@ -11,6 +11,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_tv/main.dart';
 
+import 'fake_events.dart';
 import 'fake_api_client.dart';
 import 'fake_player.dart';
 
@@ -90,6 +91,7 @@ class FakeSetup implements CoreChoiceStore {
     baseUrl: baseUrl,
     certificate: certificate,
     token: token,
+    eventConnector: silentEvents,
     httpClient: MockClient((request) async {
       final host = request.url.host;
       final local = hosts[host];

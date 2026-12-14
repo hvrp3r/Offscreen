@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Offscreen.Api.Admin;
+using Offscreen.Api.Remote;
 using Offscreen.Application.Pairing;
 
 namespace Offscreen.Api;
@@ -28,6 +29,7 @@ public static class ApiEndpoints
         endpoints.MapStreamEndpoints();
         endpoints.MapContentEndpoints();
         endpoints.MapPairingEndpoints();
+        endpoints.MapRemoteEndpoints();
         endpoints.MapAdminEndpoints();
         return endpoints;
     }

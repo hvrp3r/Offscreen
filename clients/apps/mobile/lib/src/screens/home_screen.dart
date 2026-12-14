@@ -3,14 +3,16 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import '../remote/remote_controller.dart';
 import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({required this.apiClient, super.key});
+  const HomeScreen({required this.apiClient, required this.remote, super.key});
 
   final OffscreenApiClient apiClient;
+  final RemoteController remote;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -56,6 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 title: l10n.recentlyAdded,
                 items: items,
                 apiClient: widget.apiClient,
+                remote: widget.remote,
               ),
             ],
           );
@@ -189,11 +192,13 @@ class _SectionRow extends StatelessWidget {
     required this.title,
     required this.items,
     required this.apiClient,
+    required this.remote,
   });
 
   final String title;
   final List<RecentItem> items;
   final OffscreenApiClient apiClient;
+  final RemoteController remote;
 
   @override
   Widget build(BuildContext context) {
@@ -222,7 +227,12 @@ class _SectionRow extends StatelessWidget {
                 subtitle: item.year?.toString(),
                 kind: item.kind,
                 onTap: item.kind == 'movie'
-                    ? () => MovieDetailScreen.open(context, apiClient, item.id)
+                    ? () => MovieDetailScreen.open(
+                        context,
+                        apiClient,
+                        item.id,
+                        remote: remote,
+                      )
                     : null,
               );
             },

@@ -76,6 +76,6 @@ The default implementation uses media_kit, which embeds libmpv and supports hard
 |---|---|
 | Resume | Progress is saved every 10 seconds, on pause and on stop. An item counts as watched beyond 90 % or when the credits start. |
 | Next episode | At the end of an episode, the next one starts after a 10 second countdown that Back or Cancel stops. A season is followed by the next one; specials are not chained with the regular seasons. |
-| Music | The tracks of the list played form a queue, with shuffle and with repeat of the queue or of one track. The queue lives in the renderer and ends when its screen is left; it moves to the core with the events that let other devices see it. |
+| Music | The tracks of the list played form a queue, with shuffle and with repeat of the queue or of one track. This queue lives in the renderer and ends when its screen is left. It is not the [queue of the control API](control-api.md#queue), which holds what remotes add: the core starts the next item of that one only once the music queue is over. |
 | Podcasts | Episodes stream from their feed or play from a downloaded copy stored as a local source. |
 | Accessibility | Subtitle style and audio description tracks follow the profile preferences. |

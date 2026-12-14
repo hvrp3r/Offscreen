@@ -8,6 +8,8 @@ import 'package:http/testing.dart';
 import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_tv/main.dart';
 
+import 'fake_events.dart';
+
 /// An in-memory core, holding just enough to manage sources.
 class FakeCore {
   final requests = <String>[];
@@ -19,6 +21,7 @@ class FakeCore {
   OffscreenApiClient get client => OffscreenApiClient(
     baseUrl: 'http://localhost:9090',
     httpClient: MockClient(_handle),
+    eventConnector: silentEvents,
   );
 
   Future<http.Response> _handle(http.Request request) async {

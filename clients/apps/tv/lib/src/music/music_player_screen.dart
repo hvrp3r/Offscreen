@@ -10,6 +10,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 import '../media_access.dart';
 import '../playback_scope.dart';
 import '../player_screen.dart';
+import '../remote/active_playback.dart';
 import '../widgets/list_row.dart';
 import 'play_queue.dart';
 
@@ -52,7 +53,8 @@ class MusicPlayerScreen extends StatefulWidget {
   State<MusicPlayerScreen> createState() => _MusicPlayerScreenState();
 }
 
-class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
+class _MusicPlayerScreenState extends State<MusicPlayerScreen>
+    implements PlaybackTarget {
   static const _rowExtent = 72.0;
 
   OffscreenPlayer get _player => widget.player;
@@ -62,6 +64,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   final _queueFocus = FocusNode(canRequestFocus: false, skipTraversal: true);
   StreamSubscription<PlaybackState>? _states;
   bool _completed = false;
+  ActivePlayback? _remote;
 
   @override
   void initState() {
@@ -72,7 +75,17 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_remote == null) {
+      _remote = PlaybackScope.activeOf(context);
+      _remote?.attach(this);
+    }
+  }
+
+  @override
   void dispose() {
+    _remote?.detach(this);
     unawaited(_states?.cancel());
     unawaited(_player.dispose());
     _queueScroll.dispose();
@@ -90,10 +103,56 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen> {
     );
   }
 
-  void _onState(PlaybackState state) {
-    final ended = state.completed && !_completed;
-    _completed = state.completed;
-    if (ended && _queue.advance()) _change();
+  // Events arrive late: only the player knows where it is now. An older one
+  // would tell the remotes of an end before the queue has moved on.
+  void _onState(PlaybackState _) {
+    final completed = _player.state.completed;
+    final ended = completed && !_completed;
+    _completed = completed;
+    // Between two tracks of this queue nothing has ended: the core would start
+    // what a remote queued over the next one.
+    if (ended && _queue.advance()) {
+      _change();
+    } else {
+      _remote?.changed(this);
+    }
+  }
+
+  @override
+  RendererState get remoteState =>
+      rendererStateOf(_player.state, title: _queue.current.title);
+
+  @override
+  void handle(RendererCommand command) {
+    switch (command) {
+      case PlayCommand():
+        if (_player.state.completed) {
+          _change();
+        } else {
+          unawaited(_player.play());
+        }
+      case PauseCommand():
+        unawaited(_player.pause());
+      case PlayPauseCommand():
+        _togglePlayback();
+      case StopCommand():
+        closePlayer(context);
+      case SeekCommand(:final position):
+        _seekTo(position);
+      case SeekByCommand(:final offset):
+        _seekTo(_player.state.position + offset);
+      case VolumeCommand(:final volume):
+        unawaited(_player.setVolume(volume.clamp(0.0, 100.0)));
+      case VolumeByCommand(:final delta):
+        _changeVolume(delta);
+      // Not about this player.
+      case AudioTrackCommand() ||
+          SubtitleTrackCommand() ||
+          NavigateCommand() ||
+          OpenCommand() ||
+          NextCommand():
+        return;
+    }
   }
 
   /// Plays the track the queue now points at.
