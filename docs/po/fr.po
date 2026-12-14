@@ -965,8 +965,8 @@ msgid "**Caller input.** `source_resolve` receives an identifier from a client, 
 msgstr "**Entrée de l'appelant.** `source_resolve` reçoit un identifiant venant d'un client : elle vérifie donc à nouveau l'identifiant et la licence."
 
 #: src/extensions/tutorial.md:359
-msgid "**Synchronous code.** The exported functions do not use `async`: the runtime has no event loop."
-msgstr "**Code synchrone.** Les fonctions exportées n'utilisent pas `async` : le runtime n'a pas de boucle d'événements."
+msgid "**Synchronous code.** The exported functions do not use `async`: `http_get` answers directly, and an error thrown after a function has returned never reaches the core."
+msgstr "**Code synchrone.** Les fonctions exportées n'utilisent pas `async` : `http_get` répond directement, et une erreur levée après le retour d'une fonction n'atteint jamais le core."
 
 #: src/extensions/tutorial.md:361
 msgid "Build and start the core again:"
@@ -1610,8 +1610,8 @@ msgid "`require`, `process`, `setTimeout` and `Intl` are not. Bundle your depend
 msgstr "`require`, `process`, `setTimeout` et `Intl` ne le sont pas. Regroupez vos dépendances avec esbuild, et vérifiez qu'elles n'ont besoin d'aucun de ceux-là."
 
 #: src/extensions/api.md:101
-msgid "There is no event loop: keep the exported functions synchronous. A promise callback does not run before the function returns."
-msgstr "Il n'y a pas de boucle d'événements : gardez les fonctions exportées synchrones. La fonction de rappel d'une promesse ne s'exécute pas avant le retour de la fonction."
+msgid "There is no event loop. Promise callbacks run after the exported function returns and before the call ends, but an error thrown in one is lost and the call succeeds. Keep the exported functions synchronous."
+msgstr "Il n'y a pas de boucle d'événements. Les fonctions de rappel des promesses s'exécutent après le retour de la fonction exportée et avant la fin de l'appel, mais une erreur levée dans l'une d'elles est perdue et l'appel réussit. Gardez les fonctions exportées synchrones."
 
 #: src/extensions/api.md:102
 msgid "What `console.log` and `console.error` write is not shown."

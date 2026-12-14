@@ -356,7 +356,7 @@ Points to copy in your own extensions:
 - **Types.** The core expects whole numbers for `year` and `durationSeconds`, hence `Math.round`.
 - **Pages.** `nextCursor` asks for one more page and `cursor` receives it. The search stops after five pages.
 - **Caller input.** `source_resolve` receives an identifier from a client, so it checks the identifier and the license again.
-- **Synchronous code.** The exported functions do not use `async`: the runtime has no event loop.
+- **Synchronous code.** The exported functions do not use `async`: `http_get` answers directly, and an error thrown after a function has returned never reaches the core.
 
 Build and start the core again:
 
