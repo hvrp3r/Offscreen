@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Offscreen.Api;
 
@@ -17,6 +18,26 @@ public sealed class HealthEndpointTests(WebApplicationFactory<Program> factory) 
         Assert.NotNull(health);
         Assert.Equal("ok", health.Status);
         Assert.StartsWith("0.1.0", health.Version, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("127.0.0.1", true)]
+    [InlineData("::1", true)]
+    [InlineData("192.168.1.20", false)]
+    public async Task Health_TellsWhetherTheCallerIsLocal(string address, bool local)
+    {
+        var context = await factory.Server.SendAsync(
+            c =>
+            {
+                c.Request.Method = HttpMethod.Get.Method;
+                c.Request.Path = "/api/v1/health";
+                c.Connection.RemoteIpAddress = IPAddress.Parse(address);
+            },
+            TestContext.Current.CancellationToken);
+
+        var health = await JsonSerializer.DeserializeAsync<HealthResponse>(
+            context.Response.Body, JsonSerializerOptions.Web, TestContext.Current.CancellationToken);
+        Assert.Equal(local, health?.Local);
     }
 
     [Fact]

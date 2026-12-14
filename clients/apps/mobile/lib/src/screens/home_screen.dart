@@ -3,6 +3,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
 
@@ -37,6 +38,8 @@ class _HomeScreenState extends State<HomeScreen> {
               child: CircularProgressIndicator(strokeWidth: 2),
             );
           }
+
+          if (snapshot.hasError) return const ConnectionError();
 
           final items = snapshot.data ?? [];
 

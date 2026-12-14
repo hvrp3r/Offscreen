@@ -5,6 +5,10 @@ namespace Offscreen.Api;
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(HealthResponse))]
+[JsonSerializable(typeof(PairRequest))]
+[JsonSerializable(typeof(PairResponse))]
+[JsonSerializable(typeof(PairingStatusResponse))]
+[JsonSerializable(typeof(IEnumerable<DeviceResponse>))]
 [JsonSerializable(typeof(AddSourceRequest))]
 [JsonSerializable(typeof(TestSourceRequest))]
 [JsonSerializable(typeof(ListSharesRequest))]

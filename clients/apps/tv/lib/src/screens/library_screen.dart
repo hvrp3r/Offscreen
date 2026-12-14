@@ -5,6 +5,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 
 import 'package:offscreen_api/offscreen_api.dart';
 
+import '../widgets/connection_error.dart';
 import '../widgets/media_card.dart';
 import 'movie_detail_screen.dart';
 
@@ -28,9 +29,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   void initState() {
     super.initState();
-    _moviesFuture = widget.apiClient.getMovies();
-    _seriesFuture = widget.apiClient.getSeries();
-    _albumsFuture = widget.apiClient.getAlbums();
+    // Only the shown category is listened to, so the others must not report
+    // their errors as unhandled.
+    _moviesFuture = widget.apiClient.getMovies()..ignore();
+    _seriesFuture = widget.apiClient.getSeries()..ignore();
+    _albumsFuture = widget.apiClient.getAlbums()..ignore();
   }
 
   String _kindForCategory() => switch (_category) {
@@ -214,6 +217,7 @@ class _MovieGrid extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
+        if (snapshot.hasError) return const ConnectionError();
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categoryMovies);
         return _MediaGridView(
@@ -248,6 +252,7 @@ class _SeriesGrid extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
+        if (snapshot.hasError) return const ConnectionError();
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categorySeries);
         return _MediaGridView(
@@ -280,6 +285,7 @@ class _AlbumGrid extends StatelessWidget {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator(strokeWidth: 2));
         }
+        if (snapshot.hasError) return const ConnectionError();
         final items = snapshot.data ?? [];
         if (items.isEmpty) return _EmptyCategory(label: l10n.categoryMusic);
         return _MediaGridView(

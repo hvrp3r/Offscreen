@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Documentation published to GitHub Pages in English and French.
 - Core service skeleton with a health endpoint, layered configuration and structured logging.
 - Flutter workspace with the TV client, the mobile app and shared packages, translated to English and French.
-- Media streaming endpoint with range requests for local and SMB files, limited to the local machine until devices can be paired.
+- Media streaming endpoint with range requests for local and SMB files.
 - SMB source provider: address validation, reachability and credential checks, recursive scan and seekable reads.
 - Share credentials kept in an encrypted secret store, protected by DPAPI on Windows and a user-only key file elsewhere.
 - Movie detail endpoint exposing the file to stream, and a movie detail screen on TV and mobile.
@@ -23,10 +23,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Inter font bundled with the shared design system.
 - The TV client plays library movies, local or SMB, through the streaming endpoint.
 - Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
-- Endpoints to test a source without saving it and to list the shares of an SMB server, limited to the local machine.
+- Endpoints to test a source without saving it and to list the shares of an SMB server.
 - Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
 - Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, and network access limited to the hosts each extension declares.
 - Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film. Clients cannot browse it yet.
+- Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
+- The TV client starts the bundled core without a window when none runs, and stops it on exit.
+- Error screen with retry and server change when the core cannot be reached or started.
+- `Server:Listen` setting to share a standalone core on the network, and an Offscreen Server shortcut on Windows.
+- The health endpoint tells whether the caller is on the same machine as the core.
+- Device pairing with a six-digit code or a QR code, per-device tokens stored hashed, and revocation.
+- HTTPS for shared cores with a self-signed certificate that clients pin, including during playback.
+- TV screen to let other devices in, pair them and revoke them, off by default.
+- Web page to set up and pair a server that has no screen, protected by an administration password.
+- Shared cores are announced on the network with mDNS, and both apps list the servers they find.
+
+### Changed
+
+- The core only listens on the local machine unless `Server:Listen` is `Network`.
+- A device on another machine must be paired to use the library; a paired one can play media and manage sources.
 
 ### Fixed
 
@@ -36,3 +51,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Media of a removed source or deleted file no longer stays listed in the library.
 - Scanning no longer fails on an episode that was previously removed, or present twice.
 - The right arrow no longer sends the focus from the TV navigation rail to an invisible target.
+- A library that cannot be fetched is no longer shown as empty.
+- A core that fails to start exits instead of opening a Windows error dialog.

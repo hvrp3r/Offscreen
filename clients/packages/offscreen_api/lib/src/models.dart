@@ -1,3 +1,32 @@
+class ServerHealth {
+  const ServerHealth({
+    required this.version,
+    required this.local,
+    required this.authorized,
+    this.name = '',
+  });
+
+  factory ServerHealth.fromJson(Map<String, dynamic> json) {
+    final local = json['local'] as bool? ?? true;
+    return ServerHealth(
+      version: json['version'] as String? ?? '',
+      local: local,
+      authorized: json['authorized'] as bool? ?? local,
+      name: json['name'] as String? ?? '',
+    );
+  }
+
+  final String version;
+
+  /// Whether the core sees this client as running on its own machine.
+  final bool local;
+
+  /// Whether the core lets this client in: it is local or paired.
+  final bool authorized;
+
+  final String name;
+}
+
 class MovieSummary {
   const MovieSummary({
     required this.id,
@@ -195,6 +224,11 @@ enum SourceFailure {
   duplicate,
   coreUnreachable,
   unknown,
+}
+
+/// The library could not be fetched from the core.
+class CoreUnavailableException implements Exception {
+  const CoreUnavailableException();
 }
 
 class SourceException implements Exception {

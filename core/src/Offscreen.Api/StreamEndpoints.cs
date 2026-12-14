@@ -32,14 +32,8 @@ public static class StreamEndpoints
     public static IEndpointRouteBuilder MapStreamEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapMethods("/api/v1/stream/{fileId}", [HttpMethods.Get, HttpMethods.Head],
-            (long fileId, HttpContext context, ILibraryStore store, SourceProviders providers) =>
+            (long fileId, ILibraryStore store, SourceProviders providers) =>
             {
-                // File content stays on this machine until devices can be paired.
-                if (context.IsRemote())
-                {
-                    return Results.Problem("Streaming is only available on this machine.", statusCode: StatusCodes.Status403Forbidden);
-                }
-
                 if (store.GetFile(fileId) is not { } file || store.GetSource(file.SourceId) is not { } source)
                 {
                     return Results.NotFound();

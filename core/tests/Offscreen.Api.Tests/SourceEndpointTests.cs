@@ -1,9 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Offscreen.Api.Tests;
@@ -88,26 +86,43 @@ public sealed class SourceEndpointTests : IClassFixture<WebApplicationFactory<Pr
     }
 
     [Theory]
-    [InlineData("/api/v1/sources/test", """{"kind":"local","uri":"/"}""")]
-    [InlineData("/api/v1/sources/shares", """{"host":"nas"}""")]
-    public async Task ConnectionChecks_FromAnotherMachine_AreForbidden(string path, string body)
+    [InlineData("POST", "/api/v1/sources/test", """{"kind":"local","uri":"/"}""")]
+    [InlineData("POST", "/api/v1/sources/shares", """{"host":"nas"}""")]
+    [InlineData("GET", "/api/v1/sources", null)]
+    [InlineData("POST", "/api/v1/sources", """{"name":"films","kind":"local","uri":"/"}""")]
+    [InlineData("DELETE", "/api/v1/sources/1", null)]
+    [InlineData("POST", "/api/v1/sources/1/scan", null)]
+    public async Task Sources_FromAnUnpairedMachine_AreRefused(string method, string path, string? body)
     {
-        var content = Encoding.UTF8.GetBytes(body);
+        using var client = _factory.CreateClient();
+        var cancellation = TestContext.Current.CancellationToken;
+        using var added = await client.PostAsJsonAsync(
+            "/api/v1/sources", new AddSourceRequest("kept", "local", _directory), cancellation);
 
-        var context = await _factory.Server.SendAsync(
-            c =>
-            {
-                c.Request.Method = HttpMethod.Post.Method;
-                c.Request.Path = path;
-                c.Request.ContentType = "application/json";
-                c.Request.ContentLength = content.Length;
-                c.Request.Body = new MemoryStream(content);
-                c.Features.Set<IHttpRequestBodyDetectionFeature>(new HasBody());
-                c.Connection.RemoteIpAddress = IPAddress.Parse("192.168.1.20");
-            },
-            TestContext.Current.CancellationToken);
+        var context = await _factory.SendFromAnotherMachine(method, path, body);
 
-        Assert.Equal(403, context.Response.StatusCode);
+        Assert.Equal(401, context.Response.StatusCode);
+        var source = Assert.Single(
+            (await client.GetFromJsonAsync<SourceResponse[]>("/api/v1/sources", cancellation))!);
+        Assert.Equal("kept", source.Name);
+    }
+
+    [Fact]
+    public async Task Sources_FromAPairedDevice_CanBeManaged()
+    {
+        using var client = _factory.CreateClient();
+        var token = _factory.PairedToken();
+        var body = JsonSerializer.Serialize(new AddSourceRequest("films", "local", _directory), JsonSerializerOptions.Web);
+
+        var added = await _factory.SendFromAnotherMachine("POST", "/api/v1/sources", body, token);
+        var listed = await _factory.SendFromAnotherMachine("GET", "/api/v1/sources", token: token);
+        var scanned = await _factory.SendFromAnotherMachine("POST", "/api/v1/sources/1/scan", token: token);
+        var removed = await _factory.SendFromAnotherMachine("DELETE", "/api/v1/sources/1", token: token);
+
+        Assert.Equal(201, added.Response.StatusCode);
+        Assert.Equal(200, listed.Response.StatusCode);
+        Assert.Equal(200, scanned.Response.StatusCode);
+        Assert.Equal(204, removed.Response.StatusCode);
     }
 
     [Fact]
@@ -129,10 +144,5 @@ public sealed class SourceEndpointTests : IClassFixture<WebApplicationFactory<Pr
     {
         var problem = await response.Content.ReadFromJsonAsync<JsonElement>(TestContext.Current.CancellationToken);
         return problem.GetProperty("error").GetString();
-    }
-
-    private sealed class HasBody : IHttpRequestBodyDetectionFeature
-    {
-        public bool CanHaveBody => true;
     }
 }

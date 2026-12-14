@@ -28,8 +28,11 @@ Source: "{#Stage}\core\*"; DestDir: "{app}\core"; Flags: recursesubdirs ignoreve
 
 [Icons]
 Name: "{autoprograms}\Offscreen"; Filename: "{app}\tv\offscreen_tv.exe"; WorkingDir: "{app}\tv"
-Name: "{autoprograms}\Offscreen Core"; Filename: "{app}\core\offscreen-core.exe"; WorkingDir: "{app}\core"
+Name: "{autoprograms}\Offscreen Server"; Filename: "{app}\core\offscreen-core.exe"; Parameters: "--Server:Listen=Network"; WorkingDir: "{app}\core"
 Name: "{autodesktop}\Offscreen"; Filename: "{app}\tv\offscreen_tv.exe"; WorkingDir: "{app}\tv"; Tasks: desktopicon
+
+[InstallDelete]
+Type: files; Name: "{autoprograms}\Offscreen Core.lnk"
 
 [Run]
 Filename: "{app}\tv\offscreen_tv.exe"; Description: "{cm:LaunchProgram,Offscreen}"; Flags: nowait postinstall skipifsilent
