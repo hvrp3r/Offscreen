@@ -19,44 +19,76 @@ Matcher _fails(ContentFailure failure) => throwsA(
 );
 
 void main() {
-  test('reads a page of films with their license', () async {
-    final asked = <Uri>[];
+  test('reads the versions of a film', () async {
     final client = _client({
-      'items': [
+      'id': 1,
+      'title': 'Sintel',
+      'posterUrl': 'https://archive.org/services/img/Sintel',
+      'preferredVersionId': 3,
+      'versions': [
         {
-          'id': 'sintel',
-          'title': 'Sintel',
-          'license': {'name': 'CC BY 3.0', 'url': 'https://example.org/by'},
-          'year': 2010,
-          'credit': 'Blender Foundation',
-          'posterUrl': 'https://archive.org/services/img/Sintel',
+          'id': 3,
+          'source': 'Films',
+          'available': true,
+          'file': {'id': 7, 'name': 'Sintel.mkv', 'size': 1500},
+        },
+        {
+          'id': 4,
+          'source': 'Free films',
+          'available': false,
+          'content': {
+            'sourceId': 'org.example.films',
+            'itemId': 'Sintel',
+            'licenseName': 'CC BY 3.0',
+            'credit': 'Blender Foundation',
+          },
         },
       ],
-      'nextCursor': '2',
-    }, asked: asked);
+    });
 
-    final page = await client.getContentItems(
-      'org.example.films',
-      'open movies',
-      cursor: 'a&b',
-    );
+    final movie = (await client.getMovie(1))!;
+
+    expect(movie.preferredVersionId, 3);
+    expect(movie.posterUrl?.host, 'archive.org');
+    expect(movie.versions.first.file?.name, 'Sintel.mkv');
+    expect(movie.versions.last.available, isFalse);
+    expect(movie.versions.last.content?.credit, 'Blender Foundation');
+  });
+
+  test('loads posters over https only', () {
+    final movie = MovieSummary.fromJson({
+      'id': 1,
+      'title': 'Sintel',
+      'posterUrl': 'file:///etc/passwd',
+    });
+
+    expect(movie.posterUrl, isNull);
+  });
+
+  test('records the version being played', () async {
+    final asked = <Uri>[];
+
+    await _client('', status: 204, asked: asked).markVersionUsed(1, 3);
 
     expect(
       asked.single.toString(),
-      'http://localhost:9090/api/v1/content/org.example.films'
-      '/collections/open%20movies/items?cursor=a%26b',
+      'http://localhost:9090/api/v1/library/movies/1/versions/3/used',
     );
-    expect(page.nextCursor, '2');
-    final film = page.items.single;
-    expect(film.licenseName, 'CC BY 3.0');
-    expect(film.posterUrl?.host, 'archive.org');
   });
 
   test('only plays an https address', () async {
+    final asked = <Uri>[];
+
     expect(
-      await _client({'url': 'https://archive.org/a.mp4'})
-          .resolveContent('s', 'a'),
+      await _client({
+        'url': 'https://archive.org/a.mp4',
+      }, asked: asked).resolveContent('org.example.films', 'a b'),
       Uri.parse('https://archive.org/a.mp4'),
+    );
+    expect(
+      asked.single.toString(),
+      'http://localhost:9090/api/v1/content/org.example.films'
+      '/items/a%20b/media',
     );
     await expectLater(
       _client({'url': 'file:///etc/passwd'}).resolveContent('s', 'a'),
@@ -71,7 +103,7 @@ void main() {
       ('sourceInvalid', ContentFailure.unknown),
     ]) {
       await expectLater(
-        _client({'error': code}, status: 502).getContentSources(),
+        _client({'error': code}, status: 502).resolveContent('s', 'a'),
         _fails(failure),
       );
     }
@@ -84,11 +116,11 @@ void main() {
     );
 
     await expectLater(
-      absent.getContentSources(),
+      absent.resolveContent('s', 'a'),
       _fails(ContentFailure.coreUnreachable),
     );
     await expectLater(
-      _client({'another': 'shape'}).getContentSources(),
+      _client(['another', 'shape']).resolveContent('s', 'a'),
       _fails(ContentFailure.unknown),
     );
   });

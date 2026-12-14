@@ -96,9 +96,8 @@ Future<void> _openSources(
 
   await tester.pumpWidget(OffscreenTvApp(apiClient: core.client));
   await tester.pumpAndSettle();
-  for (var i = 0; i < 3; i++) {
-    await _press(tester, LogicalKeyboardKey.arrowDown);
-  }
+  await _press(tester, LogicalKeyboardKey.arrowDown);
+  await _press(tester, LogicalKeyboardKey.arrowDown);
   await _press(tester, LogicalKeyboardKey.enter);
   await _press(tester, LogicalKeyboardKey.arrowRight);
 }
@@ -294,10 +293,7 @@ void main() {
     expect(_focused(), 'Scan');
     await _press(tester, LogicalKeyboardKey.arrowLeft);
     expect(find.byType(TextField), findsNothing);
-    expect(
-      _focused(),
-      isIn(['Home', 'Library', 'Free films', 'Sources', 'Settings']),
-    );
+    expect(_focused(), isIn(['Home', 'Library', 'Sources', 'Settings']));
   });
 
   testWidgets('removes a source only once confirmed', (tester) async {

@@ -131,6 +131,8 @@ public sealed class ContentEndpointTests : IDisposable
     {
         public ContentSourceException? Failure { get; set; }
 
+        public bool IsStopped => false;
+
         public (string Collection, string? Cursor) Listed { get; private set; }
 
         public Task<IReadOnlyList<ContentCollection>> ListCollectionsAsync(

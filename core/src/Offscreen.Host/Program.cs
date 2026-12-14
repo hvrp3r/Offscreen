@@ -89,7 +89,9 @@ builder.Services.AddSingleton(info);
 builder.Services.AddSingleton<IDeviceStore>(new DeviceStore(db));
 builder.Services.AddSingleton<IAdminPasswordStore>(new AdminPasswordFile(dataDir));
 builder.Services.AddSingleton(db);
-builder.Services.AddSingleton<ILibraryStore>(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
+builder.Services.AddSingleton(sp => new LibraryStore(sp.GetRequiredService<OffscreenDb>()));
+builder.Services.AddSingleton<ILibraryStore>(sp => sp.GetRequiredService<LibraryStore>());
+builder.Services.AddSingleton<IContentEntryStore>(sp => sp.GetRequiredService<LibraryStore>());
 builder.Services.AddSingleton<ISecretStore>(secrets);
 builder.Services.AddSingleton<ISourceProvider, LocalSourceProvider>();
 builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();
@@ -101,6 +103,13 @@ var extensions = builder.Configuration.GetSection(ExtensionOptions.Section).Get<
 builder.Services.AddSingleton(sp => new ExtensionHost(logger: sp.GetRequiredService<ILogger<ExtensionHost>>()));
 builder.Services.AddSingleton(sp => BundledExtensions.LoadContentSources(
     extensions, sp.GetRequiredService<ExtensionHost>(), sp.GetRequiredService<ILoggerFactory>()));
+builder.Services.AddSingleton(new ContentIndexerOptions { EntriesPerSource = extensions.EntriesPerSource });
+builder.Services.AddSingleton<ContentIndexer>();
+if (extensions.Index)
+{
+    builder.Services.AddHostedService<ContentIndexingService>();
+}
+
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();

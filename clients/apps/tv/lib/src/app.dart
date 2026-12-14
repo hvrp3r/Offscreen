@@ -11,7 +11,6 @@ import 'player_screen.dart';
 import 'playback_scope.dart';
 import 'screens/connection/connection_setup_screen.dart';
 import 'screens/connection/core_gate.dart';
-import 'screens/content/free_films_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/library_screen.dart';
 import 'screens/settings_screen.dart';
@@ -20,15 +19,12 @@ import 'screens/sources/sources_screen.dart';
 export 'screens/connection/connection_setup_screen.dart';
 export 'screens/connection/pairing_screen.dart';
 export 'screens/connection/server_address_screen.dart';
-export 'screens/content/collection_screen.dart';
-export 'screens/content/free_films_screen.dart';
 export 'screens/devices_screen.dart';
 export 'screens/home_screen.dart';
 export 'screens/library_screen.dart';
 export 'screens/movie_detail_screen.dart';
 export 'screens/settings_screen.dart';
 export 'screens/sources/sources_screen.dart';
-export 'widgets/film_card.dart';
 export 'widgets/media_card.dart';
 export 'widgets/qr_code.dart';
 
@@ -120,6 +116,9 @@ class _Home extends StatefulWidget {
 class _HomeState extends State<_Home> {
   // The home and library screens load once, so they are rebuilt on changes.
   int _libraryRevision = 0;
+  // The content sources fill the library in the background, so it is fetched
+  // again each time it is chosen.
+  int _libraryVisits = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +130,9 @@ class _HomeState extends State<_Home> {
     }
 
     return TvShell(
+      onSelected: (index) {
+        if (index == 1) setState(() => _libraryVisits++);
+      },
       destinations: [
         TvDestination(
           icon: Icons.home_outlined,
@@ -141,11 +143,6 @@ class _HomeState extends State<_Home> {
           icon: Icons.video_library_outlined,
           selectedIcon: Icons.video_library,
           label: l10n.navLibrary,
-        ),
-        TvDestination(
-          icon: Icons.local_movies_outlined,
-          selectedIcon: Icons.local_movies,
-          label: l10n.navFreeFilms,
         ),
         TvDestination(
           icon: Icons.dns_outlined,
@@ -163,8 +160,8 @@ class _HomeState extends State<_Home> {
         LibraryScreen(
           key: ValueKey('library-$_libraryRevision'),
           apiClient: client,
+          refresh: _libraryVisits,
         ),
-        FreeFilmsScreen(apiClient: client),
         SourcesScreen(
           apiClient: client,
           onLibraryChanged: () => setState(() => _libraryRevision++),

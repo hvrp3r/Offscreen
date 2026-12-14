@@ -38,6 +38,8 @@ public sealed partial class ContentSourceExtension : IContentSource, IDisposable
         _logger = logger ?? NullLogger<ContentSourceExtension>.Instance;
     }
 
+    public bool IsStopped => _instance.IsStopped;
+
     public async Task<IReadOnlyList<ContentCollection>> ListCollectionsAsync(
         CancellationToken cancellationToken = default)
     {

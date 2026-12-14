@@ -21,7 +21,7 @@ public sealed class LibraryMovieDetailTests : IDisposable
     }
 
     [Fact]
-    public async Task MovieDetail_ReturnsTitleYearAndFileId()
+    public async Task MovieDetail_ReturnsTheFileAsAVersion()
     {
         var filePath = Path.Combine(_dataDir, "Big Buck Bunny (2008).mkv");
         var (id, fileId) = SeedMovie(filePath, "Big Buck Bunny", 2008);
@@ -34,7 +34,12 @@ public sealed class LibraryMovieDetailTests : IDisposable
         Assert.Equal(id, detail.Id);
         Assert.Equal("Big Buck Bunny", detail.Title);
         Assert.Equal(2008, detail.Year);
-        Assert.Equal(fileId, detail.FileId);
+        var version = Assert.Single(detail.Versions);
+        Assert.Equal(version.Id, detail.PreferredVersionId);
+        Assert.Equal("Films", version.Source);
+        Assert.True(version.Available);
+        Assert.Equal(new FileVersionResponse(fileId, "Big Buck Bunny (2008).mkv", 1024), version.File);
+        Assert.Null(version.Content);
     }
 
     [Fact]

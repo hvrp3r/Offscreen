@@ -75,6 +75,19 @@ class OffscreenApiClient {
     }
   }
 
+  /// Records the version being played, preferred the next time.
+  Future<void> markVersionUsed(int movieId, int versionId) async {
+    try {
+      await _http.post(
+        Uri.parse(
+          '$baseUrl/api/v1/library/movies/$movieId/versions/$versionId/used',
+        ),
+      );
+    } on Exception {
+      // Playback does not depend on it.
+    }
+  }
+
   Uri streamUrl(int fileId) => Uri.parse('$baseUrl/api/v1/stream/$fileId');
 
   Future<List<SeriesSummary>> getSeries() async {
@@ -144,60 +157,30 @@ class OffscreenApiClient {
     (body) => ScanSummary.fromJson(body as Map<String, dynamic>),
   );
 
-  Future<List<ContentSource>> getContentSources() => _content(
-    '',
-    (body) => (body as List<dynamic>)
-        .map((e) => ContentSource.fromJson(e as Map<String, dynamic>))
-        .toList(),
-  );
-
-  Future<List<ContentCollection>> getContentCollections(String sourceId) =>
-      _content(
-        '/${Uri.encodeComponent(sourceId)}/collections',
-        (body) => (body as List<dynamic>)
-            .map((e) => ContentCollection.fromJson(e as Map<String, dynamic>))
-            .toList(),
-      );
-
-  Future<ContentPage> getContentItems(
-    String sourceId,
-    String collectionId, {
-    String? cursor,
-  }) {
-    final query = cursor == null
-        ? ''
-        : '?cursor=${Uri.encodeQueryComponent(cursor)}';
-    return _content(
-      '/${Uri.encodeComponent(sourceId)}'
-      '/collections/${Uri.encodeComponent(collectionId)}/items$query',
-      (body) => ContentPage.fromJson(body as Map<String, dynamic>),
-    );
-  }
-
-  /// The address to play an item from. It is always an https one.
-  Future<Uri> resolveContent(String sourceId, String itemId) =>
-      _content('/${Uri.encodeComponent(sourceId)}'
-          '/items/${Uri.encodeComponent(itemId)}/media', (body) {
-        final url = Uri.parse((body as Map<String, dynamic>)['url'] as String);
-        if (url.scheme != 'https') {
-          throw const ContentException(ContentFailure.unknown);
-        }
-        return url;
-      });
-
-  Future<T> _content<T>(String path, T Function(Object? body) parse) async {
+  /// The address to play an item of a content source from. It is always an
+  /// https one.
+  Future<Uri> resolveContent(String sourceId, String itemId) async {
     final http.Response response;
     try {
-      response = await _http.get(Uri.parse('$baseUrl/api/v1/content$path'));
+      response = await _http.get(
+        Uri.parse(
+          '$baseUrl/api/v1/content/${Uri.encodeComponent(sourceId)}'
+          '/items/${Uri.encodeComponent(itemId)}/media',
+        ),
+      );
     } on Exception {
       throw const ContentException(ContentFailure.coreUnreachable);
     }
 
     try {
-      final body = jsonDecode(utf8.decode(response.bodyBytes)) as Object?;
-      if (response.statusCode == 200) return parse(body);
-      final code = body is Map<String, dynamic> ? body['error'] : null;
-      throw ContentException(switch (code) {
+      final body =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      if (response.statusCode == 200) {
+        final url = Uri.parse(body['url'] as String);
+        if (url.scheme == 'https') return url;
+        throw const ContentException(ContentFailure.unknown);
+      }
+      throw ContentException(switch (body['error']) {
         'sourceFailed' => ContentFailure.unavailable,
         'sourceStopped' => ContentFailure.stopped,
         _ => ContentFailure.unknown,

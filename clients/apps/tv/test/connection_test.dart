@@ -383,7 +383,7 @@ void main() {
     await _press(tester, LogicalKeyboardKey.arrowRight);
     await _press(tester, LogicalKeyboardKey.enter);
 
-    await _select(tester, 'Play');
+    await _select(tester, 'Films');
 
     expect(player.calls.single, 'open https://nas:8421/api/v1/stream/7');
     expect(player.access?.headers, {'authorization': 'Bearer token-nas'});

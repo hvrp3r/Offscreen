@@ -17,10 +17,18 @@ class TvDestination {
 }
 
 class TvShell extends StatefulWidget {
-  const TvShell({required this.destinations, required this.screens, super.key});
+  const TvShell({
+    required this.destinations,
+    required this.screens,
+    this.onSelected,
+    super.key,
+  });
 
   final List<TvDestination> destinations;
   final List<Widget> screens;
+
+  /// Called when a section is chosen on the rail, even the one shown.
+  final ValueChanged<int>? onSelected;
 
   @override
   State<TvShell> createState() => TvShellState();
@@ -43,6 +51,7 @@ class TvShellState extends State<TvShell> {
 
   void _selectIndex(int index) {
     setState(() => _selectedIndex = index);
+    widget.onSelected?.call(index);
   }
 
   KeyEventResult _handleKey(FocusNode node, KeyEvent event) {
