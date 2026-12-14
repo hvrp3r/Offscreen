@@ -1,0 +1,13 @@
+{
+  "$schema": "../../sdk/schemas/manifest.schema.json",
+  "id": "org.offscreen.internet-archive",
+  "name": "Free films",
+  "version": "1.0.0",
+  "apiVersion": "^1.0",
+  "author": "Offscreen contributors",
+  "description": "Blender open movies and public domain films hosted by the Internet Archive.",
+  "license": "AGPL-3.0-or-later",
+  "types": ["source"],
+  "permissions": ["network"],
+  "hosts": ["archive.org"]
+}

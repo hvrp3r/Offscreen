@@ -1,0 +1,9 @@
+{
+  "name": "offscreen-extension-internet-archive",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2"
+  }
+}

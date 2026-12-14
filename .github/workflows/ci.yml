@@ -51,6 +51,11 @@ jobs:
       - name: Build
         run: dotnet build core/Offscreen.slnx -c Release --no-restore
 
+      # The core tests run the extension packages.
+      - name: Build the extensions
+        shell: bash
+        run: scripts/extensions.sh build
+
       - name: Test
         run: dotnet test --solution core/Offscreen.slnx -c Release --no-build ${{ matrix.test-args }}
 
