@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import http.client
 import json
+import math
 import os
 import socket
 import sqlite3
@@ -15,14 +16,18 @@ import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
+from collections import deque
 from contextlib import closing
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = Path(__file__).resolve().with_suffix(".json")
 DEFAULT_DEST = ROOT / "samples" / "media"
 USER_AGENT = "sample-library/1.0"
+RETRY_DELAYS = (5, 20, 60)
 MAX_DELAY = 900
 
 
@@ -43,28 +48,27 @@ def is_installed(target, file):
 def download(target, file):
     partial = target.with_name(target.name + ".part")
     request = urllib.request.Request(file["url"], headers={"User-Agent": USER_AGENT})
-    for delay in (5, 20, 60, None):
-        try:
-            with urllib.request.urlopen(request, timeout=60) as response, partial.open("wb") as out:
-                while block := response.read(1 << 20):
-                    out.write(block)
-            if not is_installed(partial, file):
-                raise OSError("size or checksum differs from the manifest")
-            partial.replace(target)
-            return
-        except (OSError, http.client.HTTPException) as error:
-            partial.unlink(missing_ok=True)
-            rejected = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
-            if delay is None or rejected:
-                raise
-            # Wikimedia refuses further requests until the delay it asks for has passed.
-            headers = getattr(error, "headers", None)
-            requested = headers.get("Retry-After", "") if headers else ""
-            if requested.isdigit():
-                delay = max(delay, min(int(requested), MAX_DELAY))
-            if delay > 60:
-                print(f"    server asks to wait {delay} s", flush=True)
-            time.sleep(delay)
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response, partial.open("wb") as out:
+            while block := response.read(1 << 20):
+                out.write(block)
+        if not is_installed(partial, file):
+            raise OSError("size or checksum differs from the manifest")
+        partial.replace(target)
+    finally:
+        partial.unlink(missing_ok=True)
+
+
+def retry_after(error):
+    """Seconds the server asks to wait before the next request, 0 if it does not say."""
+    headers = getattr(error, "headers", None)
+    value = headers.get("Retry-After", "") if headers else ""
+    if value.isdigit():
+        return int(value)
+    try:
+        return max(0, math.ceil(parsedate_to_datetime(value).timestamp() - time.time()))
+    except (TypeError, ValueError):
+        return 0
 
 
 def write_license(target, work, file):
@@ -85,18 +89,67 @@ def install(dest):
     print(f"Installing {len(entries)} files ({total / 1e6:.0f} MB) into {dest}")
 
     failed = []
-    for index, (work, file) in enumerate(entries, 1):
+
+    def fail(file, error):
+        print(f"    {file['path']}: failed: {error}", flush=True)
+        failed.append(file["path"])
+
+    queues = {}
+    present = 0
+    for work, file in entries:
         target = dest / file["path"]
         target.parent.mkdir(parents=True, exist_ok=True)
-        present = is_installed(target, file)
-        print(f"[{index}/{len(entries)}] {file['path']}" + (" (present)" if present else ""), flush=True)
+        if not is_installed(target, file):
+            queues.setdefault(urllib.parse.urlsplit(file["url"]).netloc, deque()).append((work, file))
+            continue
+        present += 1
+        print(f"[{present}/{len(entries)}] {file['path']} (present)", flush=True)
         try:
-            if not present:
-                download(target, file)
+            write_license(target, work, file)
+        except OSError as error:
+            fail(file, error)
+
+    ready_at = dict.fromkeys(queues, 0.0)
+    retries = dict.fromkeys(queues, 0)
+    while pending := [host for host, queue in queues.items() if queue]:
+        now = time.monotonic()
+        ready = [host for host in pending if ready_at[host] <= now]
+        if not ready:
+            time.sleep(min(ready_at[host] for host in pending) - now)
+            continue
+        # Hosts take turns, so that the one which limits its clients starts early and its delays overlap the others.
+        host = min(ready, key=ready_at.get)
+        queue = queues[host]
+        work, file = queue[0]
+        target = dest / file["path"]
+        remaining = sum(map(len, queues.values()))
+        retrying = " (retry)" if retries[host] else ""
+        print(f"[{len(entries) - remaining + 1}/{len(entries)}] {file['path']}{retrying}", flush=True)
+        delay = 0
+        try:
+            download(target, file)
             write_license(target, work, file)
         except (OSError, http.client.HTTPException) as error:
-            print(f"    failed: {error}")
-            failed.append(file["path"])
+            delay = retry_after(error)
+            rejected = isinstance(error, urllib.error.HTTPError) and error.code < 500 and error.code != 429
+            if delay > MAX_DELAY:
+                print(f"    {host} asks to wait {delay} s, more than {MAX_DELAY} s: giving up on it", flush=True)
+                while queue:
+                    fail(queue.popleft()[1], error)
+                continue
+            if not rejected and retries[host] < len(RETRY_DELAYS):
+                delay = max(delay, RETRY_DELAYS[retries[host]])
+                retries[host] += 1
+            else:
+                fail(file, error)
+                queue.popleft()
+                retries[host] = 0
+        else:
+            queue.popleft()
+            retries[host] = 0
+        ready_at[host] = time.monotonic() + delay
+        if delay > 60 and queue:
+            print(f"    {host} asks to wait {delay} s", flush=True)
 
     if failed:
         print(f"Failed: {len(failed)}. Run the command again to retry.")
