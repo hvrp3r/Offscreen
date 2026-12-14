@@ -1,6 +1,6 @@
 # Extensions
 
-> Status: draft. The core runs the content sources bundled with it, and the TV client browses them; the other types, the SDK, installation and the catalog are designed but not built.
+> Status: draft. The core runs the content sources bundled with it and lists their items in the [library](unified-library.md); the other types, the SDK, installation and the catalog are designed but not built.
 
 An extension adds a capability to Offscreen without changing its code. Anyone can write one, so the core treats every extension as untrusted.
 

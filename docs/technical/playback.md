@@ -20,7 +20,7 @@ Streaming through the core in every mode means:
 
 External subtitles are served the same way.
 
-Media of a [content source](control-api.md#content-sources) is the exception: the player reads it from the `https` address the source resolved. The core has nothing to hide or convert there, and relaying it would only cost bandwidth on the machine of the core.
+A film can have several [versions](unified-library.md#choosing-the-source). Media of a [content source](control-api.md#content-sources) is the exception to this rule: the player reads it from the `https` address the source resolved. The core has nothing to hide or convert there, and relaying it would only cost bandwidth on the machine of the core.
 
 ## Player contract
 

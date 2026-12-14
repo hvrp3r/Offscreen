@@ -28,7 +28,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Extension host in the core: WebAssembly sandbox with time and memory limits, `.offx` packages with a validated manifest, and network access limited to the hosts each extension declares.
 - Content source extension for Blender open movies and public domain films from the Internet Archive, with the license of each film.
 - The core loads the extensions bundled with it and serves their collections, items and playable media in the control API.
-- Free films entry on the TV client: collections, then films with poster, credit and license, played from the Internet Archive.
+- The films of the content sources are listed in the library with their poster and license, and played from the Internet Archive.
+- A film can have several versions, listed on its title page with their source: one press plays the preferred one.
 - Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
 - The TV client starts the bundled core without a window when none runs, and stops it on exit.
 - Error screen with retry and server change when the core cannot be reached or started.
@@ -44,6 +45,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The core only listens on the local machine unless `Server:Listen` is `Network`.
 - A device on another machine must be paired to use the library; a paired one can play media and manage sources.
+- The movie detail endpoint lists the versions of a film instead of a single file.
+- The mobile app shows the license of the films that come from a content source.
 
 ### Fixed
 

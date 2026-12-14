@@ -1,6 +1,6 @@
 # Unified library
 
-> Status: designed, not built. Today the library lists scanned files, one per film, and [content sources](control-api.md#content-sources) are browsed on their own screen.
+> Status: partly built. A film can have several versions and the items of [content sources](control-api.md#content-sources) are films of the library (steps 1 and 2 of the [order of work](#order-of-work)). Identification, merging, catalogues and the filter are designed but not built.
 
 One list of films, fed by the user's files, by content sources and by metadata providers. A filter keeps the films that can be played, and the source is chosen before playing. Series and music will follow the same model, with episodes and tracks in place of films.
 
@@ -12,20 +12,24 @@ A title has any number of versions. With none, it comes from a catalogue: it can
 
 | Table | Content |
 |---|---|
-| `movies` | The title. `file_id` goes away, since it limits a film to one file |
-| `movie_versions` | A film and either a media file or a content entry |
-| `content_entries` | What a content source listed: extension id, item id, title, year, duration, license, poster and page addresses, date last seen |
-| `movie_links` | A film and its identifier at a metadata provider, unique per provider and identifier |
+| `movies` | The title. It has no file of its own, which would limit a film to one |
+| `movie_versions` | A film, either a media file or a content entry, and when it was last played |
+| `content_entries` | What a content source listed: extension id, item id, title, year, duration, license, credit, poster and page addresses, date last seen |
+| `movie_links` | A film and its identifier at a metadata provider, unique per provider and identifier. Not built |
 
-Playback progress moves from the file to the title, so that it survives a change of version. Nothing writes it yet, so there is nothing to convert.
+Playback progress belongs to the title, not to the file, so that it survives a change of version. Nothing writes it yet.
 
 ## Content sources in the library
 
-The core walks the collections of each content source in the background and stores their items as content entries. The media address is still resolved when playback starts.
+The core walks the collections of each content source in the background and stores their items as content entries, each one a film with one version. The media address is still resolved when playback starts.
 
-- A walk that fails keeps the previous entries. An entry absent from a complete walk is removed after the same grace period as a missing file.
-- Calls to one extension run one at a time, so the walk asks for one page per call and lets the calls of the user go first.
-- Searched collections can hold thousands of items: the core caps the entries kept per source.
+- The walk runs when the core starts, then every day, or 15 minutes after a walk that failed.
+- A walk that fails keeps the previous entries. An entry absent from a complete walk is removed 7 days after it was last seen.
+- Calls to one extension run one at a time, so the walk asks for one page per call and pauses a second between two, which lets the calls of the user go first.
+- Searched collections can hold thousands of items: the core keeps 500 entries per source (`Extensions:EntriesPerSource`). The walk takes one page of each collection in turn, so that the cap does not leave the last collections out.
+- `Extensions:Index` set to `false` turns the walk off.
+
+The recently added items of the home screen are those of the user's sources only: a walk adds hundreds of films at once, which would hide them.
 
 ## Identifying and merging
 
@@ -56,9 +60,9 @@ A title whose source is [unreachable](library.md#availability) still counts as a
 
 ## Choosing the source
 
-The page of a title lists its versions: the name of the source, the file name and size of a file, the license of a content item. One of them has the focus, so a single press still plays: the last one used, else a local file, a network file, then a content source. A version whose source is unreachable or stopped is shown disabled.
+The page of a title lists its versions: the name of the source, then the file name and size of a file, or the license and credit of a content item. One of them has the focus, so a single press still plays: the last one used, else a local file, a network file, then a content source. A version whose content source is stopped or not loaded is shown disabled. The availability of the sources of files is not tracked yet, so their versions are always offered.
 
-The resume position applies to another version only when both last about as long. Otherwise they may be different cuts, and the client offers to start over.
+Once progress is saved, the resume position will apply to another version only when both last about as long. Otherwise they may be different cuts, and the client will offer to start over.
 
 ## TMDB
 
@@ -75,7 +79,7 @@ The host follows the `429` answers of the API, whose [limit](https://developer.t
 
 Until step 3 nothing identifies a film, so one present in two places is listed twice.
 
-1. Several versions per title, progress per title, and the choice of the source.
-2. Content sources in the library. The free films screen and its rail entry are removed.
+1. Several versions per title, progress per title, and the choice of the source. Built.
+2. Content sources in the library, in place of a screen of their own. Built.
 3. Extension settings, the TMDB provider, identification and merging.
 4. Catalogues and the filter.

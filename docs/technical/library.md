@@ -1,6 +1,6 @@
 # Media library
 
-> Status: draft. Merging content sources and catalogues into the library is described in [Unified library](unified-library.md).
+> Status: draft. Versions of a film, content sources and catalogues are described in [Unified library](unified-library.md).
 
 ## Sources
 
