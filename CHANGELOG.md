@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
 - Endpoints to test a source without saving it and to list the shares of an SMB server.
 - Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
+- Development pre-release with the same packages, replaced on each change to `main`.
 - Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
 - The TV client starts the bundled core without a window when none runs, and stops it on exit.
 - Error screen with retry and server change when the core cannot be reached or started.

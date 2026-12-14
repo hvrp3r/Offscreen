@@ -24,23 +24,25 @@ jobs:
       code: ${{ steps.version.outputs.code }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - id: version
         env:
           TAG: ${{ inputs.version }}
         run: |
+          commits="$(git rev-list --count HEAD)"
           name="${TAG#v}"
           if [ -z "$name" ]; then
-            name="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' core/Directory.Build.props)-ci.$GITHUB_RUN_NUMBER"
+            name="$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' core/Directory.Build.props)-ci.$commits"
           fi
           if ! [[ "$name" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-[0-9A-Za-z.]+)?$ ]]; then
             echo "::error::'$name' is not a MAJOR.MINOR.PATCH version."
             exit 1
           fi
-          # Android refuses to replace an app with a lower version code.
-          code=$((BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]))
           echo "name=$name" >> "$GITHUB_OUTPUT"
-          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # Android refuses to replace an app with a lower version code, and development builds share a version.
+          echo "code=$commits" >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux
@@ -112,7 +114,7 @@ jobs:
       - uses: ./.github/actions/setup-flutter
 
       - name: Set up the release signing key
-        if: inputs.version != ''
+        if: github.event_name == 'push'
         working-directory: clients/apps/mobile/android
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
