@@ -13,4 +13,10 @@
     <ProjectReference Include="..\Offscreen.Infrastructure\Offscreen.Infrastructure.csproj" />
   </ItemGroup>
 
+  <!-- The bundled extensions, once scripts/extensions.sh has built them. -->
+  <ItemGroup>
+    <Content Include="..\..\..\extensions\*\dist\*.offx" Link="extensions\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

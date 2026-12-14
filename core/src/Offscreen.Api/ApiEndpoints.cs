@@ -25,6 +25,7 @@ public static class ApiEndpoints
         endpoints.MapSourceEndpoints();
         endpoints.MapLibraryEndpoints();
         endpoints.MapStreamEndpoints();
+        endpoints.MapContentEndpoints();
         endpoints.MapPairingEndpoints();
         endpoints.MapAdminEndpoints();
         return endpoints;

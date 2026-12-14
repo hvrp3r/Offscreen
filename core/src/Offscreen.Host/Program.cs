@@ -1,9 +1,11 @@
 using System.Net.Sockets;
 using Offscreen.Api;
+using Offscreen.Application.Content;
 using Offscreen.Application.Pairing;
 using Offscreen.Application.Scanning;
 using Offscreen.Application.Secrets;
 using Offscreen.Application.Sources;
+using Offscreen.Extensions;
 using Offscreen.Host;
 using Offscreen.Infrastructure.Configuration;
 using Offscreen.Infrastructure.Discovery;
@@ -94,6 +96,11 @@ builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();
 builder.Services.AddSingleton<IShareBrowser, SmbSourceProvider>();
 builder.Services.AddSingleton<SourceProviders>();
 builder.Services.AddSingleton<Scanner>();
+var extensions = builder.Configuration.GetSection(ExtensionOptions.Section).Get<ExtensionOptions>()
+    ?? new ExtensionOptions();
+builder.Services.AddSingleton(sp => new ExtensionHost(logger: sp.GetRequiredService<ILogger<ExtensionHost>>()));
+builder.Services.AddSingleton(sp => BundledExtensions.LoadContentSources(
+    extensions, sp.GetRequiredService<ExtensionHost>(), sp.GetRequiredService<ILoggerFactory>()));
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();
@@ -107,6 +114,8 @@ app.UseStatusCodePages();
 app.UseOffscreenAccess();
 app.MapOffscreenApi();
 
+// Loaded now rather than on the first request.
+app.Services.GetRequiredService<ContentSources>();
 // Started now, so that the time to set the administrator password counts from the start.
 app.Services.GetRequiredService<AdminAccess>();
 if (certificate is not null)
