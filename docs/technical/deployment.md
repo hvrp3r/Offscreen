@@ -67,7 +67,7 @@ On the TV client that runs the core, open **Settings**, then **Devices**:
 2. **Pair a device** shows a six-digit code and a QR code.
 3. Type the code on the other device, or scan the QR code with a phone that has the mobile app.
 
-The same screen lists the paired devices and revokes them. Windows asks to allow the core through the firewall the first time.
+The same screen lists the paired devices and revokes them. Windows asks to allow the core through the firewall the first time, for the kind of network the machine is on. If devices cannot connect, allow `offscreen-core` in the Windows Firewall settings: a refused or ignored question leaves a blocking rule behind.
 
 ### Pairing a server without a screen
 
