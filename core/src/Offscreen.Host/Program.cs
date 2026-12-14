@@ -111,6 +111,7 @@ if (extensions.Index)
     builder.Services.AddHostedService<ContentIndexingService>();
 }
 
+builder.Services.AddSingleton(new SharedMediaStore(Path.Combine(dataDir, "shared")));
 builder.Services.AddOffscreenApi();
 
 var app = builder.Build();

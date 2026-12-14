@@ -28,6 +28,7 @@ internal sealed class SocketLink(WebSocket socket, string? deviceId) : IRemoteLi
                 RemoteJsonContext.Default.OutgoingMessageRendererRegistered),
             PlaybackStateChanged m => Envelope("playback.state", m,
                 RemoteJsonContext.Default.OutgoingMessagePlaybackStateChanged),
+            QueueChanged m => Envelope("queue.changed", m, RemoteJsonContext.Default.OutgoingMessageQueueChanged),
             CommandReceived m => Envelope("command", m.Command,
                 RemoteJsonContext.Default.OutgoingMessageRendererCommand),
             _ => throw new ArgumentOutOfRangeException(nameof(message)),
