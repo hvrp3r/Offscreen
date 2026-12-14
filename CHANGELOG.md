@@ -35,6 +35,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - TV screen to let other devices in, pair them and revoke them, off by default.
 - Web page to set up and pair a server that has no screen, protected by an administration password.
 - Shared cores are announced on the network with mDNS, and both apps list the servers they find.
+- Sample library of freely licensed films, series, music and podcasts, installed with one command, with a recognition check.
 
 ### Changed
 
