@@ -1,6 +1,6 @@
 # Media library
 
-> Status: draft.
+> Status: draft. Merging content sources and catalogues into the library is described in [Unified library](unified-library.md).
 
 ## Sources
 
