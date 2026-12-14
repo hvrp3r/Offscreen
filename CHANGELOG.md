@@ -25,6 +25,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
 - Endpoints to test a source without saving it and to list the shares of an SMB server, limited to the local machine.
 - Linux package, Windows installer, Android APK and standalone core archives, attached to each GitHub release.
+- Choice between the core of this computer and a server on the network, asked at first launch and changed from the settings; the mobile app asks for the server address.
+- The TV client starts the bundled core without a window when none runs, and stops it on exit.
+- Error screen with retry and server change when the core cannot be reached or started.
+- `Server:Listen` setting to share a standalone core on the network, and an Offscreen Server shortcut on Windows.
+- The health endpoint tells whether the caller is on the same machine as the core.
+
+### Changed
+
+- The core only listens on the local machine unless `Server:Listen` is `Network`.
+- Adding, removing and scanning sources are limited to the local machine until devices can be paired.
 
 ### Fixed
 
@@ -34,3 +44,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Media of a removed source or deleted file no longer stays listed in the library.
 - Scanning no longer fails on an episode that was previously removed, or present twice.
 - The right arrow no longer sends the focus from the TV navigation rail to an invisible target.
+- A library that cannot be fetched is no longer shown as empty.
+- A core that fails to start exits instead of opening a Windows error dialog.

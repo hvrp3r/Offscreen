@@ -24,6 +24,7 @@ The repository is a monorepo. Each top-level folder builds and tests on its own,
 ├── clients/                      Flutter workspace
 │   ├── packages/
 │   │   ├── offscreen_api/
+│   │   ├── offscreen_connection/ choice and supervision of the core
 │   │   ├── offscreen_ui/
 │   │   ├── offscreen_player/
 │   │   └── offscreen_l10n/

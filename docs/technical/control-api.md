@@ -18,6 +18,12 @@ WebSocket messages share one envelope:
 { "type": "playback.state", "id": "0192f6e4-…", "payload": { } }
 ```
 
+## Current state
+
+Until TLS and pairing exist, the API is plain HTTP without authentication. The core listens on loopback unless [configured to share](deployment.md), and refuses some operations to other machines.
+
+`GET /api/v1/health` returns `status`, `version` and `local`, which is `true` when the caller is on the same machine as the core.
+
 ## Discovery
 
 The core announces `_offscreen._tcp` over mDNS, with TXT records `id`, `name`, `version` and `fp` (certificate fingerprint). Clients can also connect to a manually entered address.
