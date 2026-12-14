@@ -46,9 +46,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final homeIcon = tester.widget<Icon>(find.byIcon(Icons.home_outlined));
-    final libraryIcon = tester.widget<Icon>(
-      find.byIcon(Icons.video_library),
-    );
+    final libraryIcon = tester.widget<Icon>(find.byIcon(Icons.video_library));
     expect(homeIcon.color, isNot(offscreenPurple));
     expect(libraryIcon.color, offscreenPurple);
   });

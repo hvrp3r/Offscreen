@@ -71,8 +71,9 @@ void main() {
   });
 
   group('controls overlay', () {
-    double controlsOpacity(WidgetTester tester) =>
-        tester.widget<AnimatedOpacity>(find.byKey(const ValueKey('controls'))).opacity;
+    double controlsOpacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(find.byKey(const ValueKey('controls')))
+        .opacity;
 
     testWidgets('shows position and duration', (tester) async {
       final player = await startPlayer(tester);

@@ -163,8 +163,8 @@ class _RailItemState extends State<_RailItem> {
     final contentColor = widget.selected
         ? offscreenPurple
         : _focused
-            ? Colors.white
-            : colorScheme.onSurface.withAlpha(140);
+        ? Colors.white
+        : colorScheme.onSurface.withAlpha(140);
 
     return Focus(
       focusNode: widget.focusNode,
@@ -191,11 +191,7 @@ class _RailItemState extends State<_RailItem> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  icon,
-                  color: contentColor,
-                  size: 36,
-                ),
+                Icon(icon, color: contentColor, size: 36),
                 const SizedBox(height: 4),
                 Text(
                   widget.destination.label,

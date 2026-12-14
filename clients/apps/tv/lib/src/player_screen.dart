@@ -324,7 +324,8 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final time = '${formatPlaybackTime(state.position)} / '
+    final time =
+        '${formatPlaybackTime(state.position)} / '
         '${formatPlaybackTime(state.duration)}';
     final duration = state.duration;
 
@@ -382,8 +383,7 @@ class _BottomBar extends StatelessWidget {
                       ),
                       _ControlButton(
                         icon: Icons.remove_rounded,
-                        onTap: () =>
-                            onChangeVolume(-PlayerScreen.volumeStep),
+                        onTap: () => onChangeVolume(-PlayerScreen.volumeStep),
                       ),
                       _ControlButton(
                         icon: Icons.add_rounded,
@@ -470,6 +470,7 @@ class _VolumeIndicator extends StatelessWidget {
     );
   }
 }
+
 class _ScrimBar extends StatelessWidget {
   const _ScrimBar({
     required this.alignment,
@@ -551,9 +552,8 @@ class _SliderState extends State<_Slider> {
 
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapUp: (details) => widget.onChanged(
-            _fractionAt(details.localPosition.dx, width),
-          ),
+          onTapUp: (details) =>
+              widget.onChanged(_fractionAt(details.localPosition.dx, width)),
           onHorizontalDragStart: (details) => setState(
             () => _dragValue = _fractionAt(details.localPosition.dx, width),
           ),

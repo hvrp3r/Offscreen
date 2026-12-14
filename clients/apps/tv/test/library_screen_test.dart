@@ -8,11 +8,11 @@ import 'package:offscreen_tv/main.dart';
 import 'fake_api_client.dart';
 
 Widget _wrap(Widget child) => MaterialApp(
-      theme: offscreenDarkTheme(),
-      localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
-      supportedLocales: OffscreenLocalizations.supportedLocales,
-      home: Scaffold(body: child),
-    );
+  theme: offscreenDarkTheme(),
+  localizationsDelegates: OffscreenLocalizations.localizationsDelegates,
+  supportedLocales: OffscreenLocalizations.supportedLocales,
+  home: Scaffold(body: child),
+);
 
 void main() {
   testWidgets('shows category tabs', (tester) async {
@@ -32,9 +32,9 @@ void main() {
   });
 
   testWidgets('shows movies when present', (tester) async {
-    await tester.pumpWidget(_wrap(LibraryScreen(
-      apiClient: fakeApiClient(movies: sampleMovies),
-    )));
+    await tester.pumpWidget(
+      _wrap(LibraryScreen(apiClient: fakeApiClient(movies: sampleMovies))),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Big Buck Bunny'), findsOneWidget);
@@ -42,9 +42,9 @@ void main() {
   });
 
   testWidgets('switching to series category shows series', (tester) async {
-    await tester.pumpWidget(_wrap(LibraryScreen(
-      apiClient: fakeApiClient(series: sampleSeries),
-    )));
+    await tester.pumpWidget(
+      _wrap(LibraryScreen(apiClient: fakeApiClient(series: sampleSeries))),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Series'));
@@ -54,9 +54,9 @@ void main() {
   });
 
   testWidgets('switching to music category shows albums', (tester) async {
-    await tester.pumpWidget(_wrap(LibraryScreen(
-      apiClient: fakeApiClient(albums: sampleAlbums),
-    )));
+    await tester.pumpWidget(
+      _wrap(LibraryScreen(apiClient: fakeApiClient(albums: sampleAlbums))),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Music'));
@@ -78,9 +78,9 @@ void main() {
   });
 
   testWidgets('enter key switches category', (tester) async {
-    await tester.pumpWidget(_wrap(LibraryScreen(
-      apiClient: fakeApiClient(series: sampleSeries),
-    )));
+    await tester.pumpWidget(
+      _wrap(LibraryScreen(apiClient: fakeApiClient(series: sampleSeries))),
+    );
     await tester.pumpAndSettle();
 
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

@@ -16,9 +16,9 @@ void main() {
   });
 
   testWidgets('tapping Library switches to library screen', (tester) async {
-    await tester.pumpWidget(OffscreenMobileApp(
-      apiClient: fakeApiClient(movies: sampleMovies),
-    ));
+    await tester.pumpWidget(
+      OffscreenMobileApp(apiClient: fakeApiClient(movies: sampleMovies)),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Library'));
