@@ -1,0 +1,280 @@
+{
+  "works": [
+    {
+      "title": "Big Buck Bunny",
+      "author": "Blender Foundation",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://peach.blender.org/about/",
+      "files": [
+        {"path": "Movies/Big Buck Bunny (2008)/Big Buck Bunny (2008).mp4", "url": "https://archive.org/download/BigBuckBunny_124/Content/big_buck_bunny_720p_surround.mp4", "sha1": "3bdcef855ca17af11e96b8f8dbaeb4d3e54b996a", "size": 61878609, "expected": {"kind": "movie", "title": "Big Buck Bunny", "year": 2008}}
+      ]
+    },
+    {
+      "title": "Sintel",
+      "author": "Blender Foundation",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://durian.blender.org/sharing/",
+      "files": [
+        {"path": "Movies/Sintel.2010.720p.WEB-DL.x264-GROUP.mp4", "url": "https://archive.org/download/Sintel/sintel-2048-stereo_512kb.mp4", "sha1": "1918a22b3e9829605a3656949b0b5e2b96a4583b", "size": 77410288, "expected": {"kind": "movie", "title": "Sintel", "year": 2010}}
+      ]
+    },
+    {
+      "title": "Tears of Steel",
+      "author": "Blender Foundation",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://mango.blender.org/sharing/",
+      "files": [
+        {"path": "Movies/tears_of_steel_2012_1080p.mp4", "url": "https://archive.org/download/Tears-of-Steel/tears_of_steel_720p.mp4", "sha1": "90ad6c354ff0b21802e018ba13127ccc8119aa1b", "size": 76435802, "expected": {"kind": "movie", "title": "Tears of Steel", "year": 2012}}
+      ]
+    },
+    {
+      "title": "Elephants Dream",
+      "author": "Blender Foundation",
+      "license": "CC-BY-2.5",
+      "license_url": "https://creativecommons.org/licenses/by/2.5/",
+      "source": "https://orange.blender.org/blog/creative-commons-license-2/",
+      "files": [
+        {"path": "Movies/Elephants.Dream.(2006).[BDRip].mp4", "url": "https://archive.org/download/ElephantsDream/ed_1024_512kb.mp4", "sha1": "29b530c0f90eb259014b6004dfbb2788481df6de", "size": 47065346, "expected": {"kind": "movie", "title": "Elephants Dream", "year": 2006}}
+      ]
+    },
+    {
+      "title": "Coffee Run",
+      "author": "Blender Foundation",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm",
+      "files": [
+        {"path": "Movies/Coffee Run 2020.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm", "sha1": "80327755a3c4fe9f61aa636fb36afb14a4b9df25", "size": 29260881, "expected": {"kind": "movie", "title": "Coffee Run", "year": 2020}}
+      ]
+    },
+    {
+      "title": "The Great Train Robbery",
+      "author": "Edwin S. Porter",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Great_Train_Robbery_(1903)_-_yt.webm",
+      "files": [
+        {"path": "Movies/The.Great.Train.Robbery.1903.REMASTERED.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/The_Great_Train_Robbery_%281903%29_-_yt.webm", "sha1": "9fa6e7b73f694a8b6bdc2402befea98e77502c49", "size": 35144996, "expected": {"kind": "movie", "title": "The Great Train Robbery", "year": 1903}}
+      ]
+    },
+    {
+      "title": "Fantasmagorie",
+      "author": "Émile Cohl",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Fantasmagorie_(1908).webm",
+      "files": [
+        {"path": "Movies/Fantasmagorie (1908)/movie.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Fantasmagorie_%281908%29.webm", "sha1": "7ba4199a67aeb4ae8547a8fbb3d9e2bec3e44aa7", "size": 33761285, "expected": {"kind": "movie", "title": "Fantasmagorie", "year": 1908}}
+      ]
+    },
+    {
+      "title": "Les Cocottes en papier",
+      "author": "Segundo de Chomón",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Les_Cocottes_en_papier_(Segundo_de_Chom%C3%B3n,_1908).webm",
+      "files": [
+        {"path": "Movies/Les Cocottes en papier - 1908 - Segundo de Chomón.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Les_Cocottes_en_papier_%28Segundo_de_Chom%C3%B3n%2C_1908%29.webm", "sha1": "943d42323d702a3414e4ffbea4c9c69d6a4cdcbf", "size": 24858957, "expected": {"kind": "movie", "title": "Les Cocottes en papier", "year": 1908}}
+      ]
+    },
+    {
+      "title": "The Pillar of Fire",
+      "author": "Georges Méliès",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Georges_M%C3%A9li%C3%A8s_The_Pillar_of_Fire_(1899).webm",
+      "files": [
+        {"path": "Movies/The Pillar of Fire (1899).webm", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Georges_M%C3%A9li%C3%A8s_The_Pillar_of_Fire_%281899%29.webm", "sha1": "74b05705258ee43557a93b8b7da97d4c5928ceb9", "size": 5053190, "expected": {"kind": "movie", "title": "The Pillar of Fire", "year": 1899}}
+      ]
+    },
+    {
+      "title": "Une nuit terrible",
+      "author": "Georges Méliès",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Une_nuit_terrible_(Georges_M%C3%A9li%C3%A8s,_1896).webm",
+      "files": [
+        {"path": "Movies/Une.nuit.terrible.1896.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Une_nuit_terrible_%28Georges_M%C3%A9li%C3%A8s%2C_1896%29.webm", "sha1": "e2d8200c1b08368b1bdfc7281e112c8c3ed238c2", "size": 29100477, "expected": {"kind": "movie", "title": "Une nuit terrible", "year": 1896}}
+      ]
+    },
+    {
+      "title": "Le baquet de Mesmer",
+      "author": "Georges Méliès",
+      "license": "Public domain",
+      "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Le_baquet_de_Mesmer_Georges_M%C3%A9li%C3%A8s_1905.ogv",
+      "files": [
+        {"path": "Movies/Le baquet de Mesmer (1905).ogv", "url": "https://upload.wikimedia.org/wikipedia/commons/5/59/Le_baquet_de_Mesmer_Georges_M%C3%A9li%C3%A8s_1905.ogv", "sha1": "fb7c3990ea017553ece185e933e7525cdf5a5f40", "size": 12543343, "expected": {"kind": "movie", "title": "Le baquet de Mesmer", "year": 1905}}
+      ]
+    },
+    {
+      "title": "Caminandes 1: Llama Drama",
+      "author": "Blender Foundation",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://archive.org/details/Caminandes1LlamaDrama",
+      "files": [
+        {"path": "Series/Caminandes/Season 01/Caminandes.S01E01.Llama.Drama.1080p.mp4", "url": "https://archive.org/download/Caminandes1LlamaDrama/01_llama_drama_1080p.mp4", "sha1": "fa9a6f6cf6568e5bb72093692c6edf156b755710", "size": 35103580, "expected": {"kind": "episode", "series": "Caminandes", "season": 1, "episode": 1, "title": "Llama Drama"}}
+      ]
+    },
+    {
+      "title": "Caminandes 2: Gran Dillama",
+      "author": "Blender Foundation",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "source": "https://commons.wikimedia.org/wiki/File:Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm",
+      "files": [
+        {"path": "Series/Caminandes/Season 01/Caminandes - s01e02 - Gran Dillama.webm", "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Caminandes_-_Gran_Dillama_-_Blender_Foundation%27s_new_Open_Movie.webm", "sha1": "46f274fb6d4499bb8e4ed1dea86a52bdc19d89e1", "size": 43033601, "expected": {"kind": "episode", "series": "Caminandes", "season": 1, "episode": 2, "title": "Gran Dillama"}}
+      ]
+    },
+    {
+      "title": "Caminandes 3: Llamigos",
+      "author": "Blender Foundation",
+      "license": "CC-BY-3.0",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/",
+      "source": "https://archive.org/details/CaminandesLlamigos",
+      "files": [
+        {"path": "Series/Caminandes/Season 01/Caminandes 1x03 Llamigos.webm", "url": "https://archive.org/download/CaminandesLlamigos/Caminandes_%20Llamigos-1080p.webm", "sha1": "7d7ee25178bb27f377383cb41322d5794a7ab60b", "size": 38041423, "expected": {"kind": "episode", "series": "Caminandes", "season": 1, "episode": 3, "title": "Llamigos"}}
+      ]
+    },
+    {
+      "title": "The Open Goldberg Variations",
+      "author": "Kimiko Ishizaka (J. S. Bach)",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://opengoldbergvariations.org/",
+      "files": [
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/01 - Aria.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.ogg", "sha1": "7fed0e367a65ffd22703fbaac9473677c8bb7fc5", "size": 3568881, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 1, "title": "Aria"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/02. Variatio 1 a 1 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2002%20Variatio%201%20a%201%20Clav..ogg", "sha1": "86f78aaaff6c0bbda773364d658a902acc2078ed", "size": 1368979, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 2, "title": "Variatio 1 a 1 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/03 - Variatio 2 a 1 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2003%20Variatio%202%20a%201%20Clav..ogg", "sha1": "7cabfa7d49586e33310228b7caf3c5a5f2316527", "size": 1454982, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 3, "title": "Variatio 2 a 1 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/04 - Variatio 3 a 1 Clav. Canone all Unisuono.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2004%20Variatio%203%20a%201%20Clav.%20Canone%20all%20Unisuono.ogg", "sha1": "dd1e16d9135c2cebce7331e5df3013ba2f217b39", "size": 1378313, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 4, "title": "Variatio 3 a 1 Clav. Canone all Unisuono"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/05 - Variatio 4 a 1 Clav.flac", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2005%20Variatio%204%20a%201%20Clav..flac", "sha1": "336565dfc01932980923ba966ca4b6093f8825f3", "size": 19963388, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 5, "title": "Variatio 4 a 1 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/06 - Variatio 5 a 1 ovvero 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2006%20Variatio%205%20a%201%20ovvero%202%20Clav..ogg", "sha1": "c5f874e8297802058db0c761e03fb519db9f871e", "size": 1110559, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 6, "title": "Variatio 5 a 1 ovvero 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/07 - Variatio 6 a 1 Clav. Canone alla Seconda.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2007%20Variatio%206%20a%201%20Clav.%20Canone%20alla%20Seconda.ogg", "sha1": "741170bbf3ca2cb4f6484566af1857e3c74bcbe3", "size": 1164747, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 7, "title": "Variatio 6 a 1 Clav. Canone alla Seconda"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/08 - Variatio 7 a 1 ovvero 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2008%20Variatio%207%20a%201%20ovvero%202%20Clav..ogg", "sha1": "45bbea40cc94164ec1163ae5612750ef11d2451c", "size": 1559179, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 8, "title": "Variatio 7 a 1 ovvero 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/09 - Variatio 8 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2009%20Variatio%208%20a%202%20Clav..ogg", "sha1": "7bc591dc36be00864772e4ee2d58e323a6131bb9", "size": 1375175, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 9, "title": "Variatio 8 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/10 - Variatio 9 a 1 Clav. Canone alla Terza.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2010%20Variatio%209%20a%201%20Clav.%20Canone%20alla%20Terza.ogg", "sha1": "2deb0568225a4bb336ee302fc4b9d8f134a1229a", "size": 1493801, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 10, "title": "Variatio 9 a 1 Clav. Canone alla Terza"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/11 - Variatio 10 a 1 Clav. Fughetta.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2011%20Variatio%2010%20a%201%20Clav.%20Fughetta.ogg", "sha1": "267419a7dacc5f38294109444618722cce0e75f7", "size": 1250911, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 11, "title": "Variatio 10 a 1 Clav. Fughetta"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/12 - Variatio 11 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2012%20Variatio%2011%20a%202%20Clav..ogg", "sha1": "9b5fe53bb90b06f5d985660890fc2e473338d7d8", "size": 1507444, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 12, "title": "Variatio 11 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/13 - Variatio 12 Canone alla Quarta.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2013%20Variatio%2012%20Canone%20alla%20Quarta.ogg", "sha1": "be2fca162dc5b50b05a86ce86dbb3a0733f9cdb6", "size": 1596812, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 13, "title": "Variatio 12 Canone alla Quarta"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/14 - Variatio 13 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2014%20Variatio%2013%20a%202%20Clav..ogg", "sha1": "0d701d0ee07c01afc678720305e499f30ecafae3", "size": 2995745, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 14, "title": "Variatio 13 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/15 - Variatio 14 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2015%20Variatio%2014%20a%202%20Clav..ogg", "sha1": "e87eb3834159c7e938dc53b059b8dfa88aab81c2", "size": 1613606, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 15, "title": "Variatio 14 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/16 - Variatio 15 a 1 Clav. Canone alla Quinta.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-16Variatio15A1Clav.CanoneAllaQuinta.ogg", "sha1": "780cbeb670bd231d9f34935f2b64c3064bcdfc50", "size": 3220949, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 16, "title": "Variatio 15 a 1 Clav. Canone alla Quinta"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/17 - Variatio 16 a 1 Clav. Ouverture.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-17Variatio16A1Clav.Ouverture.ogg", "sha1": "0c39f0424ea0ec378aacdab664826a62e457087d", "size": 2223163, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 17, "title": "Variatio 16 a 1 Clav. Ouverture"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/18 - Variatio 17 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-18Variatio17A2Clav..ogg", "sha1": "c6c0ecdab2d5fa04f2ee6e1e1c49b34e2bf11d69", "size": 1232240, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 18, "title": "Variatio 17 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/19 - Variatio 18 a 1 Clav. Canone alla Sexta.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-19Variatio18A1Clav.CanoneAllaSexta.ogg", "sha1": "bcde8a212b29f193b1022caafc23a1871061fe56", "size": 1293746, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 19, "title": "Variatio 18 a 1 Clav. Canone alla Sexta"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/20 - Variatio 19 a 1 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-20Variatio19A1Clav..ogg", "sha1": "40acfa5212073334352ed629db8ad58f5efdb07e", "size": 998915, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 20, "title": "Variatio 19 a 1 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/21 - Variatio 20 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-21Variatio20A2Clav..ogg", "sha1": "2822a0656d05b871fda7532c376ee860b8f86665", "size": 1468759, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 21, "title": "Variatio 20 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/22 - Variatio 21 Canone alla Settima.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-22Variatio21CanoneAllaSettima.ogg", "sha1": "fd35668e7f9215aabc2cf3e01c2a0502a967df7a", "size": 2775070, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 22, "title": "Variatio 21 Canone alla Settima"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/23 - Variatio 22 a 1 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-23Variatio22A1Clav..ogg", "sha1": "eb7d7ea728a768691f029412b465af7dd3729113", "size": 1088849, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 23, "title": "Variatio 22 a 1 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/24 - Variatio 23 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2024%20Variatio%2023%20a%202%20Clav..ogg", "sha1": "1d0bf6e85d0ea2196b96025e16359fcb11f9303f", "size": 1641928, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 24, "title": "Variatio 23 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/25 - Variatio 24 a 1 Clav. Canone all'Ottava.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-25Variatio24A1Clav.CanoneAllOttava.ogg", "sha1": "ef34cac4da3712726695010c339adea4b13a4887", "size": 1943160, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 25, "title": "Variatio 24 a 1 Clav. Canone all'Ottava"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/26 - Variatio 25 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-26Variatio25A2Clav..ogg", "sha1": "1dd759c7fc9762a52b97ca1bd14d9087137c9446", "size": 6641784, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 26, "title": "Variatio 25 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/27 - Variatio 26 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-27Variatio26A2Clav..ogg", "sha1": "4a216cfadb1f22b2aa1a8e7c8997dbcd01c6f4b6", "size": 1440887, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 27, "title": "Variatio 26 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/28 - Variatio 27 a 2 Clav. Canone alla Nona-Variatio 28 a 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-28Variatio27A2Clav.CanoneAllaNona-Variatio28A2Clav..ogg", "sha1": "5f022e879be3ea865d7e21d6be1644aa7fe13e5d", "size": 3005629, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 28, "title": "Variatio 27 a 2 Clav. Canone alla Nona-Variatio 28 a 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/29 - Variatio 29 a 1 ovvero 2 Clav.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-29Variatio29A1Ovvero2Clav..ogg", "sha1": "f56bc752173f76d79277f3ed4397985a6fc01497", "size": 1520028, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 29, "title": "Variatio 29 a 1 ovvero 2 Clav"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/30 - Variatio 30 a 1 Clav. Quodlibet.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-30Variatio30A1Clav.Quodlibet.ogg", "sha1": "a855ea7de96599188a6368911ee5a29f461c937a", "size": 1434258, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 30, "title": "Variatio 30 a 1 Clav. Quodlibet"}},
+        {"path": "Music/Kimiko Ishizaka/Open Goldberg Variations/31 - Aria da Capo e Fine.ogg", "url": "https://archive.org/download/OpenGoldbergVariations/KimikoIshizaka-J.s.Bach--open-GoldbergVariationsBwv988piano-31AriaDaCapoEFine.ogg", "sha1": "baa23becd7ad15780112e6eb54be37c13be1fbc9", "size": 2026955, "expected": {"kind": "track", "artist": "Kimiko Ishizaka", "album": "Open Goldberg Variations", "number": 31, "title": "Aria da Capo e Fine"}}
+      ]
+    },
+    {
+      "title": "Tale on the Late",
+      "author": "Komiku",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://freemusicarchive.org/music/Komiku/Tale_on_the_Late/",
+      "files": [
+        {"path": "Music/Komiku/Tale on the Late/01_Tale_on_the_Late_Main_Theme.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_01_-_Tale_on_the_Late_Main_Theme.mp3", "sha1": "c6275185db458f65bd904e0cdf9dd1d6d0e4ab6c", "size": 3181326, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 1, "title": "Tale on the Late Main Theme"}},
+        {"path": "Music/Komiku/Tale on the Late/02_Remember_the_time_we_use_to_play.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_02_-_Remember_the_time_we_use_to_play.mp3", "sha1": "072ab2789dfb7b9d12f799aa6419a8745ff926fb", "size": 3963954, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 2, "title": "Remember the time we use to play"}},
+        {"path": "Music/Komiku/Tale on the Late/03 The road we use to travel when we were kids.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_03_-_The_road_we_use_to_travel_when_we_were_kids.mp3", "sha1": "82625721deb4c65b5bf3485bf1d8e0ea6f1850d8", "size": 5737146, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 3, "title": "The road we use to travel when we were kids"}},
+        {"path": "Music/Komiku/Tale on the Late/04 Friends, 2018.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_04_-_Friends_2018.mp3", "sha1": "1b1b7ef70ee623848a9b5fe518297ba33381dbe1", "size": 2683954, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 4, "title": "Friends, 2018"}},
+        {"path": "Music/Komiku/Tale on the Late/05 Village, 2018.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_05_-_Village_2018.mp3", "sha1": "0070f11a72b0a135437286b29606ca2e66c70cd6", "size": 2831285, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 5, "title": "Village, 2018"}},
+        {"path": "Music/Komiku/Tale on the Late/06 Get Ready.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_06_-_Get_Ready.mp3", "sha1": "e3fb657e3f77b8cd543b0f83fa9cc9ec52db4b7d", "size": 3124901, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 6, "title": "Get Ready"}},
+        {"path": "Music/Komiku/Tale on the Late/07 Welcome to the machine.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_07_-_Welcome_to_the_machine.mp3", "sha1": "424bfd007fac50e0a02b0e14190e5cbb8878b923", "size": 3164608, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 7, "title": "Welcome to the machine"}},
+        {"path": "Music/Komiku/Tale on the Late/08 Rupture.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_08_-_Rupture.mp3", "sha1": "448ee75816c437e03b2542196d5c9278518aa6fc", "size": 4404901, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 8, "title": "Rupture"}},
+        {"path": "Music/Komiku/Tale on the Late/09 Village, 2068.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_09_-_Village_2068.mp3", "sha1": "e85141b4744acc0c9acb886453c64b69fc92e735", "size": 5400689, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 9, "title": "Village, 2068"}},
+        {"path": "Music/Komiku/Tale on the Late/10 Is everything of this is true.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_10_-_Is_everything_of_this_is_true_.mp3", "sha1": "9a448d9e2748b5a57fdf6ee88ccb440f26b5f198", "size": 5564738, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 10, "title": "Is everything of this is true"}},
+        {"path": "Music/Komiku/Tale on the Late/11 Friends, 2068.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_11_-_Friends_2068.mp3", "sha1": "6bf9fc9855b4905a7ef67a61f4c85f879cc5e06d", "size": 3111318, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 11, "title": "Friends, 2068"}},
+        {"path": "Music/Komiku/Tale on the Late/12 We have to do something.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_12_-_We_have_to_do_something.mp3", "sha1": "91fa0383461a86bbcaf0db933c253dc7227852c2", "size": 4851073, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 12, "title": "We have to do something"}},
+        {"path": "Music/Komiku/Tale on the Late/CD2/1-13 The Wind.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_13_-_The_Wind.mp3", "sha1": "c4a13570bcf2540e396e010668b70279d8061028", "size": 4684934, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 13, "title": "The Wind"}},
+        {"path": "Music/Komiku/Tale on the Late/CD2/2-14 Facing it.mp3", "url": "https://archive.org/download/Komiku-TaleOnTheLate/Komiku_-_14_-_Facing_it.mp3", "sha1": "9f57a78252cdbad878e153e8f547388336bdfa1f", "size": 4731954, "expected": {"kind": "track", "artist": "Komiku", "album": "Tale on the Late", "number": 14, "title": "Facing it"}}
+      ]
+    },
+    {
+      "title": "Ashes",
+      "author": "Josh Woodward",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "source": "https://www.joshwoodward.com/faq",
+      "files": [
+        {"path": "Music/Josh Woodward/Ashes/01 Let It In.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-01-LetItIn.ogg", "sha1": "11b97280858f3bec4561e7bb239ca1dd0626d654", "size": 2607917, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 1, "title": "Let It In"}},
+        {"path": "Music/Singles/Josh Woodward - Cherubs.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-02-Cherubs.ogg", "sha1": "9b78cb1fb4fd621c3d256c26545b542874385147", "size": 2710265, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Singles", "number": null, "title": "Cherubs"}},
+        {"path": "Music/Josh Woodward/Ashes/03 Infinite Horizon.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-03-InfiniteHorizon.ogg", "sha1": "70bd43f041fa92074e4beaaed9161d696dfba108", "size": 1691889, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 3, "title": "Infinite Horizon"}},
+        {"path": "Music/Josh Woodward/Ashes/04 A Thousand Skins Pt. 2.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-04-AThousandSkinsPt2.ogg", "sha1": "4589cc3a5cd2a83bbcf04e704121c70aae68ff0d", "size": 2145463, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 4, "title": "A Thousand Skins Pt. 2"}},
+        {"path": "Music/Josh Woodward/Ashes/05 The Handyman's Lament.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-05-TheHandymansLament.ogg", "sha1": "63c3cbd080d4aebd3dd89b5f56c5530c98fe3d90", "size": 2418263, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 5, "title": "The Handyman's Lament"}},
+        {"path": "Music/Josh Woodward - Anchor.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-06-Anchor.ogg", "sha1": "2f982f94ef9bcdec078aba9af0eebb1c1b5aae9d", "size": 2126095, "expected": {"kind": "track", "artist": "Josh Woodward", "album": null, "number": null, "title": "Anchor"}},
+        {"path": "Music/Josh Woodward/Ashes/07 Already There.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-07-AlreadyThere.ogg", "sha1": "6a6a0ffa8a8ba664a6840efdb8243f40ab9bbfb9", "size": 2268066, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 7, "title": "Already There"}},
+        {"path": "Music/Josh Woodward/Ashes/08 Together On Our Own.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-08-TogetherOnOurOwn.ogg", "sha1": "93635d7051cc3edc4cba87aeda235ebcd5df45f6", "size": 2986296, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 8, "title": "Together On Our Own"}},
+        {"path": "Music/Josh Woodward/Ashes/09 Pompeii.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-09-Pompeii.ogg", "sha1": "844ad81a92d4a7d1debbbaa958dc8349d80473cf", "size": 2103546, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 9, "title": "Pompeii"}},
+        {"path": "Music/Josh Woodward/Ashes/10 Swimming In Turpentine.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-10-SwimmingInTurpentine.ogg", "sha1": "942949e6d7fbd45869c9b07678c1f27ef198bee7", "size": 2167761, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 10, "title": "Swimming In Turpentine"}},
+        {"path": "Music/Josh Woodward/Ashes/11 A Thousand Skins Pt. 1.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-11-AThousandSkinsPt1.ogg", "sha1": "e0a6e49813e273debc278c59c9eb0a6354ff6697", "size": 4149017, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 11, "title": "A Thousand Skins Pt. 1"}},
+        {"path": "Music/Josh Woodward/Ashes/12 Motionless Land.ogg", "url": "https://archive.org/download/JoshWoodward-Ashes/JoshWoodward-Ashes-12-MotionlessLand.ogg", "sha1": "f8bb6bedc903494d37b4da83d1a7aedef3abdc0e", "size": 2065388, "expected": {"kind": "track", "artist": "Josh Woodward", "album": "Ashes", "number": 12, "title": "Motionless Land"}}
+      ]
+    },
+    {
+      "title": "Hacker Public Radio 2900: Better Social Media 01 - Introduction",
+      "author": "Ahuka",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://hackerpublicradio.org/eps/hpr2900/index.html",
+      "files": [
+        {"path": "Podcasts/Hacker Public Radio/hpr2900.ogg", "url": "https://archive.org/download/hpr2900/hpr2900.ogg", "sha1": "8d1eeb55608aa3c888b6f462415e9177381c20ef", "size": 7758055, "expected": {"kind": "podcast", "show": "Hacker Public Radio", "title": "Better Social Media 01 - Introduction"}}
+      ]
+    },
+    {
+      "title": "Hacker Public Radio 2939: Submit a show to Hacker Public Radio in 10 easy steps",
+      "author": "b-yeezi",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://hackerpublicradio.org/eps/hpr2939/index.html",
+      "files": [
+        {"path": "Podcasts/Hacker Public Radio/hpr2939.ogg", "url": "https://archive.org/download/hpr2939/hpr2939.ogg", "sha1": "6baf8dae7d77a0d5b1a131b76d8f2c0e3f97b299", "size": 6655585, "expected": {"kind": "podcast", "show": "Hacker Public Radio", "title": "Submit a show to Hacker Public Radio in 10 easy steps"}}
+      ]
+    },
+    {
+      "title": "Free as in Freedom 0x09: Copyleft, -or-later",
+      "author": "Karen Sandler and Bradley M. Kuhn",
+      "license": "CC-BY-SA-3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/us/",
+      "source": "https://faif.us/feeds/cast-ogg/",
+      "files": [
+        {"path": "Podcasts/Free as in Freedom/FaiF_0x09_Copyleft-or-later.ogg", "url": "https://archive.org/download/FreeAsInFreedomEpisode0x09Copyleft-or-laterAndBasicsOf/FaiF_0x09_Copyleft-or-later.ogg", "sha1": "5b22320c504ca2e2e25d4914aab39f3b80418d9a", "size": 36906432, "expected": {"kind": "podcast", "show": "Free as in Freedom", "title": "0x09: Copyleft, -or-later"}}
+      ]
+    },
+    {
+      "title": "Free as in Freedom 0x5F: Was 2018 the Year of Non-FOSS Licensing?",
+      "author": "Karen Sandler and Bradley M. Kuhn",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://faif.us/cast/2018/dec/31/0x5F/",
+      "files": [
+        {"path": "Podcasts/Free as in Freedom/2018-12-31 - 0x5F Was 2018 the Year of Non-FOSS Licensing.ogg", "url": "https://faif.us/cast-media/FaiF_0x5F_non-FOSS.ogg", "sha1": "d5d7b21089076a2bf257a20a725fcf0f0fd7b12c", "size": 31775358, "expected": {"kind": "podcast", "show": "Free as in Freedom", "title": "0x5F: Was 2018 the Year of Non-FOSS Licensing?"}}
+      ]
+    },
+    {
+      "title": "Podcast Linux",
+      "author": "Juan Febles",
+      "license": "CC-BY-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source": "https://podcastlinux.com/",
+      "files": [
+        {"path": "Podcasts/Podcast Linux/PL02 - Un pingüino en mi USB.ogg", "url": "https://archive.org/download/podcast_linux/PL02.ogg", "sha1": "193d32daf607a04009f251fb6c5c1517d705ca56", "size": 7121945, "expected": {"kind": "podcast", "show": "Podcast Linux", "title": "Un pingüino en mi USB"}},
+        {"path": "Podcasts/Podcast Linux/#03 Y no estaba muerto, no, no.ogg", "url": "https://archive.org/download/podcast_linux/PL03.ogg", "sha1": "980836889daaf8992f53aa13833d9922729ed220", "size": 8821648, "expected": {"kind": "podcast", "show": "Podcast Linux", "title": "Y no estaba muerto, no, no"}},
+        {"path": "Podcasts/Podcast Linux/Podcast.Linux.09.Especial.ThinkPad.X220.ogg", "url": "https://archive.org/download/podcast_linux/PL09.ogg", "sha1": "dc05d13944aa2a503b2af79f1a524b18c26a5208", "size": 7359736, "expected": {"kind": "podcast", "show": "Podcast Linux", "title": "Especial Lenovo ThinkPad X220"}}
+      ]
+    }
+  ]
+}
