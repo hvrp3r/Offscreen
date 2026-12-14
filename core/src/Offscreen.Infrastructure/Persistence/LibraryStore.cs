@@ -187,7 +187,11 @@ public sealed class LibraryStore : ILibraryStore, IContentEntryStore
         using var connection = _db.OpenConnection();
 
         using var findSeries = connection.CreateCommand();
-        findSeries.CommandText = "INSERT OR IGNORE INTO series (title) VALUES ($t); SELECT id FROM series WHERE title = $t;";
+        // Titles are not unique in the table, so there is no conflict to ignore.
+        findSeries.CommandText = """
+            INSERT INTO series (title) SELECT $t WHERE NOT EXISTS (SELECT 1 FROM series WHERE title = $t);
+            SELECT id FROM series WHERE title = $t;
+            """;
         findSeries.Parameters.AddWithValue("$t", seriesTitle);
         var seriesId = (long)findSeries.ExecuteScalar()!;
 
@@ -210,7 +214,8 @@ public sealed class LibraryStore : ILibraryStore, IContentEntryStore
         cmd.ExecuteNonQuery();
     }
 
-    public void InsertTrack(long fileId, string title, string? artist, string? album, int? trackNumber)
+    public void InsertTrack(
+        long fileId, string title, string? artist, string? album, int? trackNumber, int discNumber = 1)
     {
         using var connection = _db.OpenConnection();
         long? artistId = null;
@@ -227,14 +232,22 @@ public sealed class LibraryStore : ILibraryStore, IContentEntryStore
         if (album is not null)
         {
             using var findAlbum = connection.CreateCommand();
-            findAlbum.CommandText = "INSERT OR IGNORE INTO albums (artist_id, title) VALUES ($aid, $t); SELECT id FROM albums WHERE title = $t AND (artist_id = $aid OR ($aid IS NULL AND artist_id IS NULL));";
+            findAlbum.CommandText = """
+                INSERT INTO albums (artist_id, title) SELECT $aid, $t
+                    WHERE NOT EXISTS (SELECT 1 FROM albums WHERE title = $t AND artist_id IS $aid);
+                SELECT id FROM albums WHERE title = $t AND artist_id IS $aid;
+                """;
             findAlbum.Parameters.AddWithValue("$aid", artistId.HasValue ? artistId.Value : DBNull.Value);
             findAlbum.Parameters.AddWithValue("$t", album);
             albumId = (long)findAlbum.ExecuteScalar()!;
         }
 
         using var cmd = connection.CreateCommand();
-        cmd.CommandText = "INSERT INTO tracks (album_id, file_id, artist_id, title, track_number) VALUES ($alid, $fid, $arid, $title, $tn);";
+        cmd.CommandText = """
+            INSERT INTO tracks (album_id, file_id, artist_id, title, track_number, disc_number)
+            VALUES ($alid, $fid, $arid, $title, $tn, $disc);
+            """;
+        cmd.Parameters.AddWithValue("$disc", discNumber);
         cmd.Parameters.AddWithValue("$alid", albumId.HasValue ? albumId.Value : DBNull.Value);
         cmd.Parameters.AddWithValue("$fid", fileId);
         cmd.Parameters.AddWithValue("$arid", artistId.HasValue ? artistId.Value : DBNull.Value);
