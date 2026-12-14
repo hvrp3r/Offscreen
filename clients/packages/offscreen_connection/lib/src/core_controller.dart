@@ -7,12 +7,11 @@ import 'server_discovery.dart';
 
 enum CoreStatus { loading, unset, connecting, needsPairing, connected, failed }
 
-typedef ApiClientFactory =
-    OffscreenApiClient Function({
-      required String baseUrl,
-      ServerCertificate? certificate,
-      String? token,
-    });
+typedef ApiClientFactory = OffscreenApiClient Function({
+  required String baseUrl,
+  ServerCertificate? certificate,
+  String? token,
+});
 
 typedef CertificateFetcher = Future<ServerCertificate?> Function(Uri address);
 
@@ -101,8 +100,7 @@ class CoreController extends ChangeNotifier {
 
   Future<void> choose(CoreChoice choice) async {
     // Choosing the current server again must not forget which one it was.
-    _choice =
-        choice.fingerprint == null && choice.address == _choice?.address
+    _choice = choice.fingerprint == null && choice.address == _choice?.address
         ? _choice ?? choice
         : choice;
     await _save();
@@ -288,9 +286,7 @@ class CoreController extends ChangeNotifier {
   ) async {
     _choice = CoreChoice.network(address, fingerprint: certificate.fingerprint);
     try {
-      await store.writePairing(
-        Pairing(certificate: certificate, token: token),
-      );
+      await store.writePairing(Pairing(certificate: certificate, token: token));
     } on Exception catch (exception) {
       debugPrint('The pairing could not be saved: $exception');
     }

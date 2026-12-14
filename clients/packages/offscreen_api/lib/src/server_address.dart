@@ -32,5 +32,7 @@ Uri? parseServerAddress(String input) {
   final explicitPort = RegExp(r':\d+/?$').hasMatch(typed);
   final address = uri.replace(path: '');
   if (explicitPort) return address;
-  return address.replace(port: uri.scheme == 'https' ? _securePort : _localPort);
+  return address.replace(
+    port: uri.scheme == 'https' ? _securePort : _localPort,
+  );
 }

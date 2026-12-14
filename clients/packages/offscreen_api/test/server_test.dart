@@ -113,9 +113,8 @@ void main() {
         );
 
     await client(null).getMovies();
-    await client(
-      ServerCertificate(fingerprint: 'ab' * 32, pem: ''),
-    ).getMovies();
+    await client(ServerCertificate(fingerprint: 'ab' * 32, pem: ''))
+        .getMovies();
 
     expect(sent, [null, 'Bearer secret']);
   });

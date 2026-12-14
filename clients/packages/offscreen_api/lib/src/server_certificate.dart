@@ -61,7 +61,9 @@ http.Client pinnedHttpClient(String fingerprint) {
     ..findProxy = ((_) => 'DIRECT');
   client.connectionFactory = (url, proxyHost, proxyPort) async {
     if (url.scheme != 'https') {
-      throw const HandshakeException('A pinned server is only reached by HTTPS.');
+      throw const HandshakeException(
+        'A pinned server is only reached by HTTPS.',
+      );
     }
     final task = await SecureSocket.startConnect(
       url.host,
