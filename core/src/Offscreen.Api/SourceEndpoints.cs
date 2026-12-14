@@ -16,8 +16,12 @@ public static class SourceEndpoints
         sources.MapGet("/", (ILibraryStore store) =>
             store.GetSources().Select(s => new SourceResponse(s.Id, s.Name, s.Kind, s.Uri)));
 
-        sources.MapPost("/", (AddSourceRequest request, ILibraryStore store, SourceProviders providers, ISecretStore secrets) =>
+        // Changes stay on this machine until devices can be paired.
+        sources.MapPost("/", (
+            AddSourceRequest request, HttpContext context, ILibraryStore store, SourceProviders providers,
+            ISecretStore secrets) =>
         {
+            if (context.IsRemote()) return LocalOnly();
             if (providers.Find(request.Kind) is not { } provider)
             {
                 return UnsupportedKind(request.Kind);
@@ -83,15 +87,18 @@ public static class SourceEndpoints
             }
         });
 
-        sources.MapDelete("/{id}", (long id, ILibraryStore store, ISecretStore secrets) =>
+        sources.MapDelete("/{id}", (long id, HttpContext context, ILibraryStore store, ISecretStore secrets) =>
         {
+            if (context.IsRemote()) return LocalOnly();
+
             store.RemoveSource(id);
             SourceCredentials.Delete(secrets, id);
             return Results.NoContent();
         });
 
-        sources.MapPost("/{id}/scan", (long id, ILibraryStore store, Scanner scanner) =>
+        sources.MapPost("/{id}/scan", (long id, HttpContext context, ILibraryStore store, Scanner scanner) =>
         {
+            if (context.IsRemote()) return LocalOnly();
             if (store.GetSource(id) is null) return Results.NotFound();
 
             try

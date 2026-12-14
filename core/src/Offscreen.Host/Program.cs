@@ -8,6 +8,13 @@ using Offscreen.Infrastructure.Persistence;
 using Offscreen.Infrastructure.Secrets;
 using Offscreen.Infrastructure.Sources;
 
+// Left to the runtime, a crash opens a Windows error dialog, even for the core a client runs hidden.
+AppDomain.CurrentDomain.UnhandledException += (_, crash) =>
+{
+    Console.Error.WriteLine(crash.ExceptionObject);
+    Environment.Exit(1);
+};
+
 if (DotEnv.Find(Directory.GetCurrentDirectory()) is { } dotEnv)
 {
     DotEnv.Load(dotEnv);
@@ -36,7 +43,17 @@ if (server.Port is < 1 or > 65535)
     throw new InvalidOperationException($"Server:Port must be between 1 and 65535, got {server.Port}.");
 }
 
-builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenAnyIP(server.Port));
+builder.WebHost.ConfigureKestrel(kestrel =>
+{
+    if (server.Listen == ListenMode.Network)
+    {
+        kestrel.ListenAnyIP(server.Port);
+    }
+    else
+    {
+        kestrel.ListenLocalhost(server.Port);
+    }
+});
 var dataDir = builder.Configuration["DataDir"]
     ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "offscreen");
 Directory.CreateDirectory(dataDir);
@@ -66,6 +83,12 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStatusCodePages();
 app.MapOffscreenApi();
+
+if (server.StopOnInputClose)
+{
+    app.Lifetime.ApplicationStarted.Register(() =>
+        _ = Task.Run(() => InputWatcher.StopWhenClosed(Console.OpenStandardInput(), app.Lifetime.StopApplication)));
+}
 
 app.Run();
 
