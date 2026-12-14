@@ -11,7 +11,7 @@ A content source for Blender open movies and public domain films, streamed from 
 
 Only public domain, CC0, CC BY and CC BY-SA items are listed. A film found by search is checked again before it is played.
 
-**Public domain is judged under United States law.** A film in the public domain there can still be protected elsewhere, for instance in the European Union, where protection lasts 70 years after the death of its authors. Creative Commons films have no such limit.
+**Public domain is judged under United States law.** Another country may judge differently, in particular for a film made outside the United States or by authors who were not American, such as some silent films. Creative Commons films do not depend on the country.
 
 ## Blender films
 

@@ -1,6 +1,6 @@
 # Extensions
 
-> Status: draft.
+> Status: draft. The core runs content sources; the other types, the SDK, installation and the catalog are designed but not built.
 
 An extension adds a capability to Offscreen without changing its code. Anyone can write one, so the core treats every extension as untrusted.
 
@@ -29,13 +29,13 @@ LICENSE
   "description": "Stops playback after a chosen delay.",
   "license": "AGPL-3.0-or-later",
   "types": ["service", "widget"],
-  "permissions": ["playback.read", "playback.control", "ui.home", "storage"],
-  "events": ["playback.started", "playback.stopped"],
-  "settings": "settings.schema.json"
+  "permissions": []
 }
 ```
 
-The manifest is validated against `sdk/schemas/manifest.schema.json` at install time and in CI.
+[`sdk/schemas/manifest.schema.json`](../../sdk/schemas/manifest.schema.json) lists every field. The core applies that same file when it reads a package, and the core tests apply it to every manifest under `extensions/`. An unknown field or a duplicate key is an error.
+
+`apiVersion` is `^major.minor`: the core loads the package if it provides that major version and at least that minor version. The current API is 1.0. Event subscriptions and settings will add the `events` and `settings` fields.
 
 ## Types
 
@@ -49,11 +49,30 @@ The manifest is validated against `sdk/schemas/manifest.schema.json` at install 
 
 An extension can declare several types.
 
+## Content source contract
+
+A `source` extension exports three functions. Each reads one JSON value and writes one.
+
+| Function | Input | Output |
+|---|---|---|
+| `source_collections` | `{}` | `{"collections": [{"id", "title", "description"}]}` |
+| `source_items` | `{"collectionId", "cursor"}` | `{"items": [...], "nextCursor"}` |
+| `source_resolve` | `{"itemId"}` | `{"url", "mimeType"}` |
+
+An item has an `id`, a `title` and a `license` (`name` and `url`), and may have a `year`, an `overview`, a `credit`, a `durationSeconds`, a `posterUrl` and a `pageUrl`. `cursor` is absent on the first page and `nextCursor` on the last one.
+
+The core does not trust the answer:
+
+- An item without a title or without a license with an `https` URL is dropped.
+- A playable, poster or page URL must be an `https` URL on one of the manifest hosts. A playable URL that is not is an error, and the two others are left out.
+
+An extension reports a failure, such as an unreachable service, by throwing an error. The core passes the message on and keeps the extension loaded.
+
 ## Permissions
 
 | Permission | Grants |
 |---|---|
-| `network` | Outgoing HTTP, limited to the hosts listed in the manifest |
+| `network` | Outgoing HTTPS, limited to the hosts listed in the manifest |
 | `library.read` | Read library items and metadata |
 | `library.write` | Add or edit items provided by this extension |
 | `playback.read` | Receive playback events and state |
@@ -63,15 +82,39 @@ An extension can declare several types.
 | `ui.home` | Contribute a widget to the home screen |
 | `notifications` | Show notifications |
 
-The user sees the requested permissions at install and on every update that asks for more. Anything not granted is unavailable: the host function for an ungranted permission is not linked into the sandbox, so the call fails with `permission_denied`.
+API 1.0 provides `network`. The manifest schema refuses the others until their host functions exist.
+
+A permission is a group of host functions. The core links a group only when the manifest requests the permission and the user granted it, so a module that imports a function without its permission does not load. The user will see the requested permissions at install and on every update that asks for more.
+
+### Network
+
+`network` links `extism:host/user::http_get`, which takes `{"url"}` and returns `{"status", "body"}` or `{"error"}`. The core makes the request itself:
+
+- Only `https` on the default port, to a host of the manifest. `*.example.org` covers subdomains, not `example.org`. IP addresses and single-label names cannot be listed.
+- Redirects are followed at most five times, and each target is checked again.
+- A name that resolves to a loopback, private, link-local or reserved address is refused. This keeps an extension away from the core API, which trusts the local machine, and from the devices of the home network.
+- System proxy settings are ignored, because a proxy would resolve names out of reach of that check.
+- Time, size and number of requests are limited per call.
+
+The HTTP function built into Extism, behind the `fetch` of the JavaScript runtime, is always linked but has no allowed host, so it refuses every request.
 
 ## Runtime
 
-- Each extension runs in its own Extism plugin instance (WebAssembly), hosted by the core.
-- Every call has a timeout and the instance has a memory ceiling, both set by the host.
-- A trap, a timeout or repeated excess resource use stops the instance, emits `extension.crashed` and notifies the user. The host restarts it with exponential backoff, and disables it after repeated failures.
-- Install, update, enable, disable and uninstall happen at runtime. The core emits `extensions.changed` and clients refresh without a restart.
-- The host checks `apiVersion` and refuses packages built for an incompatible API.
+Each extension runs in its own Extism plugin instance, a WebAssembly module hosted by the core. Calls to one extension run one at a time. WASI is enabled, without any directory, environment variable or socket.
+
+| Limit | Default |
+|---|---|
+| Duration of a call | 30 seconds |
+| Memory | 64 MiB |
+| HTTP requests per call | 10 |
+| Duration of one request | 10 seconds |
+| Size of one response | 4 MiB |
+
+A trap, a timeout or a refused memory allocation stops the extension: its instance is freed and later calls fail. The core and the other extensions keep running.
+
+The Extism timeout interrupts WebAssembly code only. A module waiting inside a WASI call, such as a sleep, ignores it, so each call runs on its own thread and the core stops waiting one second after the timeout. The abandoned thread and the memory of the module are freed if the call ever returns.
+
+Restarting a stopped extension with a delay, disabling it after repeated failures, the `extension.crashed` and `extensions.changed` events, and installing or removing extensions at runtime are not built yet.
 
 ## UI contributions
 
@@ -84,7 +127,9 @@ Because the host renders everything, every extension inherits the accessibility 
 
 ## Authoring and debugging
 
-Authors write TypeScript against `@offscreen/sdk` and never deal with WebAssembly or Extism directly. The SDK runs on QuickJS inside the sandbox, so Node and browser APIs are unavailable: network, storage and every other capability go through the SDK.
+The SDK and its commands are not built yet. Until then an extension is written in TypeScript against the [Extism JavaScript PDK](https://github.com/extism/js-pdk), bundled with esbuild and compiled with `extism-js`. `scripts/extensions.sh build` downloads pinned compilers into `extensions/.tools`, checks their SHA-256, and writes each package to `extensions/<name>/dist/<name>.offx`.
+
+With the SDK, authors write TypeScript against `@offscreen/sdk` and never deal with WebAssembly or Extism directly. The SDK runs on QuickJS inside the sandbox, so Node and browser APIs are unavailable: network, storage and every other capability go through the SDK.
 
 | Command | Effect |
 |---|---|
