@@ -69,7 +69,10 @@ class TvShellState extends State<TvShell> {
 
   @override
   Widget build(BuildContext context) {
+    // Only listens for Back: it must not be a target for the arrows.
     return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
       onKeyEvent: _handleBackKey,
       child: Scaffold(
         body: Row(

@@ -52,6 +52,7 @@ builder.Services.AddSingleton<ILibraryStore>(sp => new LibraryStore(sp.GetRequir
 builder.Services.AddSingleton<ISecretStore>(new EncryptedSecretStore(dataDir));
 builder.Services.AddSingleton<ISourceProvider, LocalSourceProvider>();
 builder.Services.AddSingleton<ISourceProvider, SmbSourceProvider>();
+builder.Services.AddSingleton<IShareBrowser, SmbSourceProvider>();
 builder.Services.AddSingleton<SourceProviders>();
 builder.Services.AddSingleton<Scanner>();
 builder.Services.AddOffscreenApi();

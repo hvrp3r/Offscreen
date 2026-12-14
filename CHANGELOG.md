@@ -22,9 +22,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - TV player with clickable progress bar, play, seek, mute, volume buttons and a title bar that auto-hide during playback.
 - Inter font bundled with the shared design system.
 - The TV client plays library movies, local or SMB, through the streaming endpoint.
+- Sources screen on TV to add, test, scan and remove local folders and SMB shares, with a share picker, usable with a remote.
+- Endpoints to test a source without saving it and to list the shares of an SMB server, limited to the local machine.
 
 ### Fixed
 
 - Rescans no longer report every file as modified on machines outside UTC.
 - Scanning a missing local folder now fails instead of emptying its library.
 - Moved and renamed files are now detected as moves, so their history is kept.
+- Media of a removed source or deleted file no longer stays listed in the library.
+- Scanning no longer fails on an episode that was previously removed, or present twice.
+- The right arrow no longer sends the focus from the TV navigation rail to an invisible target.

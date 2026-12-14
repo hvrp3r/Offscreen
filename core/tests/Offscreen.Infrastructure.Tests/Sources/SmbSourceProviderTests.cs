@@ -62,6 +62,32 @@ public sealed class SmbSourceProviderTests : IClassFixture<SambaFixture>, IDispo
     }
 
     [Fact]
+    public void ListShares_ReturnsDiskSharesAndTheHostAddress()
+    {
+        Assert.SkipWhen(_samba.Unavailable is not null, _samba.Unavailable ?? "");
+        var host = new Uri(_samba.Uri).Authority;
+
+        var list = _provider.ListShares($@"\\{host}\", Credentials);
+
+        Assert.Equal($"smb://{host}", list.Address);
+        Assert.Equal(["media"], list.Shares);
+    }
+
+    [Theory]
+    [InlineData(null, "tester", "wrong", SourceError.AccessDenied)]
+    [InlineData("127.0.0.1:1", "tester", "sample-password", SourceError.Unreachable)]
+    [InlineData("nas/media", "tester", "sample-password", SourceError.InvalidUri)]
+    public void ListShares_ReportsFailure(string? host, string username, string password, SourceError expected)
+    {
+        Assert.SkipWhen(_samba.Unavailable is not null, _samba.Unavailable ?? "");
+
+        var exception = Assert.Throws<SourceException>(() => _provider.ListShares(
+            host ?? new Uri(_samba.Uri).Authority, new SourceCredentials(username, password)));
+
+        Assert.Equal(expected, exception.Error);
+    }
+
+    [Fact]
     public void Enumerate_ListsMediaInSubfolders()
     {
         Assert.SkipWhen(_samba.Unavailable is not null, _samba.Unavailable ?? "");

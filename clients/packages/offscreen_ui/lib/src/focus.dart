@@ -48,9 +48,11 @@ class FocusableItem extends StatefulWidget {
     this.autofocus = false,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
     this.focusScale = 1.05,
+    this.focusNode,
     super.key,
   });
 
+  final FocusNode? focusNode;
   final VoidCallback onSelect;
   final Widget child;
   final bool autofocus;
@@ -67,6 +69,7 @@ class _FocusableItemState extends State<FocusableItem> {
   @override
   Widget build(BuildContext context) {
     return Focus(
+      focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       onFocusChange: (hasFocus) => setState(() => _focused = hasFocus),
       onKeyEvent: (node, event) {

@@ -16,6 +16,16 @@ public sealed class SmbLocationTests
     }
 
     [Theory]
+    [InlineData("nas", "nas", 445)]
+    [InlineData(" smb://NAS/ ", "nas", 445)]
+    [InlineData(@"\\192.168.1.10", "192.168.1.10", 445)]
+    [InlineData("nas:1445", "nas", 1445)]
+    public void ParseHost_AcceptsWaysOfWritingAHost(string input, string host, int port)
+    {
+        Assert.Equal((host, port), SmbLocation.ParseHost(input));
+    }
+
+    [Theory]
     [InlineData("/home/media")]
     [InlineData("smb://nas")]
     [InlineData("smb://user:password@nas/media")]

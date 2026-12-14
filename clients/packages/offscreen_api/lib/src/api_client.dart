@@ -43,6 +43,105 @@ class OffscreenApiClient {
         '$baseUrl/api/v1/library/recent?limit=$limit', RecentItem.fromJson);
   }
 
+  Future<List<MediaSource>> getSources() => _source(
+        () => _http.get(_sourcesUrl()),
+        (body) => (body as List<dynamic>)
+            .map((e) => MediaSource.fromJson(e as Map<String, dynamic>))
+            .toList(),
+      );
+
+  Future<ShareList> listShares(String host, {SourceCredentials? credentials}) =>
+      _source(
+        () => _post(_sourcesUrl('/shares'), {
+          'host': host,
+          ...?credentials?.toJson(),
+        }),
+        (body) => ShareList.fromJson(body as Map<String, dynamic>),
+      );
+
+  Future<void> testSource({
+    required String kind,
+    required String uri,
+    SourceCredentials? credentials,
+  }) =>
+      _source(
+        () => _post(_sourcesUrl('/test'), {
+          'kind': kind,
+          'uri': uri,
+          ...?credentials?.toJson(),
+        }),
+        (_) {},
+      );
+
+  Future<void> addSource({
+    required String name,
+    required String kind,
+    required String uri,
+    SourceCredentials? credentials,
+  }) =>
+      _source(
+        () => _post(_sourcesUrl(), {
+          'name': name,
+          'kind': kind,
+          'uri': uri,
+          ...?credentials?.toJson(),
+        }),
+        (_) {},
+      );
+
+  Future<void> removeSource(int id) =>
+      _source(() => _http.delete(_sourcesUrl('/$id')), (_) {});
+
+  Future<ScanSummary> scanSource(int id) => _source(
+        () => _http.post(_sourcesUrl('/$id/scan')),
+        (body) => ScanSummary.fromJson(body as Map<String, dynamic>),
+      );
+
+  Uri _sourcesUrl([String path = '']) =>
+      Uri.parse('$baseUrl/api/v1/sources$path');
+
+  Future<http.Response> _post(Uri url, Map<String, dynamic> body) => _http.post(
+        url,
+        headers: {'content-type': 'application/json'},
+        body: jsonEncode(body),
+      );
+
+  Future<T> _source<T>(
+    Future<http.Response> Function() send,
+    T Function(Object? body) parse,
+  ) async {
+    final http.Response response;
+    try {
+      response = await send();
+    } on Exception {
+      throw const SourceException(SourceFailure.coreUnreachable);
+    }
+
+    try {
+      final body = response.body.isEmpty
+          ? null
+          : jsonDecode(utf8.decode(response.bodyBytes)) as Object?;
+      if (response.statusCode >= 300) {
+        throw SourceException(_failure(body));
+      }
+      return parse(body);
+    } on FormatException {
+      throw const SourceException(SourceFailure.unknown);
+    }
+  }
+
+  static SourceFailure _failure(Object? body) {
+    final code = body is Map<String, dynamic> ? body['error'] : null;
+    return switch (code) {
+      'invalidUri' => SourceFailure.invalidAddress,
+      'unreachable' => SourceFailure.unreachable,
+      'accessDenied' => SourceFailure.accessDenied,
+      'notFound' => SourceFailure.notFound,
+      'duplicate' => SourceFailure.duplicate,
+      _ => SourceFailure.unknown,
+    };
+  }
+
   Future<List<T>> _fetchList<T>(
       String url, T Function(Map<String, dynamic>) fromJson) async {
     try {
