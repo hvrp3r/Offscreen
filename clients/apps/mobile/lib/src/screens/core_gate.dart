@@ -3,6 +3,7 @@ import 'package:offscreen_api/offscreen_api.dart';
 import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 
+import 'pairing_screen.dart';
 import 'server_address_screen.dart';
 
 /// Shows [builder] once a server answers, and the way to get one until then.
@@ -63,6 +64,10 @@ class CoreGate extends StatelessWidget {
             ),
           ),
         ),
+      ),
+      CoreStatus.needsPairing => PairingScreen(
+        controller: controller,
+        onChangeServer: () => scope.changeServer(context),
       ),
       CoreStatus.connected => KeyedSubtree(
         key: ValueKey(controller.revision),

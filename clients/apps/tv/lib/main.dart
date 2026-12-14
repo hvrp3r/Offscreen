@@ -11,15 +11,13 @@ export 'src/app.dart';
 void main(List<String> arguments) {
   WidgetsFlutterBinding.ensureInitialized();
   MediaKitPlayer.ensureInitialized();
-  OffscreenApiClient clientFor(String baseUrl) =>
-      OffscreenApiClient(baseUrl: baseUrl);
   runApp(
     OffscreenTvApp(
       controller: CoreController(
         store: PreferencesCoreChoiceStore(),
-        clientFor: clientFor,
+        clientFor: OffscreenApiClient.new,
         localCore: LocalCore(
-          client: clientFor(localCoreAddress),
+          client: OffscreenApiClient(baseUrl: localCoreAddress),
           launcher: bundledCoreLauncher(),
         ),
       ),

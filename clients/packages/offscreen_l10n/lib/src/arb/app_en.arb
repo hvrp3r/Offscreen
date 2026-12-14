@@ -314,12 +314,67 @@
   "@settingsServer": {
     "description": "Heading of the server section of the settings."
   },
-  "sourcesLocalOnly": "Sources can only be managed on the computer that runs the server.",
-  "@sourcesLocalOnly": {
-    "description": "Shown to a client of a server on another machine."
+  "devicesTitle": "Devices",
+  "devicesEnable": "Allow other devices",
+  "devicesDisable": "Stop allowing other devices",
+  "devicesAllowHint": "Phones and computers on your network can connect once paired, while this app is open.",
+  "devicesNotShared": "This server does not accept other devices.",
+  "devicesPair": "Pair a device",
+  "devicesScan": "Scan the QR code with the phone, or type this address and code in the app.",
+  "devicesAddress": "Address: {address}",
+  "@devicesAddress": {
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
   },
-  "playbackLocalOnly": "For now, playback only works on the computer that runs the server.",
-  "@playbackLocalOnly": {
-    "description": "Shown instead of the play button to a client of a server on another machine."
-  }
+  "devicesJustPaired": "{name} is paired.",
+  "@devicesJustPaired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesPaired": "Paired devices",
+  "devicesNone": "No device is paired.",
+  "devicesRevoke": "Revoke",
+  "devicesRevokeAgain": "Press again to revoke",
+  "devicesError": "The devices could not be loaded.",
+  "securityCode": "Security code: {code}",
+  "@securityCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingTitle": "Pair with {server}",
+  "@pairingTitle": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "pairingCompare": "Check that the server shows the same security code, then type its pairing code.",
+  "pairingWhere": "The server shows both on its TV under Settings, Devices, or on its web page.",
+  "pairingCode": "Pairing code",
+  "pairingDeviceName": "Name of this device",
+  "pairingSubmit": "Pair",
+  "pairingWrongCode": "Wrong code.",
+  "pairingNoCode": "No code is valid anymore. Ask the server for a new one.",
+  "pairingUnreachable": "The server cannot be reached.",
+  "pairingFailed": "Pairing failed.",
+  "pairingIdentityChanged": "The identity of this server changed. Pair again only if you expect it, for example after reinstalling the server.",
+  "pairingConfirmLink": "Pair this device with {server}?",
+  "@pairingConfirmLink": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "deviceDefaultName": "My device"
 }

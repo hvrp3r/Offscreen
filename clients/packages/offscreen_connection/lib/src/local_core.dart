@@ -13,7 +13,8 @@ abstract interface class CoreProcess {
   Future<void> stop();
 }
 
-typedef CoreLauncher = Future<CoreProcess> Function();
+/// Starts a core, which other devices can reach when [shared].
+typedef CoreLauncher = Future<CoreProcess> Function({required bool shared});
 
 /// The core of this computer: the one that already runs, or the bundled one.
 class LocalCore {
@@ -34,16 +35,24 @@ class LocalCore {
 
   CoreProcess? _process;
   Future<ServerHealth?>? _pending;
+  bool _shared = false;
+  bool _processShared = false;
   int _generation = 0;
 
   /// Returns the health of the core, starting it if needed, or null if none
-  /// answers.
-  Future<ServerHealth?> ensureRunning() {
+  /// answers. A core started here is restarted when [shared] changes; one that
+  /// was already running keeps its own setting.
+  Future<ServerHealth?> ensureRunning({bool shared = false}) {
+    if (shared != _shared) {
+      _shared = shared;
+      _generation++;
+      _pending = null;
+    }
     final pending = _pending;
     if (pending != null) return pending;
 
     late final Future<ServerHealth?> attempt;
-    attempt = _ensureRunning(_generation).whenComplete(() {
+    attempt = _ensureRunning(_generation, shared).whenComplete(() {
       if (identical(_pending, attempt)) _pending = null;
     });
     return _pending = attempt;
@@ -56,7 +65,8 @@ class LocalCore {
     return _stopProcess();
   }
 
-  Future<ServerHealth?> _ensureRunning(int generation) async {
+  Future<ServerHealth?> _ensureRunning(int generation, bool shared) async {
+    if (_process != null && _processShared != shared) await _stopProcess();
     final running = await client.checkHealth();
     final launch = launcher;
     if (running != null || launch == null) return running;
@@ -65,7 +75,7 @@ class LocalCore {
     await _stopProcess();
     final CoreProcess process;
     try {
-      process = await launch();
+      process = await launch(shared: shared);
     } on Exception {
       return null;
     }
@@ -74,6 +84,7 @@ class LocalCore {
       return null;
     }
     _process = process;
+    _processShared = shared;
 
     var gaveUp = false;
     unawaited(process.exited.then((_) => gaveUp = true));
@@ -109,16 +120,19 @@ CoreLauncher? bundledCoreLauncher({String? clientExecutable}) {
   final core = File.fromUri(install.uri.resolve('core/$name'));
   if (!core.existsSync()) return null;
 
-  return () async {
+  return ({required bool shared}) async {
     final process = await Process.start(
       core.path,
       const [],
       // The core reads appsettings.json from its working directory.
       workingDirectory: core.parent.path,
       // Environment variables override every other setting of the core.
-      environment: const {
-        'OFFSCREEN_SERVER__LISTEN': 'Loopback',
+      environment: {
+        'OFFSCREEN_SERVER__LISTEN': shared ? 'Network' : 'Loopback',
         'OFFSCREEN_SERVER__PORT': '8420',
+        'OFFSCREEN_SERVER__SECUREPORT': '8421',
+        // The TV shows the codes. The web page is for a server without one.
+        'OFFSCREEN_SERVER__WEBADMIN': 'false',
         'OFFSCREEN_SERVER__STOPONINPUTCLOSE': 'true',
       },
     );

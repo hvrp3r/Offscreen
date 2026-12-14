@@ -2,4 +2,6 @@ library;
 
 export 'src/api_client.dart';
 export 'src/models.dart';
+export 'src/pairing.dart';
 export 'src/server_address.dart';
+export 'src/server_certificate.dart';

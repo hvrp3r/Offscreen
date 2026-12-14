@@ -17,13 +17,16 @@ import 'screens/settings_screen.dart';
 import 'screens/sources/sources_screen.dart';
 
 export 'screens/connection/connection_setup_screen.dart';
+export 'screens/connection/pairing_screen.dart';
 export 'screens/connection/server_address_screen.dart';
+export 'screens/devices_screen.dart';
 export 'screens/home_screen.dart';
 export 'screens/library_screen.dart';
 export 'screens/movie_detail_screen.dart';
 export 'screens/settings_screen.dart';
 export 'screens/sources/sources_screen.dart';
 export 'widgets/media_card.dart';
+export 'widgets/qr_code.dart';
 
 class OffscreenTvApp extends StatefulWidget {
   const OffscreenTvApp({

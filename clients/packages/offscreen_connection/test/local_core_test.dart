@@ -15,20 +15,21 @@ void main() {
   });
 
   LocalCore localCore({CoreLauncher? launcher}) => LocalCore(
-    client: network.client(localCoreAddress),
+    client: network.client(baseUrl: localCoreAddress),
     launcher: launcher,
     startTimeout: const Duration(milliseconds: 100),
     pollInterval: const Duration(milliseconds: 1),
   );
 
   /// A core that answers once started, unless it is told not to.
-  CoreLauncher launcher({bool answers = true, bool exits = false}) => () async {
-    final process = FakeCoreProcess();
-    started.add(process);
-    if (answers) network.hosts['localhost'] = true;
-    if (exits) process.exit();
-    return process;
-  };
+  CoreLauncher launcher({bool answers = true, bool exits = false}) =>
+      ({required bool shared}) async {
+        final process = FakeCoreProcess(shared: shared);
+        started.add(process);
+        if (answers) network.hosts['localhost'] = true;
+        if (exits) process.exit();
+        return process;
+      };
 
   test('uses the core that already runs and leaves it running', () async {
     network.hosts['localhost'] = true;
@@ -80,7 +81,8 @@ void main() {
 
   test('reports a core that cannot be started', () async {
     final core = localCore(
-      launcher: () async => throw const ProcessException('offscreen-core', []),
+      launcher: ({required bool shared}) async =>
+          throw const ProcessException('offscreen-core', []),
     );
 
     expect(await core.ensureRunning(), isNull);

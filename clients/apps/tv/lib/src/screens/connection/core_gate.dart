@@ -6,6 +6,7 @@ import 'package:offscreen_ui/offscreen_ui.dart';
 
 import '../sources/source_widgets.dart';
 import 'connection_setup_screen.dart';
+import 'pairing_screen.dart';
 
 /// Shows [builder] once a core answers, and the way to get one until then.
 class CoreGate extends StatefulWidget {
@@ -65,6 +66,10 @@ class _CoreGateState extends State<CoreGate> {
           ),
           change(),
         ],
+      ),
+      CoreStatus.needsPairing => PairingScreen(
+        controller: controller,
+        onChangeServer: () => scope.changeServer(context),
       ),
       CoreStatus.connected => KeyedSubtree(
         key: ValueKey(controller.revision),

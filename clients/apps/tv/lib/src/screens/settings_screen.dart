@@ -3,6 +3,8 @@ import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
+import 'devices_screen.dart';
+
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -30,9 +32,26 @@ class SettingsScreen extends StatelessWidget {
             style: TextStyle(color: Colors.white.withAlpha(160), fontSize: 16),
           ),
           const SizedBox(height: 16),
-          TvButton(
-            label: l10n.serverChange,
-            onSelect: () => scope.changeServer(context),
+          Wrap(
+            spacing: 14,
+            runSpacing: 14,
+            children: [
+              TvButton(
+                label: l10n.serverChange,
+                onSelect: () => scope.changeServer(context),
+              ),
+              // Devices are managed from the machine of the server only.
+              if (scope.controller.localAccess)
+                TvButton(
+                  label: l10n.devicesTitle,
+                  onSelect: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          DevicesScreen(controller: scope.controller),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ),

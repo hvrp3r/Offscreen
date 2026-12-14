@@ -13,14 +13,17 @@ void main() {
   group('parseServerAddress', () {
     test('completes what is typed', () {
       const addresses = {
-        '192.168.1.10': 'http://192.168.1.10:8420',
-        ' nas.local/ ': 'http://nas.local:8420',
-        'nas:9000': 'http://nas:9000',
+        '192.168.1.10': 'https://192.168.1.10:8421',
+        ' nas.local/ ': 'https://nas.local:8421',
+        'nas:9000': 'https://nas:9000',
         'http://nas': 'http://nas:8420',
         'http://nas:80': 'http://nas',
-        'https://media.example.org': 'https://media.example.org',
-        '[fd00::1]': 'http://[fd00::1]:8420',
-        '[fd00::1]:9000': 'http://[fd00::1]:9000',
+        'https://media.example.org': 'https://media.example.org:8421',
+        'https://media.example.org:443': 'https://media.example.org',
+        '[fd00::1]': 'https://[fd00::1]:8421',
+        '[fd00::1]:9000': 'https://[fd00::1]:9000',
+        'localhost': 'http://localhost:8420',
+        '127.0.0.1': 'http://127.0.0.1:8420',
       };
 
       for (final MapEntry(key: typed, value: address) in addresses.entries) {
@@ -96,20 +99,55 @@ void main() {
     );
   });
 
-  test('a refused change says it is reserved to the server', () async {
-    final client = _client(
-      () async => http.Response('{"error":"forbidden"}', 403),
-    );
+  test('a token only travels on a pinned connection', () async {
+    final sent = <String?>[];
+    OffscreenApiClient client(ServerCertificate? certificate) =>
+        OffscreenApiClient(
+          baseUrl: 'https://nas:8421',
+          certificate: certificate,
+          token: 'secret',
+          httpClient: MockClient((request) async {
+            sent.add(request.headers['authorization']);
+            return http.Response('[]', 200);
+          }),
+        );
 
-    await expectLater(
-      client.removeSource(1),
-      throwsA(
-        isA<SourceException>().having(
-          (e) => e.failure,
-          'failure',
-          SourceFailure.forbidden,
-        ),
-      ),
-    );
+    await client(null).getMovies();
+    await client(
+      ServerCertificate(fingerprint: 'ab' * 32, pem: ''),
+    ).getMovies();
+
+    expect(sent, [null, 'Bearer secret']);
+  });
+
+  group('PairingLink', () {
+    final fingerprint = 'ab' * 32;
+    String link({String? host = '192.168.1.10', String code = '012345'}) =>
+        'offscreen://pair?name=Living%20room&port=8421&fp=$fingerprint'
+        '&code=$code${host == null ? '' : '&host=$host&host=10.0.0.2'}';
+
+    test('reads what the QR code of a server contains', () {
+      final parsed = PairingLink.tryParse(link())!;
+
+      expect(parsed.name, 'Living room');
+      expect(parsed.hosts, ['192.168.1.10', '10.0.0.2']);
+      expect(parsed.port, 8421);
+      expect(parsed.fingerprint, fingerprint);
+      expect(parsed.code, '012345');
+    });
+
+    test('refuses anything else', () {
+      for (final text in [
+        '/',
+        'https://example.org/pair',
+        link(host: null),
+        link(host: 'nas/evil'),
+        link(code: '12345'),
+        link().replaceFirst(fingerprint, 'abcd'),
+        link().replaceFirst('port=8421', 'port=0'),
+      ]) {
+        expect(PairingLink.tryParse(text), isNull, reason: text);
+      }
+    });
   });
 }

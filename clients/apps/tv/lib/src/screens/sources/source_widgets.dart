@@ -12,7 +12,6 @@ String sourceFailureMessage(
   SourceFailure.accessDenied => l10n.sourceErrorDenied,
   SourceFailure.notFound => l10n.sourceErrorNotFound,
   SourceFailure.duplicate => l10n.sourceErrorDuplicate,
-  SourceFailure.forbidden => l10n.sourcesLocalOnly,
   SourceFailure.coreUnreachable => l10n.sourceErrorCore,
   SourceFailure.unknown => l10n.sourceErrorUnknown,
 };

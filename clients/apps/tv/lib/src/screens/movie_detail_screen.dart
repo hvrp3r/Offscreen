@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:offscreen_api/offscreen_api.dart';
-import 'package:offscreen_connection/offscreen_connection.dart';
 import 'package:offscreen_l10n/offscreen_l10n.dart';
+import 'package:offscreen_player/offscreen_player.dart';
 import 'package:offscreen_ui/offscreen_ui.dart';
 
 import '../player_screen.dart';
 import '../playback_scope.dart';
-import 'sources/source_widgets.dart';
 
 class MovieDetailScreen extends StatefulWidget {
   const MovieDetailScreen({
@@ -65,6 +64,17 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     );
   }
 
+  MediaAccess? _access() {
+    final certificate = widget.apiClient.certificate;
+    return certificate == null
+        ? null
+        : MediaAccess(
+            headers: widget.apiClient.authorizationHeaders,
+            certificate: certificate.pem,
+            certificateName: ServerCertificate.name,
+          );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = OffscreenLocalizations.of(context);
@@ -94,8 +104,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             );
           }
           final fileId = movie.fileId;
-          final local = ConnectionScope.localAccessOf(context);
-          final media = fileId == null || !local
+          final media = fileId == null
               ? null
               : widget.apiClient.streamUrl(fileId);
           return _keyScope(
@@ -104,7 +113,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
             child: _MovieDetailBody(
               movie: movie,
               media: media,
-              notice: fileId != null && !local ? l10n.playbackLocalOnly : null,
+              access: _access(),
             ),
           );
         },
@@ -117,14 +126,12 @@ class _MovieDetailBody extends StatefulWidget {
   const _MovieDetailBody({
     required this.movie,
     required this.media,
-    required this.notice,
+    required this.access,
   });
 
   final MovieDetail movie;
   final Uri? media;
-
-  /// Why the movie cannot be played from here.
-  final String? notice;
+  final MediaAccess? access;
 
   @override
   State<_MovieDetailBody> createState() => _MovieDetailBodyState();
@@ -147,6 +154,7 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
           media: media,
           player: player,
           title: widget.movie.title,
+          access: widget.access,
         ),
       ),
     );
@@ -160,7 +168,6 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
     final l10n = OffscreenLocalizations.of(context);
     final movie = widget.movie;
     final media = widget.media;
-    final notice = widget.notice;
     final details = [
       if (movie.year != null) movie.year.toString(),
       if (movie.runtimeMinutes != null)
@@ -194,10 +201,6 @@ class _MovieDetailBodyState extends State<_MovieDetailBody> {
                       fontSize: 18,
                     ),
                   ),
-                ],
-                if (notice != null) ...[
-                  const SizedBox(height: 32),
-                  SourceStatus(notice),
                 ],
                 if (media != null) ...[
                   const SizedBox(height: 32),
